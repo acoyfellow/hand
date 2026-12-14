@@ -1,3 +1,4 @@
+mod ax;
 use idevice::amfi::AmfiClient;
 use idevice::core_device_proxy::CoreDeviceProxy;
 use idevice::dvt::process_control::ProcessControlClient;
@@ -254,6 +255,29 @@ async fn cmd_launch(udid: Option<&str>, bundle: &str) -> Result<serde_json::Valu
     Ok(serde_json::json!({ "ok": true, "udid": dev.udid, "bundle": bundle, "pid": pid }))
 }
 
+
+async fn cmd_snapshot(udid: Option<&str>, limit: usize) -> Result<serde_json::Value, String> {
+    let (dev, provider) = pick_device(udid).await?;
+    let (mut handle, mut handshake) = connect_rsd(&provider).await?;
+    let mut client = ax::connect_ax(&mut handle, &mut handshake).await?;
+    let elements = ax::collect_elements(&mut client, limit).await?;
+    Ok(serde_json::json!({ "ok": true, "udid": dev.udid, "count": elements.len(), "elements": elements }))
+}
+
+async fn cmd_press(udid: Option<&str>, query: &str) -> Result<serde_json::Value, String> {
+    let (dev, provider) = pick_device(udid).await?;
+    let (mut handle, mut handshake) = connect_rsd(&provider).await?;
+    let mut client = ax::connect_ax(&mut handle, &mut handshake).await?;
+    let elements = ax::collect_elements(&mut client, 40).await?;
+    let q = query.to_lowercase();
+    let hit = elements
+        .iter()
+        .find(|e| e.caption.to_lowercase().contains(&q) || e.spoken.to_lowercase().contains(&q))
+        .ok_or_else(|| format!("NO_MATCH: no element matching '{query}' among {} elements", elements.len()))?;
+    ax::press_element(&mut client, &hit.platform_bytes).await?;
+    Ok(serde_json::json!({ "ok": true, "udid": dev.udid, "pressed": { "index": hit.index, "caption": hit.caption, "spoken": hit.spoken } }))
+}
+
 #[tokio::main]
 async fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
@@ -268,6 +292,14 @@ async fn main() -> ExitCode {
             cmd_apps(udid.as_deref(), kind.as_deref()).await
         }
         "services" => cmd_services(udid.as_deref()).await,
+        "snapshot" => {
+            let limit = flag_value(&args, "--limit").and_then(|v| v.parse().ok()).unwrap_or(25);
+            cmd_snapshot(udid.as_deref(), limit).await
+        }
+        "press" => match args.get(2) {
+            Some(q) => cmd_press(udid.as_deref(), q).await,
+            None => Err("Usage: hand-ios-ax press <label>".into()),
+        },
         "screenshot" => {
             let out = flag_value(&args, "--out").unwrap_or_else(|| "/tmp/hand-ios-screen.png".into());
             cmd_screenshot(udid.as_deref(), &out).await
