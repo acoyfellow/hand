@@ -1,0 +1,12 @@
+[package]
+name = "hand-ios-ax"
+version = "0.1.0"
+edition = "2021"
+description = "Direct usbmuxd/lockdownd/idevice helper for acoyfellow/hand"
+
+[dependencies]
+idevice = { version = "0.1.68", default-features = false, features = ["ring", "usbmuxd", "amfi", "installation_proxy", "screenshotr", "springboardservices", "core_device_proxy", "rsd", "tunnel_tcp_stack", "dvt", "device_info", "application_listing"] }
+plist = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
