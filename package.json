@@ -63,7 +63,8 @@
     "./devices/macos": "./src/devices/macos.ts",
     "./devices/browser": "./src/devices/browser.ts",
     "./mcp": "./src/mcp.ts",
-    "./helper": "./src/helper.ts"
+    "./helper": "./src/helper.ts",
+    "./devices/ios": "./src/devices/ios.ts"
   },
   "bin": {
     "hand": "./src/cli.ts"
