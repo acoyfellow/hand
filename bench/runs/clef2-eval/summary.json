@@ -1,0 +1,69 @@
+{
+  "t1": {
+    "clef-2/ax_image": 1,
+    "clef/ax_image": 1,
+    "clef-2/ax_text": 0.9375,
+    "clef/ax_text": 0.9166666666666666
+  },
+  "t2": {
+    "clef/ax_text": {
+      "ece": 0.1277354166666667,
+      "auc": 1,
+      "tau98": 0.59,
+      "cover98": 0.9166666666666666
+    },
+    "clef-2/ax_text": {
+      "ece": 0.058158333333333326,
+      "auc": 0.9925925925925926,
+      "tau98": 0.83,
+      "cover98": 0.9166666666666666
+    },
+    "clef-2/ax_image": {
+      "ece": 0.02283333333333326,
+      "auc": null,
+      "tau98": 0,
+      "cover98": 1
+    },
+    "clef/ax_image": {
+      "ece": 0.05817916666666637,
+      "auc": null,
+      "tau98": 0,
+      "cover98": 1
+    }
+  },
+  "t3": {
+    "clef-2|after_only|hidden": {
+      "auc": 0.7638888888888888,
+      "acc": 0.8472222222222222
+    },
+    "clef-2|after_only|shown": {
+      "auc": 0.9774305555555556,
+      "acc": 0.9166666666666666
+    },
+    "clef-2|before_after|hidden": {
+      "auc": 0.9817708333333334,
+      "acc": 0.9722222222222222
+    },
+    "clef-2|before_after|shown": {
+      "auc": 0.9913194444444444,
+      "acc": 0.9444444444444444
+    },
+    "clef|after_only|hidden": {
+      "auc": 0.9136284722222222,
+      "acc": 0.875
+    },
+    "clef|after_only|shown": {
+      "auc": 0.9592013888888888,
+      "acc": 0.9166666666666666
+    },
+    "clef|before_after|hidden": {
+      "auc": 0.99609375,
+      "acc": 0.9583333333333334
+    },
+    "clef|before_after|shown": {
+      "auc": 0.9826388888888888,
+      "acc": 0.9444444444444444
+    }
+  },
+  "spendUsd": 0.36146160000000094
+}

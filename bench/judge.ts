@@ -1,6 +1,6 @@
 import { Effect } from 'effect';
 import type { CDPSession, Page } from 'playwright';
-import { ask, type Transport } from '../src/clef.ts';
+import { ask, DEFAULT_CLEF_MODEL, type Transport } from '../src/clef.ts';
 import { chat, firstJson, type LlmModel } from '../src/llm.ts';
 import { screenshot } from './browser.ts';
 
@@ -126,7 +126,7 @@ export async function judge(t: Transport, page: Page, session: CDPSession, task:
     Effect.runPromise(
       retryOnRateLimit(
         ask(t, {
-          model: 'clef',
+          model: DEFAULT_CLEF_MODEL,
           state: { task },
           images: [shot],
           questions: {
@@ -142,7 +142,7 @@ export async function judge(t: Transport, page: Page, session: CDPSession, task:
     Effect.runPromise(
       retryOnRateLimit(
         ask(t, {
-          model: 'clef',
+          model: DEFAULT_CLEF_MODEL,
           state: { task, accessibility_state: state },
           images: [shot],
           questions: Object.fromEntries(

@@ -1,16 +1,27 @@
 import { execFile } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { promisify } from 'node:util';
-import { gatewayTransport, type Transport } from './clef.ts';
+import { DEFAULT_CLEF_MODEL, gatewayTransport, type Transport } from './clef.ts';
 import { readConfig, readToken } from './credentials.ts';
 import { type MacosDevice, macosDevice, type Receipt } from './devices/macos.ts';
 import { signedInConfig } from './grant.ts';
 import { Hand, type HandOptions } from './hand.ts';
 import { helperOrBuild, startCursorOverlay } from './helper.ts';
+import { keyVerdict } from './policy.ts';
+
+export { normalizeChord } from './policy.ts';
 
 const run = promisify(execFile);
 
-export const DEFAULT_HAND: HandOptions = { model: 'clef', method: 'ax_text', tau: 0.5, minMargin: 0.6, riskTau: 0.5, injectionTau: 0.5, verify: true };
+export const DEFAULT_HAND: HandOptions = {
+  model: DEFAULT_CLEF_MODEL,
+  method: 'ax_text',
+  tau: 0.5,
+  minMargin: 0.6,
+  riskTau: 0.5,
+  injectionTau: 0.5,
+  verify: true,
+};
 
 type JsonSchema = { type: 'object'; properties: Record<string, unknown>; required: string[] };
 export interface McpTool {
@@ -258,30 +269,8 @@ const helperReply = (stdout: string, what: string): HelperOutcome => {
   return { ok: value.ok, detail: String(value.detail ?? ''), ...(value.box ? { box: value.box } : {}) };
 };
 
-const STOP = /^(UNSURE|BLOCKED|STALE_REF|EDIT FAILED|FAILED|No text fields|No matching)/i;
+const STOP = /^(UNSURE|NOT_PRESENT|BLOCKED|DENIED|STALE_REF|EDIT FAILED|FAILED|No text fields|No matching)/i;
 const STEP_TOOLS = ['act', 'type', 'key', 'menu', 'check', 'select_text'];
-
-const DESTRUCTIVE_SHORTCUTS: Record<string, string> = {
-  'cmd+backspace': 'Move to Trash',
-  'cmd+delete': 'Move to Trash',
-  'cmd+shift+backspace': 'Empty Trash',
-  'cmd+shift+delete': 'Empty Trash',
-  'cmd+option+shift+backspace': 'Empty Trash without asking',
-  'cmd+option+shift+delete': 'Empty Trash without asking',
-  'cmd+option+backspace': 'Delete Immediately',
-  'cmd+option+delete': 'Delete Immediately',
-  'cmd+q': 'Quit',
-};
-
-const MODIFIER_ORDER = ['cmd', 'ctrl', 'option', 'shift'];
-const MODIFIER_ALIASES: Record<string, string> = { command: 'cmd', control: 'ctrl', alt: 'option' };
-
-export const normalizeChord = (chord: string): string => {
-  const parts = chord.toLowerCase().split('+').map((part) => MODIFIER_ALIASES[part.trim()] ?? part.trim());
-  const key = parts.pop() ?? '';
-  const modifiers = MODIFIER_ORDER.filter((modifier) => parts.includes(modifier));
-  return [...modifiers, key].join('+');
-};
 
 async function runSteps(session: Session, args: Record<string, unknown>): Promise<ToolReply> {
   const steps = Array.isArray(args.steps) ? (args.steps as Record<string, unknown>[]) : [];
@@ -321,16 +310,19 @@ export async function callTool(session: Session, name: string, args: Record<stri
     const appName = str(args, 'app');
     const key = str(args, 'key');
     const confirm = args.confirm === true;
-    const known = DESTRUCTIVE_SHORTCUTS[normalizeChord(key)];
-    if (!confirm && known) {
-      return text(`BLOCKED: ${key} is ${known} in most Mac apps. Did not do it. If the user asked for it, call again with confirm=true.`, false);
+    const verdict = keyVerdict(key);
+    if (!confirm && verdict.kind === 'confirm') {
+      return text(`BLOCKED: ${key} is ${verdict.reason} in most Mac apps. Did not do it. If the user asked for it, call again with confirm=true.`, false);
     }
-    if (!confirm) {
+    if (!confirm && verdict.kind === 'assess') {
       const hand = session.hand(appName);
       const actionDesc = `in ${appName}, press the keyboard shortcut ${key}`;
       const assessment = await hand.assess(actionDesc);
       if (assessment.p >= hand.opts.riskTau) {
-        return text(`BLOCKED: ${actionDesc} looks destructive (p=${assessment.p.toFixed(2)}). Did not do it. If the user asked for it, call again with confirm=true.`, false);
+        return text(
+          `BLOCKED: ${actionDesc} looks destructive (p=${assessment.p.toFixed(2)}). Did not do it. If the user asked for it, call again with confirm=true.`,
+          false,
+        );
       }
     }
     const policy = process.env.HAND_HEADED === '1' ? ['--headed'] : [];
@@ -350,7 +342,10 @@ export async function callTool(session: Session, name: string, args: Record<stri
       const actionDesc = `in ${appName}, choose the menu item ${path.join(' > ')}`;
       const assessment = await hand.assess(actionDesc);
       if (assessment.p >= hand.opts.riskTau) {
-        return text(`BLOCKED: ${actionDesc} looks destructive (p=${assessment.p.toFixed(2)}). Did not do it. If the user asked for it, call again with confirm=true.`, false);
+        return text(
+          `BLOCKED: ${actionDesc} looks destructive (p=${assessment.p.toFixed(2)}). Did not do it. If the user asked for it, call again with confirm=true.`,
+          false,
+        );
       }
     }
     const { stdout } = await run(session.helper, ['menu', appName, ...path]).catch((error: { stdout?: string }) => ({

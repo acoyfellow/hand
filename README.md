@@ -65,7 +65,7 @@ import { helperOrBuild } from 'hand/helper';
 
 const transport = gatewayTransport({ ...readConfig(), token: readToken() });
 const device = macosDevice({ helper: helperOrBuild(), app: 'Google Chrome', headed: true, allowMouse: true });
-const hand = new Hand(transport, device, { model: 'clef', method: 'ax_text', tau: 0.3, riskTau: 0.5, injectionTau: 0.5, verify: true });
+const hand = new Hand(transport, device, { model: 'clef-2', method: 'ax_text', tau: 0.3, riskTau: 0.5, injectionTau: 0.5, verify: true });
 
 await hand.act('switch to the termlab tab');     // "Clicked radio "termlab — web terminal benchmark" (p=0.86)."
 await hand.type('coey.dev', 'the address bar');  // "Typed into textbox "Address and search bar" (p=0.97)."

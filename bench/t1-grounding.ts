@@ -10,7 +10,7 @@ import { axCandidates, cdp, groundTruthId, marked, playwrightScreen, screenshot,
 import { type Intent, intentsFor } from './intents.ts';
 import { close, jsonl, MOCK, open, pool, runDir, specKey, specs, THINKING, transport } from './lib.ts';
 
-const MODELS = (process.env.HAND_MODELS ?? 'clef,clef-flash,clef-omni').split(',') as ClefModel[];
+const MODELS = (process.env.HAND_MODELS ?? 'clef-2,clef,clef-flash,clef-omni').split(',') as ClefModel[];
 const METHODS = (process.env.HAND_METHODS ?? 'ax_text,ax_image,marks,hybrid,grid').split(',') as Method[];
 const BASELINES = (process.env.HAND_BASELINES ?? 'kimi-k2.6:xy,qwen3.8-27b:xy,kimi-k2.6:marks').split(',').filter(Boolean);
 const PER_SCREEN = Number(process.env.HAND_PER_SCREEN ?? 7);

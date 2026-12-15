@@ -134,7 +134,7 @@ export const codeSections = (h: H): readonly Section[] => [
           `${K('const')} transport = ${F('gatewayTransport')}({ ...${F('readConfig')}(), token: ${F('readToken')}() });`,
           `${K('const')} device = ${F('macosDevice')}({ helper: ${F('helperOrBuild')}(), app: ${S("'TextEdit'")}, headed: ${K('true')}, allowMouse: ${K('true')} });`,
           `${K('const')} hand = ${K('new')} ${F('Hand')}(transport, device, {`,
-          `  model: ${S("'clef'")}, method: ${S("'ax_text'")}, verify: ${K('true')},`,
+          `  model: ${S("'clef-2'")}, method: ${S("'ax_text'")}, verify: ${K('true')},`,
           '  tau: 0.5, minMargin: 0.6, riskTau: 0.5, injectionTau: 0.5,',
           '});',
           '',

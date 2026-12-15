@@ -7,7 +7,7 @@ import { screenshot } from './browser.ts';
 import { intentsFor, type Target } from './intents.ts';
 import { close, jsonl, open, pool, runDir, type ScreenSpec, specKey, specs, transport } from './lib.ts';
 
-const MODELS = (process.env.HAND_MODELS ?? 'clef,clef-flash,clef-omni').split(',') as ClefModel[];
+const MODELS = (process.env.HAND_MODELS ?? 'clef-2,clef,clef-flash,clef-omni').split(',') as ClefModel[];
 const PER_SCREEN = Number(process.env.HAND_T3_PER_SCREEN ?? 4);
 const LIMIT = Number(process.env.HAND_SCREENS ?? 999);
 const CONC = Number(process.env.HAND_CONC ?? 32);

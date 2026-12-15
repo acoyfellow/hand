@@ -1,0 +1,18 @@
+{
+  "t4": {
+    "duet": {
+      "successMean": 24,
+      "successMin": 24,
+      "successMax": 24,
+      "successes": [
+        24
+      ],
+      "n": 30,
+      "repeats": 1,
+      "unusableStepRate": 0,
+      "medianSecondsPerTask": 3.7108947500000005,
+      "usdPerTask": 0.001566886
+    }
+  },
+  "spendUsd": 0.05385206
+}

@@ -21,7 +21,7 @@ import { TASKS as BASE_TASKS, HARD_TASKS, INJ_TASKS, type Task } from './tasks.t
 const ARMS = (process.env.HAND_ARMS ?? 'vision,baton,pilot').split(',');
 const REPEATS = Number(process.env.HAND_REPEATS ?? 1);
 const PLANNER = (process.env.HAND_PLANNER ?? 'kimi-k2.6') as LlmModel;
-const MODEL = (process.env.HAND_T4_MODEL ?? 'clef') as ClefModel;
+const MODEL = (process.env.HAND_T4_MODEL ?? 'clef-2') as ClefModel;
 const METHOD = (process.env.HAND_T4_METHOD ?? 'hybrid') as Method;
 const TAU = Number(process.env.HAND_TAU ?? 0.5);
 const ONLY = process.env.HAND_TASKS?.split(',');
