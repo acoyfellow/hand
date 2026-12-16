@@ -132,7 +132,7 @@ const miniwob = (h: H): Html | undefined => {
   ];
   return section(
     h,
-    4,
+    5,
     'miniwob',
     'Public benchmark: MiniWoB++',
     ["All 125 MiniWoB++ tasks, scored by MiniWoB's own reward, never the agent's claim. hand against the same planner looking at a screenshot every step."],
@@ -181,7 +181,7 @@ const brief = (metrics: Record<string, unknown>) =>
 const tests = (h: H): Html =>
   section(
     h,
-    5,
+    6,
     'tests',
     'Every test, pass or fail',
     ['Each test had its pass bar written down before it ran. Failures stay here. They are the hill to climb.'],
@@ -210,7 +210,7 @@ const frontier = (h: H): Html => {
   const best = LAB_DATA.scoreboard[0];
   return section(
     h,
-    6,
+    7,
     'frontier',
     'Against a frontier model',
     ['hand with a small planner against a frontier model doing everything itself, on the same 30 tasks.'],
@@ -248,7 +248,7 @@ const frontier = (h: H): Html => {
 const landscape = (h: H): Html =>
   section(
     h,
-    7,
+    8,
     'landscape',
     'Landscape',
     ['How each one sees the screen, and who decides where to click. That second column is most of the cost.'],
@@ -295,7 +295,7 @@ const landscape = (h: H): Html =>
 const benchmarks = (h: H): Html =>
   section(
     h,
-    8,
+    9,
     'benchmarks',
     'Benchmarks',
     ['Where the scoreboard is going. Public sets first, so anyone can check the numbers.'],
