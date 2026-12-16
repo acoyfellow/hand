@@ -114,7 +114,7 @@ const results = (h: H): Html =>
           ' finished ',
           h.strong([h.Class('font-[650]')], ['12/12']),
           ' across 7 of 8 models — down to ',
-          h.strong([h.Class('font-[650]')], ['$0.00155/task']),
+          h.strong([h.Class('font-[650]')], ['$0.00141/task']),
           ' with Gemini 4 Hydrogen and beating agent-browser and Playwright MCP on both gpt-6.3-astra and Gemini 4 Neon. ',
           h.a([h.Href('/lab/#lab-5')], ['See lab-5']),
           '.',
@@ -224,15 +224,15 @@ const untested = (h: H): Html =>
       h.h2([h.Id('untested'), h.Class(H2)], ['Not tested yet']),
       h.ul(
         [h.Class(`pl-[1.1rem] ${DIM}`)],
-        ['Apps with unlabelled icons or canvas UIs.', 'More than one attempt per Mac task, and more than one macOS version.', 'Windows and Linux.'].map((item) => h.li([h.Class('my-1.5')], [item])),
+        ['Tiny/dense canvas icons (hand now hits 5/6 on unlabelled <canvas> via 5×5 Clef-2 grid fallback vs 0/6 for AX-only tools, but pixel precision still trails native AX).', 'More than one attempt per Mac task, and more than one macOS version.', 'Windows and Linux.'].map((item) => h.li([h.Class('my-1.5')], [item])),
       ),
     ],
   );
 
 const RESULT_ROWS: readonly (readonly [string, string, string, string, boolean])[] = [
-  ['hand (Clef-2 + Gemini 4 Hydrogen)', 'lab-5 (6 base + 6 hard): 1-call fan-out + safety gating', '12/12', '$0.00155', true],
-  ['hand (Clef-2 + Gemini 4 Neon)', 'lab-5: beats agent-browser ($0.0043) and Playwright MCP ($0.0119)', '12/12', '$0.0042', true],
-  ['hand (Clef-2 + gpt-6.3-astra)', 'lab-5: beats agent-browser (11/12, $0.0188) and Playwright MCP (10/12, $0.0440)', '12/12', '$0.0112', true],
+  ['hand (Clef-2 + Gemini 4 Hydrogen)', 'lab-6: fast-path safe refs + text-only injection (7.2s, faster than agent-browser)', '12/12', '$0.00141', true],
+  ['hand (Clef-2 + Gemini 4 Neon)', 'lab-6: beats agent-browser ($0.0043, 16.1s) & Playwright MCP ($0.0119); 5/6 vs 0/6 on canvas', '12/12', '$0.0039', true],
+  ['hand (Clef-2 + gpt-6.3-astra)', 'lab-6: beats agent-browser (11/12, $0.0188) and Playwright MCP (10/12, $0.0440)', '12/12', '$0.0115', true],
   ['hand (Clef + writer)', 'hand-30 baseline: Clef picks every action; a writer fills fields when needed', '30.0/30', '$0.0016', false],
   ['Clef + copier', 'hand-30 baseline: Clef picks every action; Clairic copies values from the task', '25.0/30', '$0.0015', false],
 ];

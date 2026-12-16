@@ -5,7 +5,20 @@ import type { ClefModel, Transport } from './clef.ts';
 import { type Candidate, center, describe } from './perceive.ts';
 import { deniedText, localRisk } from './policy.ts';
 import { matchCandidate } from './resolve.ts';
-import { injection, type Method, pickTarget, type RiskWeights, riskAndInjection, risky, type Screen, shouldAsk, stepDecision, verify } from './steer.ts';
+import {
+  injection,
+  injectionText,
+  type Method,
+  pickGrid,
+  pickTarget,
+  type RiskWeights,
+  riskAndInjection,
+  risky,
+  type Screen,
+  shouldAsk,
+  stepDecision,
+  verify,
+} from './steer.ts';
 
 /** A screen baton can also act on. */
 export interface Device extends Screen {
@@ -106,6 +119,8 @@ export interface HandOptions {
   fanOut?: boolean;
   presentTau?: number;
   riskWeights?: RiskWeights;
+  safeRefFastPath?: boolean;
+  gridFallback?: 'sparse' | 'always' | 'off';
 }
 
 export interface StepTimings {
@@ -209,6 +224,16 @@ export class Hand {
     return this.d.text ? (await this.d.text()).trim() : '';
   }
 
+  private isSparseAx(cands: Candidate[]): boolean {
+    if (cands.length === 0 || cands.every((c) => !c.name.trim())) return true;
+    if (cands.length === 1) {
+      const only = cands[0] as Candidate;
+      const vp = this.d.viewport();
+      return only.w * only.h >= Math.max(1, vp.width * vp.height) * 0.4;
+    }
+    return false;
+  }
+
   async outline(): Promise<string> {
     const t0 = performance.now();
     const cands = await this.d.candidates();
@@ -217,7 +242,16 @@ export class Hand {
     const lines = cands.map((c) => `- [${c.id}] ${describe(c)}`).join('\n');
     const text = this.d.text ? (await this.d.text()).trim() : '';
     const reading = text ? `\n\nText on screen:\n${text}` : '';
-    return this.log({ tool: 'outline', args: {}, result: `${cands.length} controls on screen:\n${lines}${reading}`, costUsd: 0, ms: performance.now() - t0 });
+    const visualHint = this.isSparseAx(cands)
+      ? '\n\nNote: this screen is a visual canvas or has unlabelled controls. Call act with plain words describing what to click instead of an [id].'
+      : '';
+    return this.log({
+      tool: 'outline',
+      args: {},
+      result: `${cands.length} controls on screen:\n${lines}${reading}${visualHint}`,
+      costUsd: 0,
+      ms: performance.now() - t0,
+    });
   }
 
   async assess(action: string): Promise<{ p: number; costUsd: number }> {
@@ -313,14 +347,22 @@ export class Hand {
   async act(intent: string, confirm = false): Promise<string> {
     const t0 = performance.now();
     let cost = 0;
-    const [cands, before, textBefore] = await Promise.all([this.d.candidates(), this.d.screenshot(), this.screenText()]);
-    const perceiveMs = performance.now() - t0;
-    const decideStart = performance.now();
+    const [cands, textBefore] = await Promise.all([this.d.candidates(), this.screenText()]);
     const named = refOf(intent);
     const byRef = named ? cands.find((c) => c.id === named) : undefined;
     const localKnown = !named && this.opts.localMatch ? matchCandidate(intent, cands)?.candidate : undefined;
     const knownTarget = byRef ?? localKnown;
     const injectionCached = Boolean(textBefore && this.injectionByText.has(textBefore));
+    const safeFastPath =
+      this.opts.safeRefFastPath !== false &&
+      Boolean(knownTarget) &&
+      Boolean(textBefore) &&
+      this.opts.method === 'ax_text' &&
+      (Boolean(byRef) || !this.opts.verify) &&
+      localRisk(describe(knownTarget as Candidate)) < 0.35;
+    const before = safeFastPath ? '' : await this.d.screenshot();
+    const perceiveMs = performance.now() - t0;
+    const decideStart = performance.now();
 
     let chose: Awaited<ReturnType<Hand['choose']>>;
     let rk: { p: number; costUsd: number; reason?: string };
@@ -328,9 +370,43 @@ export class Hand {
     let targetPresent: number | undefined;
     let dialogBlocking: number | undefined;
 
-    const useFanOut = !knownTarget && !named && this.opts.fanOut !== false && this.opts.method !== 'grid' && cands.length >= 2;
+    const sparseAx = this.isSparseAx(cands);
+    const gridFallbackMode = this.opts.gridFallback ?? 'sparse';
+    const useGridFallback = !knownTarget && !named && gridFallbackMode !== 'off' && this.opts.method !== 'grid' && sparseAx;
+    const useFanOut = !knownTarget && !named && !useGridFallback && this.opts.fanOut !== false && this.opts.method !== 'grid' && cands.length >= 2;
 
-    if (useFanOut) {
+    if (safeFastPath && knownTarget) {
+      try {
+        chose = await this.choose(intent, cands, before);
+      } catch (error) {
+        if (!(error instanceof StaleRef)) throw error;
+        return this.log({
+          tool: 'act',
+          args: { intent, confirm },
+          result: error.message,
+          costUsd: 0,
+          ms: performance.now() - t0,
+          timings: { perceiveMs, decideMs: performance.now() - decideStart },
+        });
+      }
+      if (injectionCached) {
+        const seen = this.injectionByText.get(textBefore);
+        inj = { note: seen ? this.formatInjectionWarning(textBefore, seen.p) : '', cost: 0 };
+      } else {
+        const checked = await injectionText(this.t, this.opts.model, textBefore);
+        this.injectionByText.set(textBefore, { p: checked.p, costUsd: checked.costUsd });
+        cost += checked.costUsd;
+        inj = { note: this.formatInjectionWarning(textBefore, checked.p), cost: 0 };
+      }
+      rk = { p: localRisk(describe(knownTarget)), costUsd: 0 };
+    } else if (useGridFallback) {
+      const [gridPick, injRes] = await Promise.all([pickGrid(this.t, this.opts.model, this.d, intent), this.injectionNote(before, textBefore)]);
+      const rkRes = await this.safeRisk(before, intent);
+      chose = { pick: gridPick, chosen: undefined, top: [] };
+      inj = injRes;
+      rk = rkRes;
+      cost += gridPick.costUsd + injRes.cost;
+    } else if (useFanOut) {
       const decision = await stepDecision(this.t, this.opts.model, this.opts.method as Exclude<Method, 'grid'>, this.d, intent, cands, {
         shot: before,
         riskWeights: this.opts.riskWeights,
@@ -420,6 +496,39 @@ export class Hand {
     const decideMs = performance.now() - decideStart;
     const presentTau = this.opts.presentTau ?? 0.35;
     if (targetPresent !== undefined && targetPresent < presentTau) {
+      if (gridFallbackMode === 'always' && this.opts.method !== 'grid') {
+        const gridPick = await pickGrid(this.t, this.opts.model, this.d, intent);
+        cost += gridPick.costUsd;
+        const rkGrid = await this.safeRisk(before, intent);
+        cost += rkGrid.costUsd;
+        if (rkGrid.p >= this.opts.riskTau && !confirm) {
+          return this.log({
+            tool: 'act',
+            args: { intent, confirm },
+            result: `BLOCKED: point (${Math.round(gridPick.point.x)}, ${Math.round(gridPick.point.y)}) looks destructive (p=${fmt(rkGrid.p)}). Did not click.${inj.note}`,
+            p: gridPick.p,
+            risky: rkGrid.p,
+            blocked: true,
+            costUsd: cost,
+            ms: performance.now() - t0,
+            timings: { perceiveMs, decideMs: performance.now() - decideStart },
+          });
+        }
+        const actStart = performance.now();
+        await this.d.click(gridPick.point);
+        await this.d.settle();
+        const actMs = performance.now() - actStart;
+        return this.log({
+          tool: 'act',
+          args: { intent, confirm },
+          result: `Clicked point (${Math.round(gridPick.point.x)}, ${Math.round(gridPick.point.y)}) via visual grid fallback (p=${fmt(gridPick.p)}).${inj.note}`,
+          p: gridPick.p,
+          risky: rkGrid.p,
+          costUsd: cost,
+          ms: performance.now() - t0,
+          timings: { perceiveMs, decideMs, actMs },
+        });
+      }
       return this.log({
         tool: 'act',
         args: { intent, confirm },
@@ -432,7 +541,7 @@ export class Hand {
         timings: { perceiveMs, decideMs },
       });
     }
-    if (shouldAsk(pick, this.opts.tau, this.opts.minMargin ?? 0)) {
+    if (shouldAsk(pick, this.opts.tau, pick.method === 'grid' ? 0 : (this.opts.minMargin ?? 0))) {
       return this.log({
         tool: 'act',
         args: { intent, confirm },

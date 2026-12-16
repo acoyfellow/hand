@@ -1,0 +1,29 @@
+{
+  "hand": {
+    "planner": "gemini-4-neon",
+    "tasks": 6,
+    "finished": 5,
+    "successRate": 0.8333333333333334,
+    "usdPerTask": 0.00300518,
+    "toolUsdPerTask": 0.00167768,
+    "medianSeconds": 10.219452333
+  },
+  "agent-browser": {
+    "planner": "gemini-4-neon",
+    "tasks": 6,
+    "finished": 0,
+    "successRate": 0,
+    "usdPerTask": 0.0021391666666666664,
+    "toolUsdPerTask": 0,
+    "medianSeconds": 10.306764458000005
+  },
+  "playwright-mcp": {
+    "planner": "gemini-4-neon",
+    "tasks": 6,
+    "finished": 0,
+    "successRate": 0,
+    "usdPerTask": 0.0044649166666666665,
+    "toolUsdPerTask": 0,
+    "medianSeconds": 12.533968334000004
+  }
+}

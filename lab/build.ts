@@ -136,19 +136,48 @@ function frontierGrid() {
   const jsonlPath = join(RUNS, 'lab-5', 'lab.jsonl');
   if (!existsSync(path)) return undefined;
   const summary = JSON.parse(readFileSync(path, 'utf8')) as Record<string, FrontierLabSummary>;
+  const fastPathSummary = join(RUNS, 'lab-6', 'fastpath', 'lab.summary.json');
+  const fastPathJsonl = join(RUNS, 'lab-6', 'fastpath', 'lab.jsonl');
+  const fastRows = existsSync(fastPathSummary)
+    ? (JSON.parse(readFileSync(fastPathSummary, 'utf8')) as Record<string, FrontierLabSummary>)
+    : {};
+  const fastEpisodes = existsSync(fastPathJsonl)
+    ? jsonLines<{ cell: string; task: string; success: boolean; toolUsd: number }>(fastPathJsonl)
+    : [];
+  for (const [cell, row] of Object.entries(fastRows)) {
+    const mine = fastEpisodes.filter((ep) => ep.cell === cell);
+    const toolUsdPerTask = mine.length ? mine.reduce((s, e) => s + e.toolUsd, 0) / mine.length : 0;
+    summary[cell] = { ...row, toolUsdPerTask };
+  }
   const episodes = existsSync(jsonlPath)
     ? jsonLines<{ cell: string; task: string; success: boolean }>(jsonlPath)
     : [];
   const taskIds = [...new Set(episodes.map((ep) => ep.task))];
+  const canvasPath = join(RUNS, 'lab-6', 'canvas', 'canvas.summary.json');
+  const canvasSummary = existsSync(canvasPath)
+    ? (JSON.parse(readFileSync(canvasPath, 'utf8')) as Record<string, { planner: string; tasks: number; finished: number; usdPerTask: number; medianSeconds: number }>)
+    : undefined;
+  const canvas = canvasSummary
+    ? Object.entries(canvasSummary).map(([entrant, row]) => ({
+        entrant,
+        tool: ENTRANT_LABEL[entrant] ?? entrant,
+        planner: row.planner,
+        tasks: row.tasks,
+        finished: row.finished,
+        usdPerTask: Number(row.usdPerTask.toFixed(5)),
+        medianSeconds: Number(row.medianSeconds.toFixed(1)),
+      }))
+    : undefined;
   return {
-    run: 'lab-5',
+    run: 'lab-6',
+    ...(canvas ? { canvas } : {}),
     tasks: 12,
     taskIds,
     episodes: episodes.length,
     split: '6 base + 6 hard',
     rows: Object.entries(summary).map(([cell, row]) => {
       const entrant = row.entrant ?? cell.split('@')[0] ?? cell;
-      const mine = episodes.filter((ep) => ep.cell === cell);
+      const mine = fastEpisodes.some((ep) => ep.cell === cell) ? fastEpisodes.filter((ep) => ep.cell === cell) : episodes.filter((ep) => ep.cell === cell);
       return {
         cell,
         entrant,

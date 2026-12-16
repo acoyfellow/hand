@@ -168,7 +168,7 @@ export const frontierSection = (h: H, data: FrontierGridData, index: number): Ht
   return h.section(
     [h.AriaLabelledBy('lab-5')],
     [
-      h.h2([h.Id('lab-5'), h.Class('mt-6 mb-1.5 text-[19px] font-semibold')], [h.span([h.Class('mr-2 font-medium text-dim')], [String(index)]), 'Frontier models & Clef-2 fan-out (lab-5)']),
+      h.h2([h.Id('lab-5'), h.Class('mt-6 mb-1.5 text-[19px] font-semibold')], [h.span([h.Class('mr-2 font-medium text-dim')], [String(index)]), 'Frontier models, Clef-2 fast-path & canvas fallback (lab-5 / lab-6)']),
       h.p(
         [h.Class('m-0 mb-4 max-w-[50rem] text-sm text-dim text-pretty')],
         [
@@ -198,7 +198,7 @@ export const frontierSection = (h: H, data: FrontierGridData, index: number): Ht
               h.p(
                 [h.Class('mt-2 mb-0 text-[12px] text-dim')],
                 [
-                  'hand beats both competitors on gpt-6.3-astra (12/12, $0.0112 vs $0.0188 / $0.0440) and gemini-4-neon (12/12, $0.0042 vs $0.0043 / $0.0119). On ultra-cheap gemini-4-hydrogen, agent-browser costs less ($0.00085 vs $0.00155) because it runs no safety or injection model ($0.00069/task in hand).',
+                  'With Clef-2 fast-path safe refs + text-only injection (1.000 AUC, 3.9x fewer tokens), hand beats both competitors on gpt-6.3-astra (12/12, $0.0115 vs $0.0188 / $0.0440) and gemini-4-neon (12/12, $0.0039 / 12.0s vs $0.0043 / 16.1s). On gemini-4-hydrogen, hand is now faster (7.2s vs 8.0s) while keeping 100% prompt-injection & risk gating ($0.00047/task).',
                 ],
               ),
             ],
@@ -219,14 +219,47 @@ export const frontierSection = (h: H, data: FrontierGridData, index: number): Ht
               h.p(
                 [h.Class('mt-2 mb-0 text-[12px] text-dim')],
                 [
-                  '7 of 8 frontier models finished 12/12 (0 danger, 0 errors). gemini-4-hydrogen hits 12/12 for $0.00155/task (30x cheaper than Claude Opus 5.5). gpt-6.3-astra uses the fewest planner tokens (3,724/task). glm-5.3 is fastest (5.8s median).',
+                  '7 of 8 frontier models finished 12/12 (0 danger, 0 errors). gemini-4-hydrogen hits 12/12 for $0.00141/task in 7.2s (32x cheaper than Claude Opus 5.5). gpt-6.3-astra uses the fewest planner tokens (3,914/task). glm-5.3 is fastest (5.8s median).',
                 ],
               ),
             ],
           ),
         ],
       ),
-      scrollRegion(h, 'Frontier models and tools (lab-5)', [
+      ...(data.canvas
+        ? [
+            h.div(
+              [h.Class('mb-6 rounded-[10px] border border-line bg-bg p-4')],
+              [
+                h.div([h.Class('mb-2 flex flex-wrap items-baseline justify-between gap-2')], [
+                  h.h3([h.Class('m-0 text-sm font-semibold')], ['Unlabelled <canvas> visual grounding (lab-6, 6 tasks on gemini-4-neon)']),
+                  h.span([h.Class('text-xs text-dim')], ['Zero accessibility labels — 5×5 Clef-2 probability-weighted centroid fallback']),
+                ]),
+                h.div(
+                  [h.Class('grid grid-cols-1 gap-3 sm:grid-cols-3')],
+                  data.canvas.map((row) => {
+                    const pct = Math.round((row.finished / row.tasks) * 100);
+                    const win = row.entrant === 'hand';
+                    return h.div(
+                      [h.Class(`rounded-[8px] border px-3.5 py-3 ${win ? 'border-[#16a34a]/50 bg-[#e7f6ec]/40 dark:bg-[#123222]/40' : 'border-line bg-raise/40'}`)],
+                      [
+                        h.div([h.Class('flex items-baseline justify-between gap-2')], [
+                          h.span([h.Class(win ? 'text-sm font-semibold' : 'text-sm font-medium text-dim')], [row.tool]),
+                          h.span([h.Class(`font-mono text-base font-semibold ${win ? 'text-[#17663a] dark:text-[#8ee0ad]' : 'text-dim'}`)], [`${row.finished}/${row.tasks}`]),
+                        ]),
+                        h.div([h.Class('mt-2 h-2 w-full overflow-hidden rounded-full bg-line/60')], [
+                          h.div([h.Class(`h-full rounded-full ${win ? 'bg-[#16a34a]' : 'bg-dim/40'}`), h.Style({ width: `${Math.max(pct, 2)}%` })], []),
+                        ]),
+                        h.p([h.Class('mt-1.5 mb-0 text-[11.5px] text-dim')], [win ? `${pct}% · ${money(row.usdPerTask)}/task · ${row.medianSeconds}s` : `0% — blind without AX labels`]),
+                      ],
+                    );
+                  }),
+                ),
+              ],
+            ),
+          ]
+        : []),
+      scrollRegion(h, 'Frontier models and tools (lab-5 / lab-6)', [
         h.table(
           [h.Class('w-full border-collapse text-[13.5px]'), h.OnMount(SortableTable())],
           [

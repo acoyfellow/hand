@@ -78,6 +78,8 @@ export const OPTION_NOTES: Record<string, string> = {
   fanOut: 'Batch target picking, presence check, risk breakdown, dialog and injection checks into one Clef call (default true).',
   presentTau: 'Refuse with NOT_PRESENT when the companion presence probability falls below this threshold (default 0.35).',
   riskWeights: 'Optional per-category weights ({ delete, send, pay }) for composite destructive risk scoring.',
+  safeRefFastPath: 'Skip visual risk calls on harmless known-ref clicks (localRisk < 0.35) and use text-only Clef-2 injection checks (default true).',
+  gridFallback: 'Fall back to visual 4x4 grid zoom when accessibility is empty or unlabelled (sparse, always, or off; default sparse).',
 };
 
 export const SHAPE_NOTES: Record<string, string> = {

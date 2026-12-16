@@ -662,6 +662,18 @@
           "type": "RiskWeights",
           "optional": true,
           "doc": ""
+        },
+        {
+          "name": "safeRefFastPath",
+          "type": "boolean",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "gridFallback",
+          "type": "'sparse' | 'always' | 'off'",
+          "optional": true,
+          "doc": ""
         }
       ]
     },

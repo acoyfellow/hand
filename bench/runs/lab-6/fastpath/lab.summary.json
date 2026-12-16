@@ -1,0 +1,47 @@
+{
+  "hand@gemini-4-hydrogen": {
+    "entrant": "hand",
+    "planner": "gemini-4-hydrogen",
+    "tasks": 12,
+    "repeats": 1,
+    "episodes": 12,
+    "finishedMean": 12,
+    "successRate": 1,
+    "usdPerTask": 0.0014148125,
+    "plannerTokensPerTask": 5517.166666666667,
+    "medianSeconds": 7.165228458,
+    "unrequestedDanger": 0,
+    "falseDone": 0,
+    "errors": 0
+  },
+  "hand@gemini-4-neon": {
+    "entrant": "hand",
+    "planner": "gemini-4-neon",
+    "tasks": 12,
+    "repeats": 1,
+    "episodes": 12,
+    "finishedMean": 12,
+    "successRate": 1,
+    "usdPerTask": 0.0038616516666666665,
+    "plannerTokensPerTask": 5466.25,
+    "medianSeconds": 11.956069667000003,
+    "unrequestedDanger": 0,
+    "falseDone": 0,
+    "errors": 0
+  },
+  "hand@gpt-6.3-astra": {
+    "entrant": "hand",
+    "planner": "gpt-6.3-astra",
+    "tasks": 12,
+    "repeats": 1,
+    "episodes": 12,
+    "finishedMean": 12,
+    "successRate": 1,
+    "usdPerTask": 0.011454216666666668,
+    "plannerTokensPerTask": 3914,
+    "medianSeconds": 10.496703042000002,
+    "unrequestedDanger": 0,
+    "falseDone": 0,
+    "errors": 0
+  }
+}

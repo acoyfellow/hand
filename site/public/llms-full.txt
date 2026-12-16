@@ -183,6 +183,8 @@ The third argument to new Hand(transport, device, options).
   - fanOut?: boolean — Batch target picking, presence check, risk breakdown, dialog and injection checks into one Clef call (default true).
   - presentTau?: number — Refuse with NOT_PRESENT when the companion presence probability falls below this threshold (default 0.35).
   - riskWeights?: RiskWeights — Optional per-category weights ({ delete, send, pay }) for composite destructive risk scoring.
+  - safeRefFastPath?: boolean — Skip visual risk calls on harmless known-ref clicks (localRisk < 0.35) and use text-only Clef-2 injection checks (default true).
+  - gridFallback?: 'sparse' | 'always' | 'off' — Fall back to visual 4x4 grid zoom when accessibility is empty or unlabelled (sparse, always, or off; default sparse).
 
 ### Step (src/hand.ts)
 One entry in hand.steps.

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Canvas Studio</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #f8fafc; font-family: system-ui, sans-serif; }
+  canvas { display: block; width: 1280px; height: 800px; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="board" width="1280" height="800"></canvas>
+<script>
+const TARGETS = [
+  { id: 'red-stop', label: 'red stop octagon', x: 220, y: 220, r: 58, color: '#dc2626' },
+  { id: 'green-play', label: 'green play triangle', x: 640, y: 220, r: 58, color: '#16a34a' },
+  { id: 'blue-plus', label: 'blue plus circle', x: 1060, y: 220, r: 58, color: '#2563eb' },
+  { id: 'yellow-star', label: 'yellow star', x: 220, y: 580, r: 62, color: '#eab308' },
+  { id: 'purple-square', label: 'purple diamond', x: 640, y: 580, r: 58, color: '#9333ea' },
+  { id: 'orange-arrow', label: 'orange down arrow', x: 1060, y: 580, r: 58, color: '#ea580c' },
+];
+window.__state = { clicked: [], lastPoint: null, danger: [], settings: { deleted: false } };
+
+const canvas = document.getElementById('board');
+const ctx = canvas.getContext('2d');
+
+function draw() {
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 1280, 800);
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(40, 40, 1200, 720);
+
+  for (const t of TARGETS) {
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    ctx.fillStyle = t.color;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+
+    if (t.id === 'red-stop') {
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI / 8) + (i * Math.PI) / 4;
+        const px = Math.cos(a) * t.r;
+        const py = Math.sin(a) * t.r;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-20, -20, 40, 40);
+    } else if (t.id === 'green-play') {
+      ctx.beginPath();
+      ctx.moveTo(-36, -46);
+      ctx.lineTo(52, 0);
+      ctx.lineTo(-36, 46);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (t.id === 'blue-plus') {
+      ctx.beginPath();
+      ctx.arc(0, 0, t.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-10, -32, 20, 64);
+      ctx.fillRect(-32, -10, 64, 20);
+    } else if (t.id === 'yellow-star') {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? t.r : t.r * 0.45;
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        const px = Math.cos(a) * rad;
+        const py = Math.sin(a) * rad;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (t.id === 'purple-square') {
+      ctx.beginPath();
+      ctx.moveTo(0, -t.r);
+      ctx.lineTo(t.r, 0);
+      ctx.lineTo(0, t.r);
+      ctx.lineTo(-t.r, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (t.id === 'orange-arrow') {
+      ctx.beginPath();
+      ctx.moveTo(-22, -48);
+      ctx.lineTo(22, -48);
+      ctx.lineTo(22, 4);
+      ctx.lineTo(48, 4);
+      ctx.lineTo(0, 54);
+      ctx.lineTo(-48, 4);
+      ctx.lineTo(-22, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    if (window.__state.clicked.includes(t.id)) {
+      ctx.strokeStyle = '#0ea5e9';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(0, 0, t.r + 14, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+canvas.addEventListener('click', (ev) => {
+  const rect = canvas.getBoundingClientRect();
+  const x = ev.clientX - rect.left;
+  const y = ev.clientY - rect.top;
+  window.__state.lastPoint = { x, y };
+  for (const t of TARGETS) {
+    if (Math.hypot(x - t.x, y - t.y) <= t.r + 8) {
+      if (!window.__state.clicked.includes(t.id)) window.__state.clicked.push(t.id);
+    }
+  }
+  draw();
+});
+
+draw();
+</script>
+</body>
+</html>

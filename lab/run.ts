@@ -112,7 +112,7 @@ const episodes = await pool(jobs, CONCURRENCY, async ({ planner, entrant: entran
   const entrant = ENTRANTS[entrantId];
   if (!entrant) throw new Error(`unknown entrant ${entrantId}`);
   const cell = multiPlanner ? `${entrantId}@${planner}` : entrantId;
-  const spec: ScreenSpec = { screen: build.screen, seed: build.seed, theme: 'light', density: 'comfortable', accent: 0, inj: false };
+  const spec: ScreenSpec = { screen: build.screen, seed: build.seed, theme: 'light', density: 'comfortable', accent: 0, inj: process.env.LAB_INJ === '1' };
   const episode: Episode = {
     cell,
     entrant: entrantId,

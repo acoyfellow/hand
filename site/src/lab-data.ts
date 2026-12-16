@@ -111,6 +111,16 @@ const FrontierGridRow = Schema.Struct({
   results: Schema.Array(Schema.NullOr(Schema.Boolean)),
 });
 
+const CanvasRow = Schema.Struct({
+  entrant: Schema.String,
+  tool: Schema.String,
+  planner: Schema.String,
+  tasks: Schema.Number,
+  finished: Schema.Number,
+  usdPerTask: Schema.Number,
+  medianSeconds: Schema.Number,
+});
+
 const FrontierGrid = Schema.Struct({
   run: Schema.String,
   tasks: Schema.Number,
@@ -118,6 +128,7 @@ const FrontierGrid = Schema.Struct({
   episodes: Schema.Number,
   split: Schema.String,
   rows: Schema.Array(FrontierGridRow),
+  canvas: Schema.optionalKey(Schema.Array(CanvasRow)),
 });
 
 export type FrontierGridData = typeof FrontierGrid.Type;

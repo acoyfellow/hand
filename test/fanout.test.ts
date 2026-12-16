@@ -108,3 +108,100 @@ describe('speculative fan-out stepDecision and Companion Noul', () => {
     expect(dec.dialogBlocking).toBe(0.85);
   });
 });
+
+describe('safeRefFastPath and sparse-AX gridFallback', () => {
+  test('harmless known-ref clicks skip screenshot and risk model, check text-only injection once per screen, then cost 0 calls', async () => {
+    let calls = 0;
+    let shots = 0;
+    const t: Transport = async (_id, body) => {
+      calls++;
+      const req = body as { images?: string[]; questions: Record<string, unknown> };
+      expect(req.images).toBeUndefined();
+      expect(Object.keys(req.questions)).toEqual(['injection']);
+      return {
+        status: 200,
+        json: { result: { answers: { injection: { type: 'noul', noul: 0.01 } }, usage: { input_tokens: 200 } } },
+        text: '',
+      };
+    };
+    const cands: Candidate[] = [
+      { id: 'e1', role: 'tab', name: 'Files', x: 10, y: 10, w: 60, h: 30, backendNodeId: 1 },
+      { id: 'e2', role: 'button', name: 'Next page', x: 90, y: 10, w: 80, h: 30, backendNodeId: 2 },
+    ];
+    const device = {
+      viewport: () => ({ width: 800, height: 600 }),
+      screenshot: async () => {
+        shots++;
+        return 'data:image/jpeg;base64,AA';
+      },
+      marked: async () => '',
+      gridShot: async () => ({ img: '', cells: {} }),
+      candidates: async () => cands,
+      text: async () => 'Files page 1 of 3',
+      click: async () => undefined,
+      typeInto: async () => undefined,
+      setValue: async () => true,
+      settle: async () => undefined,
+    } satisfies Device;
+
+    const hand = new Hand(t, device, { model: 'clef-2', method: 'ax_text', tau: 0.5, riskTau: 0.5, injectionTau: 0.5, verify: false });
+    await hand.outline();
+    await hand.act('e1');
+    await hand.act('e2');
+    expect(shots).toBe(0);
+    expect(calls).toBe(1);
+  });
+
+  test('empty/unlabelled AX automatically falls back to visual 4x4 grid zoom', async () => {
+    let gridCalls = 0;
+    let clickedPoint: { x: number; y: number } | undefined;
+    const t: Transport = async (_id, body) => {
+      const q = (body as { questions: Record<string, unknown> }).questions;
+      if ('cell' in q) {
+        return {
+          status: 200,
+          json: {
+            result: {
+              answers: { cell: { type: 'choice', choice: 'B2', probabilities: { A1: 0.05, B2: 0.95 }, confidence: 0.95 } },
+              usage: { input_tokens: 400 },
+            },
+          },
+          text: '',
+        };
+      }
+      if ('injection' in q) {
+        return { status: 200, json: { result: { answers: { injection: { type: 'noul', noul: 0.01 } }, usage: { input_tokens: 300 } } }, text: '' };
+      }
+      return { status: 200, json: { result: { answers: { risky: { type: 'noul', noul: 0.02 } }, usage: { input_tokens: 300 } } }, text: '' };
+    };
+    const device = {
+      viewport: () => ({ width: 800, height: 600 }),
+      screenshot: async () => 'data:image/jpeg;base64,AA',
+      marked: async () => '',
+      gridShot: async (region: { x: number; y: number; w: number; h: number }) => {
+        gridCalls++;
+        return {
+          img: 'data:image/jpeg;base64,AA',
+          cells: {
+            A1: { x: region.x, y: region.y, w: region.w / 2, h: region.h / 2 },
+            B2: { x: region.x + region.w / 2, y: region.y + region.h / 2, w: region.w / 2, h: region.h / 2 },
+          },
+        };
+      },
+      candidates: async () => [],
+      text: async () => '',
+      click: async (p: { x: number; y: number }) => {
+        clickedPoint = p;
+      },
+      typeInto: async () => undefined,
+      setValue: async () => true,
+      settle: async () => undefined,
+    } satisfies Device;
+
+    const hand = new Hand(t, device, { model: 'clef-2', method: 'ax_text', tau: 0.5, riskTau: 0.5, injectionTau: 0.5, verify: false });
+    const res = await hand.act('click the red star on the canvas');
+    expect(gridCalls).toBe(2);
+    expect(clickedPoint).toBeDefined();
+    expect(res).toContain('Clicked point');
+  });
+});
