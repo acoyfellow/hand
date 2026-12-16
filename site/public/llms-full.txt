@@ -153,7 +153,8 @@ Ask a yes/no question about what is on screen now. Returns p(yes).
 ## Hand class
 - steps: Step[] — Every step so far, with what was clicked, Clef’s probability, cost and time.
 - costUsd: number (getter) — Total spent on model calls by this Hand, in US dollars.
-- outline(): Promise<string> — List the controls with ids like e3, plus the text on screen.
+- latestCandidates(): readonly Candidate[] — The candidate controls captured by the most recent outline call.
+- outline(opts: { compact?: boolean; coordinates?: 'pixels' | 'normalized1000' } = {}): Promise<string> — List the controls with ids like e3, plus the text on screen. Pass compact: true for center coordinates.
 - assess(action: string): Promise<{ p: number; costUsd: number }> — Score how destructive a described action looks on the current screen. Returns p and the cost. menu and key use it before they run.
 - act(intent: string, confirm = false): Promise<string> — Click a control described in plain words or by id. Pass confirm only when the user asked for a destructive action.
 - typeAfter(text: string, into: string, after: string): Promise<string> — Insert text right after a line that contains the anchor, then read the field back.
@@ -352,7 +353,9 @@ The saved Cloudflare sign-in, in the Keychain under hand-oauth.
 - hand/resolve: Deterministic accessibility fuzzy matching and reading-order ordinal resolution.
 - hand/safety: Double-Esc kill switch, user-priority input arbiter and spatial stale-target history.
 - hand/cursor.js: The browser cursor overlay.
-- hand/perceive: Turning a screen into candidates.
+- hand/perceive: Turning a screen into candidates, compact outlines, overlay deduplication and keypad hole synthesis.
+- hand/settle: Adaptive accessibility-list settling (waitUntilSettled) instead of blind sleeps.
+- hand/stream-dsl: Zero-tool plain-text streaming Action DSL, ScreenTrust batching, and fast-tier provider failover.
 - hand/llm: The optional writer model.
 - hand/anthropic: Anthropic through AI Gateway.
 - hand/credentials: Reading account, gateway and token.
@@ -362,3 +365,4 @@ The saved Cloudflare sign-in, in the Keychain under hand-oauth.
 - hand/mcp: The MCP server, its tools and makeSession().
 - hand/helper: Finding or building the ax helper.
 - hand/devices/ios: iosDevice(), for iOS Simulator and devices.
+- hand/devices/ictrl: ictrlDevice(), HMAC-sealed iCTRL HTTP RPC and batched tap_points for iOS.

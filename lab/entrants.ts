@@ -9,6 +9,7 @@ import { browserDevice } from '../src/devices/browser.ts';
 import { Hand } from '../src/hand.ts';
 import { chat, firstJson, LLM_MODELS, type LlmModel, type Msg, type Tool } from '../src/llm.ts';
 import { DEFAULT_HAND } from '../src/mcp.ts';
+import { buildActionPrompt } from '../src/stream-dsl.ts';
 import { cdp } from '../bench/browser.ts';
 import type { transport } from '../bench/lib.ts';
 
@@ -17,6 +18,7 @@ const run = promisify(execFile);
 export interface Session {
   readonly tools: Tool[];
   readonly system: string;
+  readonly streamHand?: { readonly hand: Hand; readonly screenText: () => Promise<string>; readonly viewport: () => { width: number; height: number } };
   call(name: string, args: Record<string, unknown>): Promise<string>;
   readonly toolUsd: () => number;
   state(): Promise<AppState>;
@@ -394,4 +396,34 @@ export const browserUse: Entrant = {
   },
 };
 
-export const ENTRANTS: Record<string, Entrant> = { hand, 'agent-browser': agentBrowser, 'playwright-mcp': playwrightMcp, stagehand, 'browser-use': browserUse };
+export const handStream: Entrant = {
+  id: 'hand-stream',
+  label: 'hand (stream DSL)',
+  ownsBrowser: false,
+  async start({ page, t }) {
+    const device = await browserDevice(await cdp(page as Page));
+    const worker = new Hand(t, device, DEFAULT_HAND);
+    return {
+      system: buildActionPrompt('pixels'),
+      tools: [],
+      streamHand: {
+        hand: worker,
+        screenText: async () => (device.text ? (await device.text()).trim() : ''),
+        viewport: () => device.viewport(),
+      },
+      call: async () => 'stream mode',
+      toolUsd: () => worker.costUsd,
+      state: async () => JSON.parse(String(await (page as Page).evaluate(READ_STATE))) as AppState,
+      close: async () => {},
+    };
+  },
+};
+
+export const ENTRANTS: Record<string, Entrant> = {
+  hand,
+  'hand-stream': handStream,
+  'agent-browser': agentBrowser,
+  'playwright-mcp': playwrightMcp,
+  stagehand,
+  'browser-use': browserUse,
+};

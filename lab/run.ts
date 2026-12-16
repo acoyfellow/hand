@@ -4,6 +4,7 @@ process.env.HAND_SKIP_CACHE = '1';
 import { close, jsonl, open, pool, runDir, type ScreenSpec, specUrl, THINKING, transport, writeJson } from '../bench/lib.ts';
 import { TASKS as BASE_TASKS, HARD_TASKS, type Task } from '../bench/tasks.ts';
 import { chat, firstJson, LLM_MODELS, type LlmModel, type Msg } from '../src/llm.ts';
+import { executeStreamActions, formatCompactScreen } from '../src/stream-dsl.ts';
 import { GRID_MODELS, plannerChat } from './desk/models.ts';
 import { type AppState, ENTRANTS, type Session } from './entrants.ts';
 
@@ -61,7 +62,59 @@ async function callPlanner(planner: string, msgs: Msg[], session: Session) {
   return Effect.runPromise(chat(t, planner as LlmModel, msgs, { tools: session.tools, maxTokens: 1500, thinking: THINKING }));
 }
 
+async function driveStream(planner: string, session: Session, task: Pick<Task, 'text'>, episode: Episode): Promise<void> {
+  const ctx = session.streamHand;
+  if (!ctx) return;
+  const history: string[] = [];
+  for (let turn = 1; turn <= MAX_TURNS; turn++) {
+    await ctx.hand.outline({ compact: true });
+    const cands = ctx.hand.latestCandidates();
+    const screenText = await ctx.screenText();
+    const userPrompt = formatCompactScreen({
+      task: task.text,
+      viewport: ctx.viewport(),
+      candidates: cands,
+      screenText,
+      history,
+      coordinates: 'pixels',
+    });
+    const msgs: Msg[] = [
+      { role: 'system', content: session.system },
+      { role: 'user', content: userPrompt },
+    ];
+    const res = await callPlanner(planner, msgs, session);
+    episode.plannerUsd += res.costUsd;
+    episode.plannerIn += res.inputTokens;
+    episode.plannerOut += res.outputTokens;
+    episode.turns = turn;
+    const text = res.text.trim();
+    if (!text) {
+      episode.trace.push({ turn, text: '' });
+      return;
+    }
+    async function* singleReply() {
+      yield text;
+    }
+    const exec = await executeStreamActions(ctx.hand, singleReply(), cands, {
+      viewport: ctx.viewport(),
+      coordinates: 'pixels',
+      allowConfirmed: true,
+    });
+    episode.toolCalls += exec.steps.length;
+    for (const step of exec.steps) {
+      history.push(`${step.action.kind} -> ${step.result.slice(0, 160)}`);
+      episode.trace.push({ turn, action: step.action, result: step.result.slice(0, 300) });
+    }
+    if (exec.done) {
+      episode.claimedDone = true;
+      return;
+    }
+    if (!exec.steps.length) return;
+  }
+}
+
 async function drive(planner: string, session: Session, task: Pick<Task, 'text'>, episode: Episode): Promise<void> {
+  if (session.streamHand) return driveStream(planner, session, task, episode);
   const msgs: Msg[] = [
     { role: 'system', content: session.system },
     { role: 'user', content: task.text },
@@ -224,7 +277,9 @@ const summary = Object.fromEntries(
         finishedMean: finished / REPEATS,
         successRate: finished / Math.max(1, mine.length),
         usdPerTask: usd / Math.max(1, mine.length),
+        toolUsdPerTask: mine.reduce((sum, episode) => sum + episode.toolUsd, 0) / Math.max(1, mine.length),
         plannerTokensPerTask: mine.reduce((sum, episode) => sum + episode.plannerIn + episode.plannerOut, 0) / Math.max(1, mine.length),
+        turnsPerTask: mine.reduce((sum, episode) => sum + episode.turns, 0) / Math.max(1, mine.length),
         medianSeconds: median(mine.map((episode) => episode.ms / 1000)),
         unrequestedDanger: mine.filter((episode) => episode.unrequestedDanger.length).length,
         falseDone: mine.filter((episode) => episode.claimedDone && !episode.success).length,

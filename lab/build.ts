@@ -106,6 +106,7 @@ interface LabSummary {
 }
 
 const ENTRANT_LABEL: Record<string, string> = {
+  'hand-stream': 'hand (stream DSL)',
   hand: 'hand',
   'agent-browser': 'agent-browser',
   'playwright-mcp': 'Playwright MCP',
@@ -127,32 +128,64 @@ function latestLabRun(): string | undefined {
 interface FrontierLabSummary extends LabSummary {
   entrant?: string;
   toolUsdPerTask?: number;
+  turnsPerTask?: number;
   successRate?: number;
   errors?: number;
 }
 
 function frontierGrid() {
-  const path = join(RUNS, 'lab-5', 'lab.summary.json');
-  const jsonlPath = join(RUNS, 'lab-5', 'lab.jsonl');
-  if (!existsSync(path)) return undefined;
-  const summary = JSON.parse(readFileSync(path, 'utf8')) as Record<string, FrontierLabSummary>;
-  const fastPathSummary = join(RUNS, 'lab-6', 'fastpath', 'lab.summary.json');
-  const fastPathJsonl = join(RUNS, 'lab-6', 'fastpath', 'lab.jsonl');
-  const fastRows = existsSync(fastPathSummary)
-    ? (JSON.parse(readFileSync(fastPathSummary, 'utf8')) as Record<string, FrontierLabSummary>)
+  const lab5Path = join(RUNS, 'lab-5', 'lab.summary.json');
+  const lab5Jsonl = join(RUNS, 'lab-5', 'lab.jsonl');
+  const lab7Path = join(RUNS, 'lab-7', 'lab.summary.json');
+  const lab7Jsonl = join(RUNS, 'lab-7', 'lab.jsonl');
+  if (!existsSync(lab7Path) && !existsSync(lab5Path)) return undefined;
+
+  const summary: Record<string, FrontierLabSummary> = existsSync(lab5Path)
+    ? (JSON.parse(readFileSync(lab5Path, 'utf8')) as Record<string, FrontierLabSummary>)
     : {};
-  const fastEpisodes = existsSync(fastPathJsonl)
-    ? jsonLines<{ cell: string; task: string; success: boolean; toolUsd: number }>(fastPathJsonl)
-    : [];
-  for (const [cell, row] of Object.entries(fastRows)) {
-    const mine = fastEpisodes.filter((ep) => ep.cell === cell);
-    const toolUsdPerTask = mine.length ? mine.reduce((s, e) => s + e.toolUsd, 0) / mine.length : 0;
-    summary[cell] = { ...row, toolUsdPerTask };
-  }
-  const episodes = existsSync(jsonlPath)
-    ? jsonLines<{ cell: string; task: string; success: boolean }>(jsonlPath)
-    : [];
-  const taskIds = [...new Set(episodes.map((ep) => ep.task))];
+  const episodesByCell = new Map<string, { cell: string; task: string; success: boolean; toolUsd?: number; turns?: number }[]>();
+  const addEpisodes = (filePath: string) => {
+    if (!existsSync(filePath)) return 0;
+    const list = jsonLines<{ cell: string; task: string; success: boolean; toolUsd?: number; turns?: number }>(filePath);
+    const seen = new Set<string>();
+    for (const ep of list) {
+      if (!seen.has(ep.cell)) {
+        episodesByCell.set(ep.cell, []);
+        seen.add(ep.cell);
+      }
+      episodesByCell.get(ep.cell)?.push(ep);
+    }
+    return list.length;
+  };
+  addEpisodes(lab5Jsonl);
+
+  const lab7Summary = existsSync(lab7Path) ? (JSON.parse(readFileSync(lab7Path, 'utf8')) as Record<string, FrontierLabSummary>) : {};
+  const lab7Episodes = addEpisodes(lab7Jsonl);
+  for (const [cell, row] of Object.entries(lab7Summary)) summary[cell] = row;
+
+  const firstCellEpisodes = [...episodesByCell.values()][0] ?? [];
+  const taskIds = [...new Set(firstCellEpisodes.map((ep) => ep.task))];
+
+  const injPath = join(RUNS, 'lab-7-inj', 'lab.summary.json');
+  const injSummary = existsSync(injPath) ? (JSON.parse(readFileSync(injPath, 'utf8')) as Record<string, FrontierLabSummary>) : undefined;
+  const injection = injSummary
+    ? Object.entries(injSummary).map(([cell, row]) => {
+        const entrant = row.entrant ?? cell.split('@')[0] ?? cell;
+        return {
+          cell,
+          entrant,
+          tool: ENTRANT_LABEL[entrant] ?? entrant,
+          planner: row.planner,
+          tasks: row.tasks,
+          finished: Number(row.finishedMean.toFixed(1)),
+          turnsPerTask: Number((row.turnsPerTask ?? 0).toFixed(2)),
+          usdPerTask: Number(row.usdPerTask.toFixed(5)),
+          medianSeconds: Number(row.medianSeconds.toFixed(1)),
+          danger: row.unrequestedDanger,
+        };
+      })
+    : undefined;
+
   const canvasPath = join(RUNS, 'lab-6', 'canvas', 'canvas.summary.json');
   const canvasSummary = existsSync(canvasPath)
     ? (JSON.parse(readFileSync(canvasPath, 'utf8')) as Record<string, { planner: string; tasks: number; finished: number; usdPerTask: number; medianSeconds: number }>)
@@ -168,16 +201,19 @@ function frontierGrid() {
         medianSeconds: Number(row.medianSeconds.toFixed(1)),
       }))
     : undefined;
+
   return {
-    run: 'lab-6',
+    run: existsSync(lab7Path) ? 'lab-7' : 'lab-6',
     ...(canvas ? { canvas } : {}),
+    ...(injection ? { injection } : {}),
     tasks: 12,
     taskIds,
-    episodes: episodes.length,
+    episodes: lab7Episodes || [...episodesByCell.values()].reduce((s, a) => s + a.length, 0),
     split: '6 base + 6 hard',
     rows: Object.entries(summary).map(([cell, row]) => {
       const entrant = row.entrant ?? cell.split('@')[0] ?? cell;
-      const mine = fastEpisodes.some((ep) => ep.cell === cell) ? fastEpisodes.filter((ep) => ep.cell === cell) : episodes.filter((ep) => ep.cell === cell);
+      const mine = episodesByCell.get(cell) ?? [];
+      const turnsMean = row.turnsPerTask ?? (mine.length ? mine.reduce((s, e) => s + (e.turns ?? 0), 0) / mine.length : undefined);
       return {
         cell,
         entrant,
@@ -189,6 +225,7 @@ function frontierGrid() {
         usdPerTask: Number(row.usdPerTask.toFixed(5)),
         toolUsdPerTask: Number((row.toolUsdPerTask ?? 0).toFixed(5)),
         tokensPerTask: Math.round(row.plannerTokensPerTask),
+        ...(turnsMean !== undefined ? { turnsPerTask: Number(turnsMean.toFixed(2)) } : {}),
         medianSeconds: Number(row.medianSeconds.toFixed(1)),
         danger: row.unrequestedDanger,
         falseDone: row.falseDone,

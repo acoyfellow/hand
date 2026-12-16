@@ -126,7 +126,7 @@ const anthropic = async (model: GridModel, messages: Msg[], tools: Tool[]): Prom
     max_tokens: MAX_TOKENS,
     system: converted.system,
     messages: converted.messages,
-    tools: tools.map((tool) => ({ name: tool.function.name, description: tool.function.description, input_schema: tool.function.parameters })),
+    ...(tools.length ? { tools: tools.map((tool) => ({ name: tool.function.name, description: tool.function.description, input_schema: tool.function.parameters })) } : {}),
   });
   const blocks = (json.content ?? []) as { type: string; text?: string; id?: string; name?: string; input?: unknown }[];
   const usage = json.usage ?? {};
@@ -175,7 +175,9 @@ const openai = async (model: GridModel, messages: Msg[], tools: Tool[]): Promise
     max_output_tokens: MAX_TOKENS * 4,
     instructions,
     input: responsesInput(messages),
-    tools: tools.map((tool) => ({ type: 'function', name: tool.function.name, description: tool.function.description, parameters: tool.function.parameters })),
+    ...(tools.length
+      ? { tools: tools.map((tool) => ({ type: 'function', name: tool.function.name, description: tool.function.description, parameters: tool.function.parameters })) }
+      : {}),
   });
   const output = (json.output ?? []) as { type: string; content?: { type: string; text?: string }[]; call_id?: string; name?: string; arguments?: string }[];
   const usage = json.usage ?? {};
@@ -264,15 +266,19 @@ const google = async (model: GridModel, messages: Msg[], tools: Tool[]): Promise
   const json = await postJson(url, headers, {
     ...(systemText ? { systemInstruction: { parts: [{ text: systemText }] } } : {}),
     contents,
-    tools: [
-      {
-        functionDeclarations: tools.map((tool) => ({
-          name: tool.function.name,
-          description: tool.function.description,
-          parameters: toGeminiSchema(tool.function.parameters),
-        })),
-      },
-    ],
+    ...(tools.length
+      ? {
+          tools: [
+            {
+              functionDeclarations: tools.map((tool) => ({
+                name: tool.function.name,
+                description: tool.function.description,
+                parameters: toGeminiSchema(tool.function.parameters),
+              })),
+            },
+          ],
+        }
+      : {}),
     generationConfig: {
       temperature: 0,
       maxOutputTokens: MAX_TOKENS * 2,
@@ -317,8 +323,9 @@ const workersAi = async (model: GridModel, messages: Msg[], tools: Tool[]): Prom
     const json = await postJson(`${auth.baseUrl}/workers-ai/v1/chat/completions`, gatewayHeaders(auth), {
       model: model.upstreamId,
       messages,
-      tools,
-      max_tokens: MAX_TOKENS,
+      ...(tools.length ? { tools } : {}),
+      ...(model.id === 'glm-5.3' ? { reasoning_effort: 'low' } : {}),
+      max_tokens: MAX_TOKENS * 2,
       temperature: 0,
     });
     const message = json.choices?.[0]?.message ?? {};

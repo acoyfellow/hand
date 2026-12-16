@@ -59,6 +59,8 @@
     "./safety": "./src/safety.ts",
     "./cursor.js": "./src/cursor.js",
     "./perceive": "./src/perceive.ts",
+    "./settle": "./src/settle.ts",
+    "./stream-dsl": "./src/stream-dsl.ts",
     "./llm": "./src/llm.ts",
     "./anthropic": "./src/anthropic.ts",
     "./credentials": "./src/credentials.ts",
@@ -67,7 +69,8 @@
     "./devices/browser": "./src/devices/browser.ts",
     "./mcp": "./src/mcp.ts",
     "./helper": "./src/helper.ts",
-    "./devices/ios": "./src/devices/ios.ts"
+    "./devices/ios": "./src/devices/ios.ts",
+    "./devices/ictrl": "./src/devices/ictrl.ts"
   },
   "bin": {
     "hand": "./src/cli.ts"

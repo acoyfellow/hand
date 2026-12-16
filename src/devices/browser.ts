@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Device } from '../hand.ts';
 import { type Box, type Candidate, center } from '../perceive.ts';
+import { waitUntilSettled } from '../settle.ts';
 
 export interface Cdp {
   send(method: string, params?: Record<string, unknown>): Promise<any>;
@@ -8,6 +9,7 @@ export interface Cdp {
 
 export interface BrowserDeviceOptions {
   readonly settleMs?: number;
+  readonly adaptiveSettle?: boolean;
   readonly jpegQuality?: number;
   readonly showCursor?: boolean;
 }
@@ -318,6 +320,11 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
   await enableBrowser(cdp);
   let viewport = await viewportOf(cdp);
   const settleMs = opts.settleMs ?? 150;
+  const adaptive = opts.adaptiveSettle ?? opts.settleMs === undefined;
+  const readCandidates = async () => {
+    viewport = await viewportOf(cdp);
+    return browserCandidates(cdp, viewport);
+  };
   return {
     viewport: () => viewport,
     screenshot: (clip) => browserScreenshot(cdp, clip, opts.jpegQuality),
@@ -335,14 +342,17 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
       );
       return { img, cells };
     },
-    candidates: async () => {
-      viewport = await viewportOf(cdp);
-      return browserCandidates(cdp, viewport);
-    },
+    candidates: readCandidates,
     click: (point) => browserClick(cdp, point),
     typeInto: (c, text) => browserType(cdp, c, text),
     setValue: (c, value) => browserSetValue(cdp, c, value),
-    settle: () => wait(settleMs),
+    settle: async () => {
+      if (adaptive) {
+        await waitUntilSettled(readCandidates, { initialMs: 25, pollMs: 35, timeoutMs: 800 });
+        return;
+      }
+      await wait(settleMs);
+    },
     show: opts.showCursor ? (target) => browserShow(cdp, target) : undefined,
     text: async () => String(await evaluate(cdp, SCREEN_TEXT)),
   };

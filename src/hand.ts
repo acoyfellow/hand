@@ -2,7 +2,7 @@
 // It perceives, asks Clef, gates on probability and risk, acts, verifies, and returns a short text receipt.
 // The planner never receives an image.
 import type { ClefModel, Transport } from './clef.ts';
-import { type Candidate, center, describe } from './perceive.ts';
+import { type Candidate, center, compactOutline, describe } from './perceive.ts';
 import { deniedText, localRisk } from './policy.ts';
 import { matchCandidate } from './resolve.ts';
 import {
@@ -205,6 +205,7 @@ export class Hand {
   private injectionByText = new Map<string, { p: number; costUsd: number }>();
   private outlined = new Map<string, string>();
   private outlinedAt = new Map<string, string>();
+  private lastOutlined: Candidate[] = [];
   constructor(
     private readonly t: Transport,
     private readonly d: Device,
@@ -213,6 +214,10 @@ export class Hand {
 
   get costUsd() {
     return this.steps.reduce((a, s) => a + s.costUsd, 0);
+  }
+
+  latestCandidates(): readonly Candidate[] {
+    return this.lastOutlined;
   }
 
   private log(s: Step) {
@@ -234,12 +239,15 @@ export class Hand {
     return false;
   }
 
-  async outline(): Promise<string> {
+  async outline(opts: { compact?: boolean; coordinates?: 'pixels' | 'normalized1000' } = {}): Promise<string> {
     const t0 = performance.now();
     const cands = await this.d.candidates();
+    this.lastOutlined = cands;
     this.outlined = new Map(cands.map((c) => [c.id, describe(c)]));
     this.outlinedAt = new Map(cands.flatMap((c) => (stableKeyOf(c) ? [[c.id, stableKeyOf(c) as string] as const] : [])));
-    const lines = cands.map((c) => `- [${c.id}] ${describe(c)}`).join('\n');
+    const lines = opts.compact
+      ? compactOutline(cands, { viewport: this.d.viewport(), coordinates: opts.coordinates })
+      : cands.map((c) => `- [${c.id}] ${describe(c)}`).join('\n');
     const text = this.d.text ? (await this.d.text()).trim() : '';
     const reading = text ? `\n\nText on screen:\n${text}` : '';
     const visualHint = this.isSparseAx(cands)

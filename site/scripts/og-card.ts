@@ -19,7 +19,7 @@ p{margin:0;font-size:30px;color:#a1a1aa}
 </style></head><body><div class="wrap">
 <div class="top">${mark}hand</div>
 <h1>Let your AI agent use a computer without guessing where to click.</h1>
-<div class="foot"><p>Clef-2 fast-path + canvas fallback · 12/12 from $0.00141/task · 5/6 vs 0/6 on canvas.</p><span class="url">hand.coey.dev</span></div>
+<div class="foot"><p>Streaming DSL + ScreenTrust + Clef-2 · 48/48 across 4 models · 3.3s on glm-5.3 · $0.00093 on g4-hydrogen.</p><span class="url">hand.coey.dev</span></div>
 </div></body></html>`;
 
 const browser = await chromium.launch();

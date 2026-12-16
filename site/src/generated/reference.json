@@ -506,7 +506,13 @@
       "doc": ""
     },
     {
-      "name": "outline()",
+      "name": "latestCandidates()",
+      "type": "readonly Candidate[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "outline(opts: { compact?: boolean; coordinates?: 'pixels' | 'normalized1000' } = {})",
       "type": "Promise<string>",
       "optional": false,
       "doc": ""
@@ -1458,6 +1464,8 @@
     "hand/safety",
     "hand/cursor.js",
     "hand/perceive",
+    "hand/settle",
+    "hand/stream-dsl",
     "hand/llm",
     "hand/anthropic",
     "hand/credentials",
@@ -1466,6 +1474,7 @@
     "hand/devices/browser",
     "hand/mcp",
     "hand/helper",
-    "hand/devices/ios"
+    "hand/devices/ios",
+    "hand/devices/ictrl"
   ]
 }

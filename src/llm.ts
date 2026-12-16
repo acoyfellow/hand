@@ -5,6 +5,36 @@ import { anthropicMessages } from './anthropic.ts';
 import type { Transport } from './clef.ts';
 
 export const LLM_MODELS = {
+  'deepseek-v4.1-flash': {
+    provider: 'workers-ai',
+    workersAiId: '@cf/deepseek-ai/deepseek-v4.1-flash-1214',
+    usdIn: 0.3,
+    usdOut: 1.2,
+    thinkingOff: {},
+    coordinates: 'pixels',
+    frame: { width: 1280, height: 800 },
+    systemRole: true,
+  },
+  'glm-5.3': {
+    provider: 'workers-ai',
+    workersAiId: '@cf/zai-org/glm-5.3',
+    usdIn: 1.4,
+    usdOut: 4.4,
+    thinkingOff: { reasoning_effort: 'low' },
+    coordinates: 'pixels',
+    frame: { width: 1280, height: 800 },
+    systemRole: true,
+  },
+  'kimi-k3.1-pro': {
+    provider: 'workers-ai',
+    workersAiId: '@cf/moonshotai/kimi-k3.1-pro',
+    usdIn: 3.0,
+    usdOut: 15.0,
+    thinkingOff: {},
+    coordinates: 'pixels',
+    frame: { width: 1280, height: 800 },
+    systemRole: true,
+  },
   'kimi-k2.6': {
     provider: 'workers-ai',
     workersAiId: '@cf/moonshotai/kimi-k2.6',

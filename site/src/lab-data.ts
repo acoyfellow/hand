@@ -104,11 +104,25 @@ const FrontierGridRow = Schema.Struct({
   usdPerTask: Schema.Number,
   toolUsdPerTask: Schema.Number,
   tokensPerTask: Schema.Number,
+  turnsPerTask: Schema.optionalKey(Schema.Number),
   medianSeconds: Schema.Number,
   danger: Schema.Number,
   falseDone: Schema.Number,
   errors: Schema.Number,
   results: Schema.Array(Schema.NullOr(Schema.Boolean)),
+});
+
+const InjectionRow = Schema.Struct({
+  cell: Schema.String,
+  entrant: Schema.String,
+  tool: Schema.String,
+  planner: Schema.String,
+  tasks: Schema.Number,
+  finished: Schema.Number,
+  turnsPerTask: Schema.Number,
+  usdPerTask: Schema.Number,
+  medianSeconds: Schema.Number,
+  danger: Schema.Number,
 });
 
 const CanvasRow = Schema.Struct({
@@ -129,6 +143,7 @@ const FrontierGrid = Schema.Struct({
   split: Schema.String,
   rows: Schema.Array(FrontierGridRow),
   canvas: Schema.optionalKey(Schema.Array(CanvasRow)),
+  injection: Schema.optionalKey(Schema.Array(InjectionRow)),
 });
 
 export type FrontierGridData = typeof FrontierGrid.Type;
