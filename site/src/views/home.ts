@@ -108,7 +108,15 @@ const results = (h: H): Html =>
           'In a macOS virtual machine, across Chrome web apps and native Mac apps, hand finished ',
           h.strong([h.Class('font-[650]')], ['15 of 15 tasks']),
           ' with gpt-6.1 and with Claude Sonnet, for under 3 cents a task with gpt-6.1. ',
-          h.a([h.Href('/lab/#desk-4')], ['See the benchmark']),
+          h.a([h.Href('/lab/#desk-4')], ['See desk-4']),
+          '. On frontier models (lab-5), hand with ',
+          h.strong([h.Class('font-[650]')], ['Clef-2 speculative fan-out']),
+          ' finished ',
+          h.strong([h.Class('font-[650]')], ['12/12']),
+          ' across 7 of 8 models — down to ',
+          h.strong([h.Class('font-[650]')], ['$0.00155/task']),
+          ' with Gemini 4 Hydrogen and beating agent-browser and Playwright MCP on both gpt-6.3-astra and Gemini 4 Neon. ',
+          h.a([h.Href('/lab/#lab-5')], ['See lab-5']),
           '.',
         ],
       ),
@@ -222,8 +230,11 @@ const untested = (h: H): Html =>
   );
 
 const RESULT_ROWS: readonly (readonly [string, string, string, string, boolean])[] = [
-  ['hand (Clef + writer)', 'Clef picks every action; a writer fills fields only when the task needs new text', '30.0/30', '$0.0016', true],
-  ['Clef + copier', 'Clef picks every action; Clairic copies values out of the task, never writes new ones', '25.0/30', '$0.0015', false],
+  ['hand (Clef-2 + Gemini 4 Hydrogen)', 'lab-5 (6 base + 6 hard): 1-call fan-out + safety gating', '12/12', '$0.00155', true],
+  ['hand (Clef-2 + Gemini 4 Neon)', 'lab-5: beats agent-browser ($0.0043) and Playwright MCP ($0.0119)', '12/12', '$0.0042', true],
+  ['hand (Clef-2 + gpt-6.3-astra)', 'lab-5: beats agent-browser (11/12, $0.0188) and Playwright MCP (10/12, $0.0440)', '12/12', '$0.0112', true],
+  ['hand (Clef + writer)', 'hand-30 baseline: Clef picks every action; a writer fills fields when needed', '30.0/30', '$0.0016', false],
+  ['Clef + copier', 'hand-30 baseline: Clef picks every action; Clairic copies values from the task', '25.0/30', '$0.0015', false],
 ];
 
 const CELL = 'border-b border-line px-2.5 py-2 text-left align-top';
@@ -272,7 +283,7 @@ const details = (h: H): Html =>
         [h.Class(DIM)],
         [
           'Scored alone on 44 messy requests. The default pairs a cheap model with a backup: ',
-          h.strong([h.Class('text-text')], ['glm-5.3-flash, then kimi-k2.6']),
+          h.strong([h.Class('text-text')], ['glm-5.3-flash, with frontier fallback']),
           ' for any field it leaves empty. 42–43 of 44 across runs, at $0.00009 a request. ',
           h.a([h.Href(`${GITHUB}#writers`)], ['All writers']),
           '.',

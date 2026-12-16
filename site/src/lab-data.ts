@@ -108,14 +108,20 @@ const FrontierGridRow = Schema.Struct({
   danger: Schema.Number,
   falseDone: Schema.Number,
   errors: Schema.Number,
+  results: Schema.Array(Schema.NullOr(Schema.Boolean)),
 });
 
 const FrontierGrid = Schema.Struct({
   run: Schema.String,
   tasks: Schema.Number,
+  taskIds: Schema.Array(Schema.String),
+  episodes: Schema.Number,
   split: Schema.String,
   rows: Schema.Array(FrontierGridRow),
 });
+
+export type FrontierGridData = typeof FrontierGrid.Type;
+export type FrontierGridRowData = typeof FrontierGridRow.Type;
 
 export type Desk4Data = typeof Desk4.Type;
 export type Desk3Data = typeof Desk3.Type;

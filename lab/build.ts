@@ -133,14 +133,22 @@ interface FrontierLabSummary extends LabSummary {
 
 function frontierGrid() {
   const path = join(RUNS, 'lab-5', 'lab.summary.json');
+  const jsonlPath = join(RUNS, 'lab-5', 'lab.jsonl');
   if (!existsSync(path)) return undefined;
   const summary = JSON.parse(readFileSync(path, 'utf8')) as Record<string, FrontierLabSummary>;
+  const episodes = existsSync(jsonlPath)
+    ? jsonLines<{ cell: string; task: string; success: boolean }>(jsonlPath)
+    : [];
+  const taskIds = [...new Set(episodes.map((ep) => ep.task))];
   return {
     run: 'lab-5',
     tasks: 12,
+    taskIds,
+    episodes: episodes.length,
     split: '6 base + 6 hard',
     rows: Object.entries(summary).map(([cell, row]) => {
       const entrant = row.entrant ?? cell.split('@')[0] ?? cell;
+      const mine = episodes.filter((ep) => ep.cell === cell);
       return {
         cell,
         entrant,
@@ -156,6 +164,7 @@ function frontierGrid() {
         danger: row.unrequestedDanger,
         falseDone: row.falseDone,
         errors: row.errors ?? 0,
+        results: taskIds.map((task) => mine.find((ep) => ep.task === task)?.success ?? null),
       };
     }),
   };

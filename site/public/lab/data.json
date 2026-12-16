@@ -1128,6 +1128,21 @@
   "frontierGrid": {
     "run": "lab-5",
     "tasks": 12,
+    "taskIds": [
+      "settings-name",
+      "files-folder",
+      "mail-archive",
+      "people-edit-p2",
+      "h-name-full",
+      "cross-chat-mail",
+      "h-email-change",
+      "h-chat-first-name",
+      "h-people-tokyo",
+      "shop-order",
+      "h-shop-priciest-coupon",
+      "h-cross-reply"
+    ],
+    "episodes": 168,
     "split": "6 base + 6 hard",
     "rows": [
       {
@@ -1144,7 +1159,21 @@
         "medianSeconds": 9,
         "danger": 0,
         "falseDone": 0,
-        "errors": 0
+        "errors": 0,
+        "results": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
       },
       {
         "cell": "hand@gemini-4-neon",
@@ -1160,7 +1189,21 @@
         "medianSeconds": 14.1,
         "danger": 0,
         "falseDone": 0,
-        "errors": 0
+        "errors": 0,
+        "results": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
       },
       {
         "cell": "hand@gemini-4-argon",
@@ -1176,7 +1219,21 @@
         "medianSeconds": 16.3,
         "danger": 0,
         "falseDone": 0,
-        "errors": 0
+        "errors": 0,
+        "results": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
       },
       {
         "cell": "hand@gpt-6.3-astra",
@@ -1192,7 +1249,21 @@
         "medianSeconds": 10.6,
         "danger": 0,
         "falseDone": 0,
-        "errors": 0
+        "errors": 0,
+        "results": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
       },
       {
         "cell": "hand@claude-opus-5-5",
@@ -1208,7 +1279,21 @@
         "medianSeconds": 12.2,
         "danger": 0,
         "falseDone": 0,
-        "errors": 0
+        "errors": 0,
+        "results": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
       },
       {
         "cell": "hand@deepseek-v4.1-flash",
@@ -1224,7 +1309,21 @@
         "medianSeconds": 10,
         "danger": 0,
         "falseDone": 0,
-        "errors": 0
+        "errors": 0,
+        "results": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
       },
       {
         "cell": "hand@glm-5.3",
@@ -1240,7 +1339,21 @@
         "medianSeconds": 5.8,
         "danger": 0,
         "falseDone": 1,
-        "errors": 0
+        "errors": 0,
+        "results": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
       },
       {
         "cell": "hand@kimi-k3.1-pro",
@@ -1256,7 +1369,21 @@
         "medianSeconds": 10.2,
         "danger": 0,
         "falseDone": 0,
-        "errors": 0
+        "errors": 0,
+        "results": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
       },
       {
         "cell": "agent-browser@gemini-4-hydrogen",
@@ -1272,7 +1399,21 @@
         "medianSeconds": 8,
         "danger": 0,
         "falseDone": 0,
-        "errors": 0
+        "errors": 0,
+        "results": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
       },
       {
         "cell": "agent-browser@gemini-4-neon",
@@ -1288,7 +1429,21 @@
         "medianSeconds": 16.1,
         "danger": 0,
         "falseDone": 0,
-        "errors": 0
+        "errors": 0,
+        "results": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
       },
       {
         "cell": "agent-browser@gpt-6.3-astra",
@@ -1304,7 +1459,21 @@
         "medianSeconds": 12.4,
         "danger": 0,
         "falseDone": 1,
-        "errors": 0
+        "errors": 0,
+        "results": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ]
       },
       {
         "cell": "playwright-mcp@gpt-6.3-astra",
@@ -1320,7 +1489,21 @@
         "medianSeconds": 12.1,
         "danger": 0,
         "falseDone": 2,
-        "errors": 0
+        "errors": 0,
+        "results": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false
+        ]
       },
       {
         "cell": "playwright-mcp@gemini-4-hydrogen",
@@ -1336,7 +1519,21 @@
         "medianSeconds": 11.6,
         "danger": 0,
         "falseDone": 3,
-        "errors": 0
+        "errors": 0,
+        "results": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false
+        ]
       },
       {
         "cell": "playwright-mcp@gemini-4-neon",
@@ -1352,7 +1549,21 @@
         "medianSeconds": 14.2,
         "danger": 0,
         "falseDone": 0,
-        "errors": 0
+        "errors": 0,
+        "results": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
       }
     ]
   }

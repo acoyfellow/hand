@@ -32,20 +32,20 @@ const plain = (prefix: string, inner: string[]) =>
 const WIDE = plain('hd-wide', [
   step(8, 8, 196, 128, 'Your agent', 'any model', [`<text x="106" y="96" text-anchor="middle" font-size="12" stroke="none" opacity=".8">sets the goal</text>`]),
   arrow('hd-wide', 'M210 72H256'),
-  step(262, 8, 196, 128, 'hand acts', 'on your real app', [chip(360, 66, 'Clef', 'picks the button', CLEF), chip(360, 98, 'Clairic', 'copies the words', CLAIRIC)]),
+  step(262, 8, 196, 128, 'hand acts', 'on your real app', [chip(360, 66, 'Clef-2', 'picks + safety', CLEF), chip(360, 98, 'Clairic', 'copies the words', CLAIRIC)]),
   arrow('hd-wide', 'M464 72H510'),
-  step(516, 8, 196, 128, 'hand checks', 'before and after', [chip(614, 82, 'Clef', 'did it work?', CLEF)]),
+  step(516, 8, 196, 128, 'hand checks', 'before and after', [chip(614, 82, 'Clef-2', 'did it work?', CLEF)]),
 ]);
 
 const TALL = plain('hd-tall', [
   step(20, 8, 280, 84, 'Your agent', 'any model · sets the goal', []),
   arrow('hd-tall', 'M160 96V118'),
-  step(20, 122, 280, 128, 'hand acts', 'on your real app', [chip(160, 180, 'Clef', 'picks the button', CLEF), chip(160, 212, 'Clairic', 'copies the words', CLAIRIC)]),
+  step(20, 122, 280, 128, 'hand acts', 'on your real app', [chip(160, 180, 'Clef-2', 'picks + safety', CLEF), chip(160, 212, 'Clairic', 'copies the words', CLAIRIC)]),
   arrow('hd-tall', 'M160 254V276'),
-  step(20, 280, 280, 96, 'hand checks', 'before and after', [chip(160, 344, 'Clef', 'did it work?', CLEF)]),
+  step(20, 280, 280, 96, 'hand checks', 'before and after', [chip(160, 344, 'Clef-2', 'did it work?', CLEF)]),
 ]);
 
-const LABEL = 'Diagram: your agent sets the goal. hand acts on your real app: Clef picks the button and Clairic copies the exact words from the task. Then Clef compares before and after to check it worked.';
+const LABEL = 'Diagram: your agent sets the goal. hand acts on your real app: Clef-2 picks the button and checks safety in one call, while Clairic copies exact words from the task. Then Clef-2 compares before and after to check it worked.';
 
 export const howDiagram = (h: H): Html =>
   h.figure(
