@@ -319,6 +319,53 @@ const benchmarks = (h: H): Html =>
     ],
   );
 
+const frontierGridSection = (h: H): Html | undefined => {
+  const grid = LAB_DATA.frontierGrid;
+  if (!grid) return undefined;
+  const rows = [...grid.rows].sort((a, b) => b.finished - a.finished || a.usdPerTask - b.usdPerTask);
+  return section(
+    h,
+    4,
+    'frontier-grid',
+    'Frontier models & tools (lab-5)',
+    [
+      `12 tasks (${grid.split}), live uncached calls across 8 frontier models driving hand (Clef-2 speculative fan-out), plus head-to-head runs against agent-browser and Playwright MCP on Gemini 4 Hydrogen, Gemini 4 Neon and gpt-6.3-astra. `,
+      h.a([h.Href(runUrl(grid.run))], [grid.run]),
+      '.',
+    ],
+    [
+      table(
+        h,
+        'Frontier models and tools',
+        [
+          { label: 'Tool' },
+          { label: 'Planner model' },
+          { label: 'Finished', numeric: true },
+          { label: 'Cost / task', numeric: true },
+          { label: 'Tokens / task', numeric: true, wide: true },
+          { label: 'Median time', numeric: true, wide: true },
+          { label: 'False done', numeric: true, wide: true },
+        ],
+        rows.map((row) =>
+          bodyRow(
+            h,
+            [
+              { content: [row.entrant === 'hand' ? bold(h, row.tool) : row.tool], header: true },
+              { content: [row.planner] },
+              { content: [`${row.finished}/${row.tasks}`], numeric: true },
+              { content: [money(row.usdPerTask)], numeric: true },
+              { content: [row.tokensPerTask.toLocaleString()], numeric: true, wide: true },
+              { content: [`${row.medianSeconds}s`], numeric: true, wide: true },
+              { content: [String(row.falseDone)], numeric: true, wide: true },
+            ],
+            row.entrant === 'hand' && row.finished === row.tasks,
+          ),
+        ),
+      ),
+    ],
+  );
+};
+
 export const labMain = (h: H): readonly Child[] => [
   h.div(
     [h.Class('mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5')],
@@ -339,6 +386,7 @@ export const labMain = (h: H): readonly Child[] => [
   ...(LAB_DATA.desk4 ? [desk4Section(h, LAB_DATA.desk4, 1)] : []),
   ...(LAB_DATA.desk3 ? [desk3Section(h, LAB_DATA.desk3, 2)] : []),
   headToHead(h),
+  ...(LAB_DATA.frontierGrid ? [frontierGridSection(h) as Html] : []),
   ...(LAB_DATA.miniwob ? [miniwob(h) as Html] : []),
   tests(h),
   frontier(h),

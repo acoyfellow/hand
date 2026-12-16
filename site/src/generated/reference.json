@@ -632,6 +632,36 @@
           "type": "number",
           "optional": true,
           "doc": ""
+        },
+        {
+          "name": "localMatch",
+          "type": "boolean",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "riskFallback",
+          "type": "boolean",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "fanOut",
+          "type": "boolean",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "presentTau",
+          "type": "number",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "riskWeights",
+          "type": "RiskWeights",
+          "optional": true,
+          "doc": ""
         }
       ]
     },
@@ -684,6 +714,18 @@
           "doc": ""
         },
         {
+          "name": "targetPresent",
+          "type": "number",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "dialogBlocking",
+          "type": "number",
+          "optional": true,
+          "doc": ""
+        },
+        {
           "name": "blocked",
           "type": "boolean",
           "optional": true,
@@ -699,6 +741,12 @@
           "name": "ms",
           "type": "number",
           "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "timings",
+          "type": "StepTimings",
+          "optional": true,
           "doc": ""
         }
       ]
@@ -1351,6 +1399,7 @@
     "HAND_ANTHROPIC_GATEWAY",
     "HAND_AUTH_ORIGIN",
     "HAND_AX_HELPER",
+    "HAND_CLEF_MODEL",
     "HAND_CURSOR",
     "HAND_CURSOR_DIR",
     "HAND_CURSOR_HIDE_AFTER",
@@ -1358,8 +1407,10 @@
     "HAND_CURSOR_SOCKET",
     "HAND_CURSOR_WAIT_MS",
     "HAND_EFFORT",
+    "HAND_EVENT_TAG",
     "HAND_GATEWAY",
     "HAND_HEADED",
+    "HAND_IOS_HELPER",
     "HAND_KEYS_TO_PID",
     "HAND_KEYS_UNICODE_EVENTS",
     "HAND_SKIP_CACHE",
@@ -1380,6 +1431,8 @@
     "NOT_FRONTMOST",
     "NOT_VERIFIED",
     "NO_CARET",
+    "NO_WINDOW",
+    "OFF_TARGET_WINDOW",
     "POLICY_DENIED",
     "STALE_REF"
   ],
@@ -1388,6 +1441,9 @@
     "hand/clairic",
     "hand/hand",
     "hand/steer",
+    "hand/policy",
+    "hand/resolve",
+    "hand/safety",
     "hand/cursor.js",
     "hand/perceive",
     "hand/llm",
@@ -1397,6 +1453,7 @@
     "hand/devices/macos",
     "hand/devices/browser",
     "hand/mcp",
-    "hand/helper"
+    "hand/helper",
+    "hand/devices/ios"
   ]
 }

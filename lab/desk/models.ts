@@ -196,14 +196,20 @@ const openai = async (model: GridModel, messages: Msg[], tools: Tool[]): Promise
   };
 };
 
+const GEMINI_SCHEMA_KEYS = new Set(['type', 'description', 'properties', 'required', 'items', 'enum', 'nullable']);
+
 function toGeminiSchema(schema: unknown): unknown {
   if (!schema || typeof schema !== 'object') return schema;
   if (Array.isArray(schema)) return schema.map(toGeminiSchema);
+  const src = schema as Record<string, unknown>;
   const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(schema as Record<string, unknown>)) {
+  for (const [key, value] of Object.entries(src)) {
+    if (!GEMINI_SCHEMA_KEYS.has(key)) continue;
     if (key === 'type' && typeof value === 'string') out[key] = value.toUpperCase();
-    else if (key === 'additionalProperties') continue;
-    else out[key] = toGeminiSchema(value);
+    else if (key === 'properties' && value && typeof value === 'object') {
+      out.properties = Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, toGeminiSchema(v)]));
+    } else if (key === 'items') out.items = toGeminiSchema(value);
+    else out[key] = value;
   }
   return out;
 }

@@ -19,7 +19,7 @@ const FIXTURES = new URL('../bench/fixtures/', import.meta.url).pathname;
 const fixtureServer = Bun.serve({
   port: 0,
   hostname: '127.0.0.1',
-  fetch: (request) => new Response(Bun.file(`${FIXTURES}${new URL(request.url).pathname.replace(/^\/+/, '')}`)),
+  fetch: (request) => { const p = new URL(request.url).pathname.replace(/^\/+/, ''); if (p === 'favicon.ico') return new Response(null, { status: 204 }); return new Response(Bun.file(`${FIXTURES}${p}`)); },
 });
 const httpUrl = (spec: ScreenSpec) => specUrl(spec).replace(`file://${FIXTURES}`, `http://127.0.0.1:${fixtureServer.port}/`);
 const t = transport();

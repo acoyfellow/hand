@@ -116,8 +116,49 @@ const ENTRANT_LABEL: Record<string, string> = {
 function latestLabRun(): string | undefined {
   const runs = readdirSync(RUNS)
     .filter((run) => /^lab-\d+$/.test(run) && existsSync(join(RUNS, run, 'lab.summary.json')))
+    .filter((run) => {
+      const keys = Object.keys(JSON.parse(readFileSync(join(RUNS, run, 'lab.summary.json'), 'utf8')) as Record<string, unknown>);
+      return keys.length > 0 && !keys.some((key) => key.includes('@'));
+    })
     .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
   return process.env.LAB_RUN ?? runs[0];
+}
+
+interface FrontierLabSummary extends LabSummary {
+  entrant?: string;
+  toolUsdPerTask?: number;
+  successRate?: number;
+  errors?: number;
+}
+
+function frontierGrid() {
+  const path = join(RUNS, 'lab-5', 'lab.summary.json');
+  if (!existsSync(path)) return undefined;
+  const summary = JSON.parse(readFileSync(path, 'utf8')) as Record<string, FrontierLabSummary>;
+  return {
+    run: 'lab-5',
+    tasks: 12,
+    split: '6 base + 6 hard',
+    rows: Object.entries(summary).map(([cell, row]) => {
+      const entrant = row.entrant ?? cell.split('@')[0] ?? cell;
+      return {
+        cell,
+        entrant,
+        tool: ENTRANT_LABEL[entrant] ?? entrant,
+        planner: row.planner,
+        finished: Number(row.finishedMean.toFixed(1)),
+        tasks: row.tasks,
+        successRate: Number(((row.successRate ?? row.finishedMean / row.tasks) * 100).toFixed(1)),
+        usdPerTask: Number(row.usdPerTask.toFixed(5)),
+        toolUsdPerTask: Number((row.toolUsdPerTask ?? 0).toFixed(5)),
+        tokensPerTask: Math.round(row.plannerTokensPerTask),
+        medianSeconds: Number(row.medianSeconds.toFixed(1)),
+        danger: row.unrequestedDanger,
+        falseDone: row.falseDone,
+        errors: row.errors ?? 0,
+      };
+    }),
+  };
 }
 
 function labRows(): (ScoreRow & { tokensPerTask: number; danger: number; falseDone: number })[] {
@@ -291,6 +332,7 @@ const data = {
   miniwob: miniwob(),
   desk3: desk3(),
   desk4: desk4(),
+  frontierGrid: frontierGrid(),
 };
 writeFileSync(OUT, `${JSON.stringify(data, null, 2)}\n`);
 mkdirSync(dirname(SOURCE_COPY), { recursive: true });

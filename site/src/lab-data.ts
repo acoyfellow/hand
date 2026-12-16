@@ -93,6 +93,30 @@ const Desk3Row = Schema.Struct({
 
 const Desk3 = Schema.Struct({ run: Schema.String, rows: Schema.Array(Desk3Row) });
 
+const FrontierGridRow = Schema.Struct({
+  cell: Schema.String,
+  entrant: Schema.String,
+  tool: Schema.String,
+  planner: Schema.String,
+  finished: Schema.Number,
+  tasks: Schema.Number,
+  successRate: Schema.Number,
+  usdPerTask: Schema.Number,
+  toolUsdPerTask: Schema.Number,
+  tokensPerTask: Schema.Number,
+  medianSeconds: Schema.Number,
+  danger: Schema.Number,
+  falseDone: Schema.Number,
+  errors: Schema.Number,
+});
+
+const FrontierGrid = Schema.Struct({
+  run: Schema.String,
+  tasks: Schema.Number,
+  split: Schema.String,
+  rows: Schema.Array(FrontierGridRow),
+});
+
 export type Desk4Data = typeof Desk4.Type;
 export type Desk3Data = typeof Desk3.Type;
 export type Desk4CellData = typeof Desk4Cell.Type;
@@ -108,6 +132,7 @@ const LabData = Schema.Struct({
   miniwob: Schema.optionalKey(Miniwob),
   desk3: Schema.optionalKey(Desk3),
   desk4: Schema.optionalKey(Desk4),
+  frontierGrid: Schema.optionalKey(FrontierGrid),
 });
 
 export type LabData = typeof LabData.Type;

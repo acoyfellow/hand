@@ -18,6 +18,8 @@ export const CODE_NOTES: Record<string, string> = {
   NOT_FRONTMOST: 'The app stopped being the front app, so typing or keys stopped to avoid typing into the wrong window.',
   NOT_VERIFIED: 'The action was sent but hand could not read back that it worked.',
   NO_CARET: 'There is no text cursor in the field to insert at.',
+  NO_WINDOW: 'The target app has no open window to act on.',
+  OFF_TARGET_WINDOW: 'The click or key would land on a different app than the target app.',
   POLICY_DENIED: 'The step needs keystrokes or the mouse, which are off unless HAND_HEADED=1.',
   STALE_REF: 'The control changed since the last outline. Call outline again.',
 };
@@ -27,6 +29,9 @@ export const ENV_NOTES: Record<string, string> = {
   HAND_ANTHROPIC_GATEWAY: 'AI Gateway name for the optional Anthropic writer model.',
   HAND_AUTH_ORIGIN: 'Where sign-in refreshes go. Default https://hand.coey.dev.',
   HAND_AX_HELPER: 'Path to the ax helper binary. The app sets this for you.',
+  HAND_CLEF_MODEL: 'Override the default Clef classifier model (default clef-2).',
+  HAND_EVENT_TAG: 'Integer tag attached to synthetic CGEvents so user input arbiters ignore agent events.',
+  HAND_IOS_HELPER: 'Path to the iOS accessibility helper binary.',
   HAND_CURSOR: 'Set to 0 to stop the MCP server starting the cursor overlay, for example when your app draws its own from hand.action events.',
   HAND_CURSOR_DIR: 'Folder of cursor images for the overlay.',
   HAND_CURSOR_HIDE_AFTER: 'Seconds before an idle cursor fades. Default 6.',
@@ -61,13 +66,18 @@ export const MEMBER_NOTES: Record<string, string> = {
 };
 
 export const OPTION_NOTES: Record<string, string> = {
-  model: 'Which Clef model picks: clef, clef-flash or clef-omni.',
+  model: 'Which Clef model picks: clef-2 (default), clef, clef-flash or clef-omni.',
   method: 'How the screen is shown to Clef: ax_text, ax_image, marks, hybrid or grid. ax_text is the default.',
   tau: 'Act only when Clef gives the pick at least this probability. Lower acts more often; higher asks more.',
   riskTau: 'Block a click Clef rates as destructive above this, unless confirm is passed.',
   injectionTau: 'Warn when on-screen text looks like instructions aimed at the agent above this.',
   verify: 'After acting, ask Clef whether the screen changed as intended.',
   minMargin: 'Also ask when the top two picks are closer than this.',
+  localMatch: 'Try deterministic fuzzy accessibility matching before calling Clef.',
+  riskFallback: 'Fall back to local lexical risk scoring if Clef is unreachable (default true).',
+  fanOut: 'Batch target picking, presence check, risk breakdown, dialog and injection checks into one Clef call (default true).',
+  presentTau: 'Refuse with NOT_PRESENT when the companion presence probability falls below this threshold (default 0.35).',
+  riskWeights: 'Optional per-category weights ({ delete, send, pay }) for composite destructive risk scoring.',
 };
 
 export const SHAPE_NOTES: Record<string, string> = {
@@ -106,6 +116,10 @@ export const EXPORT_NOTES: Record<string, string> = {
   'hand/writer': 'Writing new text when a task needs it.',
   'hand/devices/macos': 'macosDevice(), for Mac apps.',
   'hand/devices/browser': 'browserDevice(), for Chrome over CDP.',
+  'hand/devices/ios': 'iosDevice(), for iOS Simulator and devices.',
+  'hand/policy': 'Layer-0 shell text deny rules, shortcut verdicts and local fallback risk scoring.',
+  'hand/resolve': 'Deterministic accessibility fuzzy matching and reading-order ordinal resolution.',
+  'hand/safety': 'Double-Esc kill switch, user-priority input arbiter and spatial stale-target history.',
   'hand/mcp': 'The MCP server, its tools and makeSession().',
   'hand/helper': 'Finding or building the ax helper.',
 };
@@ -119,9 +133,12 @@ export const FIELD_NOTES: Record<string, Record<string, string>> = {
     p: 'Clef’s probability for the pick.',
     achieved: 'Clef’s probability that the screen changed as intended, when verify is on.',
     risky: 'Clef’s probability that the control is destructive.',
+    targetPresent: 'Companion Noul probability that a matching control is visible on screen.',
+    dialogBlocking: 'Probability that an unexpected dialog or alert is blocking the screen.',
     blocked: 'true if hand refused because it looked destructive.',
     costUsd: 'What the model calls for this step cost.',
     ms: 'How long the step took.',
+    timings: 'Per-phase latency breakdown (perceiveMs, decideMs, actMs, verifyMs).',
   },
   'Device extends Screen': {
     candidates: 'Everything on screen that can be acted on.',

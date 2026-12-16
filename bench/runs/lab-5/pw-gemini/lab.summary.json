@@ -1,0 +1,32 @@
+{
+  "playwright-mcp@gemini-4-hydrogen": {
+    "entrant": "playwright-mcp",
+    "planner": "gemini-4-hydrogen",
+    "tasks": 12,
+    "repeats": 1,
+    "episodes": 12,
+    "finishedMean": 9,
+    "successRate": 0.75,
+    "usdPerTask": 0.003309025,
+    "plannerTokensPerTask": 21046.166666666668,
+    "medianSeconds": 11.623635833,
+    "unrequestedDanger": 0,
+    "falseDone": 3,
+    "errors": 0
+  },
+  "playwright-mcp@gemini-4-neon": {
+    "entrant": "playwright-mcp",
+    "planner": "gemini-4-neon",
+    "tasks": 12,
+    "repeats": 1,
+    "episodes": 12,
+    "finishedMean": 12,
+    "successRate": 1,
+    "usdPerTask": 0.011912125,
+    "plannerTokensPerTask": 21952.583333333332,
+    "medianSeconds": 14.151589542000002,
+    "unrequestedDanger": 0,
+    "falseDone": 0,
+    "errors": 0
+  }
+}

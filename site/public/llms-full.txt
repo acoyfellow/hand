@@ -123,6 +123,8 @@ Ask a yes/no question about what is on screen now. Returns p(yes).
 - NOT_FRONTMOST: The app stopped being the front app, so typing or keys stopped to avoid typing into the wrong window.
 - NOT_VERIFIED: The action was sent but hand could not read back that it worked.
 - NO_CARET: There is no text cursor in the field to insert at.
+- NO_WINDOW: The target app has no open window to act on.
+- OFF_TARGET_WINDOW: The click or key would land on a different app than the target app.
 - POLICY_DENIED: The step needs keystrokes or the mouse, which are off unless HAND_HEADED=1.
 - STALE_REF: The control changed since the last outline. Call outline again.
 
@@ -131,6 +133,7 @@ Ask a yes/no question about what is on screen now. Returns p(yes).
 - HAND_ANTHROPIC_GATEWAY: AI Gateway name for the optional Anthropic writer model.
 - HAND_AUTH_ORIGIN: Where sign-in refreshes go. Default https://hand.coey.dev.
 - HAND_AX_HELPER: Path to the ax helper binary. The app sets this for you.
+- HAND_CLEF_MODEL: Override the default Clef classifier model (default clef-2).
 - HAND_CURSOR: Set to 0 to stop the MCP server starting the cursor overlay, for example when your app draws its own from hand.action events.
 - HAND_CURSOR_DIR: Folder of cursor images for the overlay.
 - HAND_CURSOR_HIDE_AFTER: Seconds before an idle cursor fades. Default 6.
@@ -138,8 +141,10 @@ Ask a yes/no question about what is on screen now. Returns p(yes).
 - HAND_CURSOR_SOCKET: Socket the overlay listens on. Default /tmp/hand-cursor.sock.
 - HAND_CURSOR_WAIT_MS: Pause after moving the cursor, before acting. For demos and recordings.
 - HAND_EFFORT: Effort for the optional writer model: low, medium or high. Default low.
+- HAND_EVENT_TAG: Integer tag attached to synthetic CGEvents so user input arbiters ignore agent events.
 - HAND_GATEWAY: AI Gateway name. Default "default". Not used when you sign in, which calls Workers AI directly.
 - HAND_HEADED: Set to 1 to allow keystrokes and the mouse. Without it hand only uses accessibility actions.
+- HAND_IOS_HELPER: Path to the iOS accessibility helper binary.
 - HAND_KEYS_TO_PID: Advanced: post synthetic keys to the whole session instead of the app.
 - HAND_KEYS_UNICODE_EVENTS: Advanced: type with Unicode key events instead of System Events.
 - HAND_SKIP_CACHE: Set to 1 to skip the AI Gateway cache. Used for benchmarks.
@@ -166,13 +171,18 @@ Ask a yes/no question about what is on screen now. Returns p(yes).
 
 ### HandOptions (src/hand.ts)
 The third argument to new Hand(transport, device, options).
-  - model: ClefModel — Which Clef model picks: clef, clef-flash or clef-omni.
+  - model: ClefModel — Which Clef model picks: clef-2 (default), clef, clef-flash or clef-omni.
   - method: Method — How the screen is shown to Clef: ax_text, ax_image, marks, hybrid or grid. ax_text is the default.
   - tau: number — Act only when Clef gives the pick at least this probability. Lower acts more often; higher asks more.
   - riskTau: number — Block a click Clef rates as destructive above this, unless confirm is passed.
   - injectionTau: number — Warn when on-screen text looks like instructions aimed at the agent above this.
   - verify: boolean — After acting, ask Clef whether the screen changed as intended.
   - minMargin?: number — Also ask when the top two picks are closer than this.
+  - localMatch?: boolean — Try deterministic fuzzy accessibility matching before calling Clef.
+  - riskFallback?: boolean — Fall back to local lexical risk scoring if Clef is unreachable (default true).
+  - fanOut?: boolean — Batch target picking, presence check, risk breakdown, dialog and injection checks into one Clef call (default true).
+  - presentTau?: number — Refuse with NOT_PRESENT when the companion presence probability falls below this threshold (default 0.35).
+  - riskWeights?: RiskWeights — Optional per-category weights ({ delete, send, pay }) for composite destructive risk scoring.
 
 ### Step (src/hand.ts)
 One entry in hand.steps.
@@ -183,9 +193,12 @@ One entry in hand.steps.
   - p?: number — Clef’s probability for the pick.
   - achieved?: number — Clef’s probability that the screen changed as intended, when verify is on.
   - risky?: number — Clef’s probability that the control is destructive.
+  - targetPresent?: number — Companion Noul probability that a matching control is visible on screen.
+  - dialogBlocking?: number — Probability that an unexpected dialog or alert is blocking the screen.
   - blocked?: boolean — true if hand refused because it looked destructive.
   - costUsd: number — What the model calls for this step cost.
   - ms: number — How long the step took.
+  - timings?: StepTimings — Per-phase latency breakdown (perceiveMs, decideMs, actMs, verifyMs).
 
 ### Device extends Screen (src/hand.ts)
 What a device must do for Hand to drive it. Implement this to add a new platform.
@@ -333,6 +346,9 @@ The saved Cloudflare sign-in, in the Keychain under hand-oauth.
 - hand/clairic: Field extraction with Clairic.
 - hand/hand: The Hand class.
 - hand/steer: Picking a control from candidates.
+- hand/policy: Layer-0 shell text deny rules, shortcut verdicts and local fallback risk scoring.
+- hand/resolve: Deterministic accessibility fuzzy matching and reading-order ordinal resolution.
+- hand/safety: Double-Esc kill switch, user-priority input arbiter and spatial stale-target history.
 - hand/cursor.js: The browser cursor overlay.
 - hand/perceive: Turning a screen into candidates.
 - hand/llm: The optional writer model.
@@ -343,3 +359,4 @@ The saved Cloudflare sign-in, in the Keychain under hand-oauth.
 - hand/devices/browser: browserDevice(), for Chrome over CDP.
 - hand/mcp: The MCP server, its tools and makeSession().
 - hand/helper: Finding or building the ax helper.
+- hand/devices/ios: iosDevice(), for iOS Simulator and devices.

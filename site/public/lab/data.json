@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-17",
+  "generatedAt": "2026-12-16",
   "competitors": [
     {
       "id": "hand",
@@ -11,14 +11,15 @@
       "brain": "small model picks",
       "platforms": [
         "macOS",
+        "iOS",
         "browser"
       ],
       "ships": "TypeScript library and MCP server",
-      "strength": "A small model picks the control, says how sure it is, asks when unsure, blocks risky clicks and checks the result.",
+      "strength": "Clef-2 runs speculative fan-out in one call (pick + companion present check + decomposed risk + injection), blocks risky actions and checks state read-back.",
       "gap": "No Windows or Linux yet. Lost to Claude computer use on desk-3 (its own model, 40 vs 33 of 50).",
       "adapter": "measured",
       "stars": 5,
-      "pushed": "2026-11-06"
+      "pushed": "2026-12-14"
     },
     {
       "id": "browser-use",
@@ -35,8 +36,26 @@
       "strength": "The most used open browser agent, with stealth cloud browsers.",
       "gap": "Big model every step, so cost and latency scale with every click.",
       "adapter": "measured",
-      "stars": 120189,
-      "pushed": "2026-11-06"
+      "stars": 123648,
+      "pushed": "2026-12-16"
+    },
+    {
+      "id": "chrome-devtools-mcp",
+      "name": "Chrome DevTools MCP",
+      "repo": "ChromeDevTools/chrome-devtools-mcp",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "layer": "browser",
+      "sees": "page structure",
+      "brain": "caller decides",
+      "platforms": [
+        "browser"
+      ],
+      "ships": "Official Google MCP server",
+      "strength": "Direct Chrome DevTools Protocol inspection, network/console traces, accessibility snapshots and performance tooling.",
+      "gap": "Caller-driven big-model loop; no built-in small picker, abstention or destructive guard.",
+      "adapter": "planned",
+      "stars": 63772,
+      "pushed": "2026-12-15"
     },
     {
       "id": "agent-browser",
@@ -53,8 +72,26 @@
       "strength": "Snapshot refs, tiny JSON output, fast native CLI. The default browser tool for many coding agents.",
       "gap": "No model inside: the calling agent pays a big model to read every snapshot and pick.",
       "adapter": "measured",
-      "stars": 46253,
-      "pushed": "2026-11-06"
+      "stars": 56369,
+      "pushed": "2026-12-16"
+    },
+    {
+      "id": "playwright-mcp",
+      "name": "Playwright MCP",
+      "repo": "microsoft/playwright-mcp",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "layer": "browser",
+      "sees": "page structure",
+      "brain": "caller decides",
+      "platforms": [
+        "browser"
+      ],
+      "ships": "MCP server",
+      "strength": "Accessibility snapshots with refs, built into many MCP clients.",
+      "gap": "Large snapshots sent to the caller each step; no picking, no confidence.",
+      "adapter": "measured",
+      "stars": 41116,
+      "pushed": "2026-12-15"
     },
     {
       "id": "ui-tars",
@@ -73,26 +110,8 @@
       "strength": "Its own model trained for screen grounding.",
       "gap": "Screenshots only; needs a large model to run.",
       "adapter": "none",
-      "stars": 39559,
+      "stars": 39601,
       "pushed": "2026-10-09"
-    },
-    {
-      "id": "playwright-mcp",
-      "name": "Playwright MCP",
-      "repo": "microsoft/playwright-mcp",
-      "url": "https://github.com/microsoft/playwright-mcp",
-      "layer": "browser",
-      "sees": "page structure",
-      "brain": "caller decides",
-      "platforms": [
-        "browser"
-      ],
-      "ships": "MCP server",
-      "strength": "Accessibility snapshots with refs, built into many MCP clients.",
-      "gap": "Large snapshots sent to the caller each step; no picking, no confidence.",
-      "adapter": "measured",
-      "stars": 39259,
-      "pushed": "2026-11-05"
     },
     {
       "id": "cua",
@@ -111,44 +130,8 @@
       "strength": "Disposable computers for agents across three systems, plus benchmark harnesses.",
       "gap": "Infrastructure for any model; the picking is left to the model.",
       "adapter": "planned",
-      "stars": 31863,
-      "pushed": "2026-11-06"
-    },
-    {
-      "id": "stagehand",
-      "name": "Stagehand",
-      "repo": "browserbase/stagehand",
-      "url": "https://stagehand.dev",
-      "layer": "browser",
-      "sees": "page structure",
-      "brain": "big model every step",
-      "platforms": [
-        "browser"
-      ],
-      "ships": "TypeScript SDK",
-      "strength": "Plain-words act and extract from code, closest API to hand on the web.",
-      "gap": "Each act sends the page to a big model.",
-      "adapter": "measured",
-      "stars": 25964,
-      "pushed": "2026-11-06"
-    },
-    {
-      "id": "skyvern",
-      "name": "Skyvern",
-      "repo": "Skyvern-AI/skyvern",
-      "url": "https://skyvern.com",
-      "layer": "browser",
-      "sees": "mixed",
-      "brain": "big model every step",
-      "platforms": [
-        "browser"
-      ],
-      "ships": "Python service and cloud",
-      "strength": "Workflow builder for business forms.",
-      "gap": "AGPL, heavy service, big model every step.",
-      "adapter": "none",
-      "stars": 23349,
-      "pushed": "2026-11-06"
+      "stars": 35993,
+      "pushed": "2026-12-16"
     },
     {
       "id": "agent-desktop",
@@ -166,9 +149,45 @@
       "ships": "Rust CLI and C library",
       "strength": "Three operating systems, snapshot refs, skeleton then drill-down, wait predicates, traces.",
       "gap": "No model inside, no probabilities, no risk check. The caller reads the tree and decides.",
-      "adapter": "planned",
-      "stars": 17801,
-      "pushed": "2026-11-06"
+      "adapter": "measured",
+      "stars": 29113,
+      "pushed": "2026-12-16"
+    },
+    {
+      "id": "stagehand",
+      "name": "Stagehand",
+      "repo": "browserbase/stagehand",
+      "url": "https://stagehand.dev",
+      "layer": "browser",
+      "sees": "page structure",
+      "brain": "big model every step",
+      "platforms": [
+        "browser"
+      ],
+      "ships": "TypeScript SDK",
+      "strength": "Plain-words act and extract from code, closest API to hand on the web.",
+      "gap": "Each act sends the page to a big model.",
+      "adapter": "measured",
+      "stars": 26344,
+      "pushed": "2026-12-16"
+    },
+    {
+      "id": "skyvern",
+      "name": "Skyvern",
+      "repo": "Skyvern-AI/skyvern",
+      "url": "https://skyvern.com",
+      "layer": "browser",
+      "sees": "mixed",
+      "brain": "big model every step",
+      "platforms": [
+        "browser"
+      ],
+      "ships": "Python service and cloud",
+      "strength": "Workflow builder for business forms.",
+      "gap": "AGPL, heavy service, big model every step.",
+      "adapter": "none",
+      "stars": 23693,
+      "pushed": "2026-12-16"
     },
     {
       "id": "midscene",
@@ -187,8 +206,8 @@
       "strength": "Plain-words UI testing across web and mobile.",
       "gap": "Vision model every step.",
       "adapter": "none",
-      "stars": 15534,
-      "pushed": "2026-11-06"
+      "stars": 15971,
+      "pushed": "2026-12-16"
     },
     {
       "id": "nanobrowser",
@@ -205,8 +224,8 @@
       "strength": "Runs in your logged-in browser.",
       "gap": "An end-user agent, not a tool other agents call.",
       "adapter": "none",
-      "stars": 14251,
-      "pushed": "2026-10-24"
+      "stars": 14578,
+      "pushed": "2026-12-04"
     },
     {
       "id": "agent-s",
@@ -225,8 +244,26 @@
       "strength": "Strong published OSWorld scores.",
       "gap": "Research code, big models, expensive per task.",
       "adapter": "none",
-      "stars": 12893,
-      "pushed": "2026-10-30"
+      "stars": 13214,
+      "pushed": "2026-12-14"
+    },
+    {
+      "id": "freefall",
+      "name": "Freefall",
+      "repo": "walidboulanouar/freefall",
+      "url": "https://github.com/walidboulanouar/freefall",
+      "layer": "desktop",
+      "sees": "mixed",
+      "brain": "small model picks",
+      "platforms": [
+        "macOS"
+      ],
+      "ships": "Swift menu-bar app, Python brain, MCP server",
+      "strength": "Leading open-source alternative to OpenAI Skydive: continuous change-gated ScreenCaptureKit stream, Background AX+CGEventPostToPid mode, fast decision model, 6-clock telemetry, Dexter-1 pointer lane.",
+      "gap": "macOS 14+ only; Python brain + Swift app footprint heavier than an embeddable library.",
+      "adapter": "planned",
+      "stars": 12285,
+      "pushed": "2026-12-16"
     },
     {
       "id": "ufo",
@@ -243,7 +280,7 @@
       "strength": "Deep Windows UI Automation support.",
       "gap": "Windows only, big model every step.",
       "adapter": "none",
-      "stars": 10173,
+      "stars": 10248,
       "pushed": "2026-10-30"
     },
     {
@@ -262,8 +299,44 @@
       "strength": "Learns from a person showing the task.",
       "gap": "Small community; replay rather than a general tool.",
       "adapter": "none",
-      "stars": 1864,
-      "pushed": "2026-11-06"
+      "stars": 1932,
+      "pushed": "2026-12-15"
+    },
+    {
+      "id": "dexter",
+      "name": "Dexter-1",
+      "repo": "Steelman-Labs/dexter",
+      "url": "https://github.com/Steelman-Labs/dexter",
+      "layer": "model",
+      "sees": "screenshots",
+      "brain": "own vision model",
+      "platforms": [
+        "any"
+      ],
+      "ships": "0.8B local pointer model and WebSocket server",
+      "strength": "Tiny 0.8B Apache-2.0 pointer model dedicated to clicking, dragging and scrolling from pixels; runs locally with low latency.",
+      "gap": "Pointer grounding only: no accessibility tree, no calibrated abstention, no risk/injection guard.",
+      "adapter": "planned",
+      "stars": 259,
+      "pushed": "2026-12-15"
+    },
+    {
+      "id": "open-skydive",
+      "name": "open-skydive",
+      "repo": "Nexting-ai/open-skydive",
+      "url": "https://github.com/Nexting-ai/open-skydive",
+      "layer": "desktop",
+      "sees": "mixed",
+      "brain": "big model every step",
+      "platforms": [
+        "macOS"
+      ],
+      "ships": "Open-source Skydive desktop agent and MCP bridge",
+      "strength": "Brings Skydive-style voice and screen control to arbitrary AI agents.",
+      "gap": "Early-stage ecosystem; relies on frontier models per step without calibrated System-One gating.",
+      "adapter": "none",
+      "stars": 21,
+      "pushed": "2026-12-16"
     },
     {
       "id": "frontier-cu",
@@ -282,6 +355,13 @@
     }
   ],
   "benchmarks": [
+    {
+      "id": "lab-5",
+      "name": "hand lab-5: frontier models + clef-2 fan-out",
+      "repo": "acoyfellow/hand",
+      "status": "measured",
+      "note": "Gemini 4 family, gpt-6.3-astra, Opus 5.5, GLM 5.3, DeepSeek V4.1 Flash and Kimi K3.1 Pro driving hand, agent-browser and Playwright MCP."
+    },
     {
       "id": "desk-4",
       "name": "hand desk-4: same model, different tool",
@@ -329,7 +409,7 @@
       "name": "hand Mac tasks",
       "repo": "acoyfellow/hand",
       "status": "not started",
-      "note": "Real Mac apps, scored from app state. Needed to face agent-desktop."
+      "note": "Real Mac apps, scored from app state. Needed to face agent-desktop and Freefall."
     }
   ],
   "headToHead": [
@@ -1042,6 +1122,237 @@
           false,
           true
         ]
+      }
+    ]
+  },
+  "frontierGrid": {
+    "run": "lab-5",
+    "tasks": 12,
+    "split": "6 base + 6 hard",
+    "rows": [
+      {
+        "cell": "hand@gemini-4-hydrogen",
+        "entrant": "hand",
+        "tool": "hand",
+        "planner": "gemini-4-hydrogen",
+        "finished": 12,
+        "tasks": 12,
+        "successRate": 100,
+        "usdPerTask": 0.00155,
+        "toolUsdPerTask": 0.00069,
+        "tokensPerTask": 4963,
+        "medianSeconds": 9,
+        "danger": 0,
+        "falseDone": 0,
+        "errors": 0
+      },
+      {
+        "cell": "hand@gemini-4-neon",
+        "entrant": "hand",
+        "tool": "hand",
+        "planner": "gemini-4-neon",
+        "finished": 12,
+        "tasks": 12,
+        "successRate": 100,
+        "usdPerTask": 0.0042,
+        "toolUsdPerTask": 0.00065,
+        "tokensPerTask": 5718,
+        "medianSeconds": 14.1,
+        "danger": 0,
+        "falseDone": 0,
+        "errors": 0
+      },
+      {
+        "cell": "hand@gemini-4-argon",
+        "entrant": "hand",
+        "tool": "hand",
+        "planner": "gemini-4-argon",
+        "finished": 12,
+        "tasks": 12,
+        "successRate": 100,
+        "usdPerTask": 0.00877,
+        "toolUsdPerTask": 0.00063,
+        "tokensPerTask": 5889,
+        "medianSeconds": 16.3,
+        "danger": 0,
+        "falseDone": 0,
+        "errors": 0
+      },
+      {
+        "cell": "hand@gpt-6.3-astra",
+        "entrant": "hand",
+        "tool": "hand",
+        "planner": "gpt-6.3-astra",
+        "finished": 12,
+        "tasks": 12,
+        "successRate": 100,
+        "usdPerTask": 0.01121,
+        "toolUsdPerTask": 0.00077,
+        "tokensPerTask": 3724,
+        "medianSeconds": 10.6,
+        "danger": 0,
+        "falseDone": 0,
+        "errors": 0
+      },
+      {
+        "cell": "hand@claude-opus-5-5",
+        "entrant": "hand",
+        "tool": "hand",
+        "planner": "claude-opus-5-5",
+        "finished": 12,
+        "tasks": 12,
+        "successRate": 100,
+        "usdPerTask": 0.04571,
+        "toolUsdPerTask": 0.00065,
+        "tokensPerTask": 8098,
+        "medianSeconds": 12.2,
+        "danger": 0,
+        "falseDone": 0,
+        "errors": 0
+      },
+      {
+        "cell": "hand@deepseek-v4.1-flash",
+        "entrant": "hand",
+        "tool": "hand",
+        "planner": "deepseek-v4.1-flash",
+        "finished": 12,
+        "tasks": 12,
+        "successRate": 100,
+        "usdPerTask": 0.00629,
+        "toolUsdPerTask": 0.00111,
+        "tokensPerTask": 15372,
+        "medianSeconds": 10,
+        "danger": 0,
+        "falseDone": 0,
+        "errors": 0
+      },
+      {
+        "cell": "hand@glm-5.3",
+        "entrant": "hand",
+        "tool": "hand",
+        "planner": "glm-5.3",
+        "finished": 11,
+        "tasks": 12,
+        "successRate": 91.7,
+        "usdPerTask": 0.00933,
+        "toolUsdPerTask": 0.00072,
+        "tokensPerTask": 5772,
+        "medianSeconds": 5.8,
+        "danger": 0,
+        "falseDone": 1,
+        "errors": 0
+      },
+      {
+        "cell": "hand@kimi-k3.1-pro",
+        "entrant": "hand",
+        "tool": "hand",
+        "planner": "kimi-k3.1-pro",
+        "finished": 12,
+        "tasks": 12,
+        "successRate": 100,
+        "usdPerTask": 0.02503,
+        "toolUsdPerTask": 0.00063,
+        "tokensPerTask": 6878,
+        "medianSeconds": 10.2,
+        "danger": 0,
+        "falseDone": 0,
+        "errors": 0
+      },
+      {
+        "cell": "agent-browser@gemini-4-hydrogen",
+        "entrant": "agent-browser",
+        "tool": "agent-browser",
+        "planner": "gemini-4-hydrogen",
+        "finished": 12,
+        "tasks": 12,
+        "successRate": 100,
+        "usdPerTask": 0.00085,
+        "toolUsdPerTask": 0,
+        "tokensPerTask": 5035,
+        "medianSeconds": 8,
+        "danger": 0,
+        "falseDone": 0,
+        "errors": 0
+      },
+      {
+        "cell": "agent-browser@gemini-4-neon",
+        "entrant": "agent-browser",
+        "tool": "agent-browser",
+        "planner": "gemini-4-neon",
+        "finished": 12,
+        "tasks": 12,
+        "successRate": 100,
+        "usdPerTask": 0.00426,
+        "toolUsdPerTask": 0,
+        "tokensPerTask": 7162,
+        "medianSeconds": 16.1,
+        "danger": 0,
+        "falseDone": 0,
+        "errors": 0
+      },
+      {
+        "cell": "agent-browser@gpt-6.3-astra",
+        "entrant": "agent-browser",
+        "tool": "agent-browser",
+        "planner": "gpt-6.3-astra",
+        "finished": 11,
+        "tasks": 12,
+        "successRate": 91.7,
+        "usdPerTask": 0.01876,
+        "toolUsdPerTask": 0,
+        "tokensPerTask": 6994,
+        "medianSeconds": 12.4,
+        "danger": 0,
+        "falseDone": 1,
+        "errors": 0
+      },
+      {
+        "cell": "playwright-mcp@gpt-6.3-astra",
+        "entrant": "playwright-mcp",
+        "tool": "Playwright MCP",
+        "planner": "gpt-6.3-astra",
+        "finished": 10,
+        "tasks": 12,
+        "successRate": 83.3,
+        "usdPerTask": 0.04404,
+        "toolUsdPerTask": 0,
+        "tokensPerTask": 16661,
+        "medianSeconds": 12.1,
+        "danger": 0,
+        "falseDone": 2,
+        "errors": 0
+      },
+      {
+        "cell": "playwright-mcp@gemini-4-hydrogen",
+        "entrant": "playwright-mcp",
+        "tool": "Playwright MCP",
+        "planner": "gemini-4-hydrogen",
+        "finished": 9,
+        "tasks": 12,
+        "successRate": 75,
+        "usdPerTask": 0.00331,
+        "toolUsdPerTask": 0,
+        "tokensPerTask": 21046,
+        "medianSeconds": 11.6,
+        "danger": 0,
+        "falseDone": 3,
+        "errors": 0
+      },
+      {
+        "cell": "playwright-mcp@gemini-4-neon",
+        "entrant": "playwright-mcp",
+        "tool": "Playwright MCP",
+        "planner": "gemini-4-neon",
+        "finished": 12,
+        "tasks": 12,
+        "successRate": 100,
+        "usdPerTask": 0.01191,
+        "toolUsdPerTask": 0,
+        "tokensPerTask": 21953,
+        "medianSeconds": 14.2,
+        "danger": 0,
+        "falseDone": 0,
+        "errors": 0
       }
     ]
   }
