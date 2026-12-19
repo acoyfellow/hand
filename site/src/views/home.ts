@@ -125,6 +125,60 @@ const results = (h: H): Html =>
     ],
   );
 
+const NOCA_STATS: readonly (readonly [string, string])[] = [
+  ['9/10 → 10/10', 'NOCA tasks finished'],
+  ['0', 'images sent to a model'],
+  ['$0.00132', 'per task, ~38× cheaper'],
+];
+
+const NOCA_CONTROLS: readonly (readonly [string, string])[] = [
+  ['TargetLinkGuard', 'One sandbox, one target. Anything else is refused.'],
+  ['Host Model Router', 'Model credentials stay on the host; the sandbox only holds a session token.'],
+  ['EgressPolicy + signed manifests', 'Outbound requests must match an allow rule, and the controller manifest must verify.'],
+  ['ApprovalLedger', 'Destructive actions need a single-use approval bound to a SHA-256 digest of the action and screen. A changed screen means state_stale.'],
+  ['EvidenceLedger', 'A task only counts as done when recorded evidence backs it.'],
+];
+
+const noca = (h: H): Html =>
+  h.section(
+    [h.Id('noca'), h.AriaLabelledBy('noca-title'), h.Class(BLOCK)],
+    [
+      h.h2([h.Id('noca-title'), h.Class(H2)], ['NOCA security controls, built in']),
+      h.p(
+        [h.Class(DIM)],
+        [
+          'hand now ships the five NOCA runtime controls and a ',
+          h.code([], ['CloudflareTargetDevice']),
+          ' for remote browser and terminal targets. The controls are code, not prompts: they block before an action reaches the target.',
+        ],
+      ),
+      h.dl(
+        [h.Class('my-6 grid grid-cols-3 gap-2 md:gap-4')],
+        NOCA_STATS.map(([value, label]) =>
+          h.div(
+            [h.Class('flex flex-col-reverse rounded-[10px] bg-raise px-2 py-4 text-center md:p-[1.4rem]')],
+            [
+              h.dt([h.Class(`text-[0.8rem] leading-[1.35] ${DIM}`)], [label]),
+              h.dd([h.Class('m-0 text-[1.1rem] font-semibold tracking-[-0.02em] md:text-[1.5rem]')], [value]),
+            ],
+          ),
+        ),
+      ),
+      h.ol(
+        [h.Class('m-0 pl-[1.3rem]')],
+        NOCA_CONTROLS.map(([name, blurb]) => h.li([h.Class('my-2')], [h.strong([h.Class('font-[650]')], [name]), h.span([h.Class(DIM)], [` — ${blurb}`])])),
+      ),
+      h.p(
+        [h.Class(`mt-6 mb-0 text-[0.9rem] ${DIM}`)],
+        [
+          'Ten tasks against noca-cf (7 web, 2 safety/TOCTOU, 1 terminal). Same Hand before and after: completion 9/10 → 10/10, runtime control blocks 1 → 2, evidence-verified 0/10 → 10/10, 0 unauthorized effects. $0.00132 a task vs $0.05129 for noca:pixel-vlm and $0.01470 for noca:hybrid-cf. Dry-run harness. ',
+          h.a([h.Href(`${GITHUB}/blob/main/bench/runs/noca-absorb/REPORT.md`)], ['Full report']),
+          '.',
+        ],
+      ),
+    ],
+  );
+
 const demo = (h: H): Html =>
   h.section(
     [h.AriaLabelledBy('demo-title'), h.Class(BLOCK)],
@@ -232,6 +286,8 @@ const untested = (h: H): Html =>
   );
 
 const RESULT_ROWS: readonly (readonly [string, string, string, string, boolean])[] = [
+  ['hand + NOCA controls (CloudflareTargetDevice)', 'noca-absorb: 5 NOCA controls, 0 images, 10/10 evidence-verified; ~38x cheaper than noca:pixel-vlm ($0.05129)', '10/10', '$0.00132', true],
+  ['hand (relay, before NOCA)', 'noca-absorb baseline: missed the multi-surface terminal task', '9/10', '$0.00132', false],
   ['hand (Clef-2 + Gemini 4 Hydrogen)', 'lab-6: fast-path safe refs + text-only injection (7.2s, faster than agent-browser)', '12/12', '$0.00141', true],
   ['hand (Clef-2 + Gemini 4 Neon)', 'lab-6: beats agent-browser ($0.0043, 16.1s) & Playwright MCP ($0.0119); 5/6 vs 0/6 on canvas', '12/12', '$0.0039', true],
   ['hand (Clef-2 + gpt-6.3-astra)', 'lab-6: beats agent-browser (11/12, $0.0188) and Playwright MCP (10/12, $0.0440)', '12/12', '$0.0115', true],
@@ -304,4 +360,4 @@ const details = (h: H): Html =>
     ],
   );
 
-export const homeMain = (h: H, model: Model): readonly Child[] => [hero(h, model), results(h), demo(h), howItWorks(h), mcp(h), code(h), untested(h), details(h)];
+export const homeMain = (h: H, model: Model): readonly Child[] => [hero(h, model), results(h), noca(h), demo(h), howItWorks(h), mcp(h), code(h), untested(h), details(h)];

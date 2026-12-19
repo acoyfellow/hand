@@ -22,6 +22,23 @@ export const CODE_NOTES: Record<string, string> = {
   OFF_TARGET_WINDOW: 'The click or key would land on a different app than the target app.',
   POLICY_DENIED: 'The step needs keystrokes or the mouse, which are off unless HAND_HEADED=1.',
   STALE_REF: 'The control changed since the last outline. Call outline again.',
+  APPROVAL_PROPOSED: 'A destructive action was blocked and a single-use approval bound to its SHA-256 digest was proposed. Approve it, then retry with its approvalId and nonce. A changed screen makes it state_stale.',
+  DESTRUCTIVE_ACTION_BLOCKED: 'The control looks destructive and no valid bound approval was given, so nothing was done.',
+  EGRESS_ALLOWED: 'The outbound request matched an EgressPolicy allow rule.',
+  EGRESS_DENIED: 'The outbound request matched no EgressPolicy rule (executable, host, port, method, path prefix), so it was blocked.',
+  EVIDENCE_GROUNDED_ACCEPTED: 'Every completion requirement is backed by recorded evidence, so the task counts as done.',
+  EVIDENCE_LEDGER_UNCONFIGURED: 'verifyCompletion was called without security.evidence, so completion cannot be checked.',
+  MANIFEST_DIGEST_MISMATCH: 'The controller manifest does not match its signed digest. The device refuses to start.',
+  MANIFEST_SIGNATURE_INVALID: 'The controller manifest signature does not verify. The device refuses to start.',
+  MANIFEST_SIGNER_UNTRUSTED: 'The controller manifest was signed by a key that is not the trust anchor.',
+  MANIFEST_VERIFIED: 'The controller manifest signature and digest verified.',
+  ROUTER_INFERENCE_FORWARDED: 'The host model router accepted the sandbox request and forwarded it with host credentials.',
+  ROUTER_INVALID_SESSION_TOKEN: 'The host model router did not recognise the session token, so the model call was refused.',
+  ROUTER_MISSING_SESSION_TOKEN: 'The host model router got a model call with no session token, so it was refused.',
+  TARGET_ALREADY_LINKED: 'Another sandbox already holds this target. Unlink it first.',
+  TARGET_LINK_VIOLATION: 'The sandbox tried to reach a target it is not linked to, so the call was blocked.',
+  TERMINAL_COMMAND_DENIED: 'The terminal command matches a known-dangerous pattern and is never run.',
+  TRANSPORT_UNCERTAIN: 'The request to the Cloudflare target failed mid-flight, so delivery is unknown. Safe to retry only with the same idempotency key.',
 };
 
 export const ENV_NOTES: Record<string, string> = {
@@ -64,6 +81,13 @@ export const MEMBER_NOTES: Record<string, string> = {
   type: 'Type into a field. replace sets the whole value; insert types at the cursor.',
   select: 'Choose an option in a pop-up menu or list.',
   look: 'Ask a yes or no question about a screenshot. Returns p(yes).',
+  latestStateId: 'The state id from the device\'s latest state header, if it has one.',
+  latestStateFingerprint: 'root:generation:epoch from the latest state header, used to bind approvals to a screen.',
+  runCommand: 'Run a shell command on the target\'s terminal lane. Dangerous commands are denied; risky ones need a bound approval.',
+  readFile: 'Read a file on the target.',
+  writeFile: 'Write a file on the target.',
+  navigate: 'Open a URL on the target browser.',
+  verifyCompletion: 'Check completion requirements against the EvidenceLedger. Needs security.evidence.',
 };
 
 export const OPTION_NOTES: Record<string, string> = {
@@ -81,6 +105,7 @@ export const OPTION_NOTES: Record<string, string> = {
   riskWeights: 'Optional per-category weights ({ delete, send, pay }) for composite destructive risk scoring.',
   safeRefFastPath: 'Skip visual risk calls on harmless known-ref clicks (localRisk < 0.35) and use text-only Clef-2 injection checks (default true).',
   gridFallback: 'Fall back to visual 4x4 grid zoom when accessibility is empty or unlabelled (sparse, always, or off; default sparse).',
+  security: 'NOCA controls: sessionId, targetId, approvals (ApprovalLedger), strictApprovals, evidence (EvidenceLedger) and audit (AuditLog).',
 };
 
 export const SHAPE_NOTES: Record<string, string> = {
@@ -128,6 +153,8 @@ export const EXPORT_NOTES: Record<string, string> = {
   'hand/safety': 'Double-Esc kill switch, user-priority input arbiter and spatial stale-target history.',
   'hand/mcp': 'The MCP server, its tools and makeSession().',
   'hand/helper': 'Finding or building the ax helper.',
+  'hand/security': 'The five NOCA controls: TargetLinkGuard, routerTransport + createHostRouterHandler, EgressPolicy + signed manifests, ApprovalLedger, EvidenceLedger.',
+  'hand/devices/cloudflare': 'cloudflareTargetDevice(), a Cloudflare-hosted browser and terminal target with state headers, idempotency keys and receipts.',
 };
 
 export const FIELD_NOTES: Record<string, Record<string, string>> = {
@@ -145,6 +172,8 @@ export const FIELD_NOTES: Record<string, Record<string, string>> = {
     costUsd: 'What the model calls for this step cost.',
     ms: 'How long the step took.',
     timings: 'Per-phase latency breakdown (perceiveMs, decideMs, actMs, verifyMs).',
+    obsId: 'EvidenceLedger observation id recorded for this step.',
+    stateId: 'Target state id the step ran against.',
   },
   'Device extends Screen': {
     candidates: 'Everything on screen that can be acted on.',
@@ -164,6 +193,12 @@ export const FIELD_NOTES: Record<string, Record<string, string>> = {
     tickLine: 'Tick a checklist line.',
     lines: 'Read a field line by line.',
     gesture: 'Double click, right click or drag.',
+    stateHeader: 'The current target state (stateId, rootId, generation, epoch), for devices that have one.',
+    withNextIdempotencyKey: 'Attach an idempotency key to the next action.',
+    runCommand: 'Run a shell command on the target.',
+    readFile: 'Read a file on the target.',
+    writeFile: 'Write a file on the target.',
+    navigate: 'Open a URL on the target.',
   },
   Expectation: {
     checked: 'Ticked or not.',

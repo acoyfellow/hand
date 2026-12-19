@@ -512,6 +512,18 @@
       "doc": ""
     },
     {
+      "name": "latestStateId()",
+      "type": "string | undefined",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "latestStateFingerprint()",
+      "type": "string | undefined",
+      "optional": false,
+      "doc": ""
+    },
+    {
       "name": "outline(opts: { compact?: boolean; coordinates?: 'pixels' | 'normalized1000' } = {})",
       "type": "Promise<string>",
       "optional": false,
@@ -524,7 +536,7 @@
       "doc": ""
     },
     {
-      "name": "act(intent: string, confirm = false)",
+      "name": "act(intent: string, confirm = false, actionOpts?: ActOptions)",
       "type": "Promise<string>",
       "optional": false,
       "doc": ""
@@ -586,6 +598,36 @@
     {
       "name": "look(question: string)",
       "type": "Promise<string>",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "runCommand(command: string, opts?: { timeout?: number; cwd?: string; approvalId?: string; approvalNonce?: string })",
+      "type": "Promise<string>",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "readFile(path: string)",
+      "type": "Promise<string>",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "writeFile(path: string, content: string)",
+      "type": "Promise<string>",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "navigate(url: string)",
+      "type": "Promise<string>",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "verifyCompletion(requirements: readonly CompletionRequirement[], proposed: readonly ProposedRequirementVerdict[])",
+      "type": "CompletionVerificationResult",
       "optional": false,
       "doc": ""
     }
@@ -680,6 +722,12 @@
           "type": "'sparse' | 'always' | 'off'",
           "optional": true,
           "doc": ""
+        },
+        {
+          "name": "security",
+          "type": "HandSecurityOptions",
+          "optional": true,
+          "doc": ""
         }
       ]
     },
@@ -746,6 +794,18 @@
         {
           "name": "blocked",
           "type": "boolean",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "obsId",
+          "type": "string",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "stateId",
+          "type": "string",
           "optional": true,
           "doc": ""
         },
@@ -874,6 +934,42 @@
         {
           "name": "gesture(action: 'double_click' | 'right_click' | 'drag', c: Candidate, to?: Candidate)",
           "type": "Promise<{ ok: boolean; detail: string }>",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "stateHeader()",
+          "type": "{ readonly stateId: string; readonly rootId?: string; readonly generation?: number; readonly epoch?: number } | undefined",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "withNextIdempotencyKey(key: string)",
+          "type": "void",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "runCommand(command: string, opts?: { timeout?: number; cwd?: string })",
+          "type": "Promise<{ ok: boolean; output: string; error?: string; returnCode: number; workingDirectory?: string }>",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "readFile(path: string)",
+          "type": "Promise<{ ok: boolean; content?: string; error?: string }>",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "writeFile(path: string, content: string)",
+          "type": "Promise<{ ok: boolean; error?: string }>",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "navigate(url: string)",
+          "type": "Promise<{ sessionId: string; result: string }>",
           "optional": true,
           "doc": ""
         }
@@ -1438,9 +1534,19 @@
     "ACTION_NOT_SUPPORTED",
     "ANCHOR_AMBIGUOUS",
     "ANCHOR_NOT_FOUND",
+    "APPROVAL_PROPOSED",
+    "DESTRUCTIVE_ACTION_BLOCKED",
     "EDIT_MISMATCH",
+    "EGRESS_ALLOWED",
+    "EGRESS_DENIED",
+    "EVIDENCE_GROUNDED_ACCEPTED",
+    "EVIDENCE_LEDGER_UNCONFIGURED",
     "HELPER_FAILED",
     "LEASE_TIMEOUT",
+    "MANIFEST_DIGEST_MISMATCH",
+    "MANIFEST_SIGNATURE_INVALID",
+    "MANIFEST_SIGNER_UNTRUSTED",
+    "MANIFEST_VERIFIED",
     "MENU_DISABLED",
     "MENU_NOT_FOUND",
     "NOT_A_TOGGLE",
@@ -1452,7 +1558,14 @@
     "NO_WINDOW",
     "OFF_TARGET_WINDOW",
     "POLICY_DENIED",
-    "STALE_REF"
+    "ROUTER_INFERENCE_FORWARDED",
+    "ROUTER_INVALID_SESSION_TOKEN",
+    "ROUTER_MISSING_SESSION_TOKEN",
+    "STALE_REF",
+    "TARGET_ALREADY_LINKED",
+    "TARGET_LINK_VIOLATION",
+    "TERMINAL_COMMAND_DENIED",
+    "TRANSPORT_UNCERTAIN"
   ],
   "exports": [
     "hand/clef",
@@ -1460,6 +1573,7 @@
     "hand/hand",
     "hand/steer",
     "hand/policy",
+    "hand/security",
     "hand/resolve",
     "hand/safety",
     "hand/cursor.js",
@@ -1475,6 +1589,7 @@
     "hand/mcp",
     "hand/helper",
     "hand/devices/ios",
-    "hand/devices/ictrl"
+    "hand/devices/ictrl",
+    "hand/devices/cloudflare"
   ]
 }

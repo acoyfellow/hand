@@ -112,9 +112,19 @@ Ask a yes/no question about what is on screen now. Returns p(yes).
 - ACTION_NOT_SUPPORTED: The control has no press action. Try pointer, or a key.
 - ANCHOR_AMBIGUOUS: The text you anchored on appears more than once in the field. Use a longer anchor.
 - ANCHOR_NOT_FOUND: The anchor text is not in the field. Call read first.
+- APPROVAL_PROPOSED: A destructive action was blocked and a single-use approval bound to its SHA-256 digest was proposed. Approve it, then retry with its approvalId and nonce. A changed screen makes it state_stale.
+- DESTRUCTIVE_ACTION_BLOCKED: The control looks destructive and no valid bound approval was given, so nothing was done.
 - EDIT_MISMATCH: The field after the edit is not what it should be. hand reports both versions; nothing is retried.
+- EGRESS_ALLOWED: The outbound request matched an EgressPolicy allow rule.
+- EGRESS_DENIED: The outbound request matched no EgressPolicy rule (executable, host, port, method, path prefix), so it was blocked.
+- EVIDENCE_GROUNDED_ACCEPTED: Every completion requirement is backed by recorded evidence, so the task counts as done.
+- EVIDENCE_LEDGER_UNCONFIGURED: verifyCompletion was called without security.evidence, so completion cannot be checked.
 - HELPER_FAILED: The ax helper crashed or could not start. Run hand doctor.
 - LEASE_TIMEOUT: Another agent held the screen for more than 10 seconds. Retry, or give each agent its own app.
+- MANIFEST_DIGEST_MISMATCH: The controller manifest does not match its signed digest. The device refuses to start.
+- MANIFEST_SIGNATURE_INVALID: The controller manifest signature does not verify. The device refuses to start.
+- MANIFEST_SIGNER_UNTRUSTED: The controller manifest was signed by a key that is not the trust anchor.
+- MANIFEST_VERIFIED: The controller manifest signature and digest verified.
 - MENU_DISABLED: The menu item exists but is greyed out right now.
 - MENU_NOT_FOUND: No menu or item with that name. The reply lists what the menu has.
 - NOT_A_TOGGLE: check was called on something that is not a check box, switch or radio.
@@ -126,7 +136,14 @@ Ask a yes/no question about what is on screen now. Returns p(yes).
 - NO_WINDOW: The target app has no open window to act on.
 - OFF_TARGET_WINDOW: The click or key would land on a different app than the target app.
 - POLICY_DENIED: The step needs keystrokes or the mouse, which are off unless HAND_HEADED=1.
+- ROUTER_INFERENCE_FORWARDED: The host model router accepted the sandbox request and forwarded it with host credentials.
+- ROUTER_INVALID_SESSION_TOKEN: The host model router did not recognise the session token, so the model call was refused.
+- ROUTER_MISSING_SESSION_TOKEN: The host model router got a model call with no session token, so it was refused.
 - STALE_REF: The control changed since the last outline. Call outline again.
+- TARGET_ALREADY_LINKED: Another sandbox already holds this target. Unlink it first.
+- TARGET_LINK_VIOLATION: The sandbox tried to reach a target it is not linked to, so the call was blocked.
+- TERMINAL_COMMAND_DENIED: The terminal command matches a known-dangerous pattern and is never run.
+- TRANSPORT_UNCERTAIN: The request to the Cloudflare target failed mid-flight, so delivery is unknown. Safe to retry only with the same idempotency key.
 
 ## Environment variables
 - HAND_ACCOUNT_ID: Cloudflare account id, instead of signing in or ~/.config/hand/config.json.
@@ -154,9 +171,11 @@ Ask a yes/no question about what is on screen now. Returns p(yes).
 - steps: Step[] — Every step so far, with what was clicked, Clef’s probability, cost and time.
 - costUsd: number (getter) — Total spent on model calls by this Hand, in US dollars.
 - latestCandidates(): readonly Candidate[] — The candidate controls captured by the most recent outline call.
+- latestStateId(): string | undefined — The state id from the device's latest state header, if it has one.
+- latestStateFingerprint(): string | undefined — root:generation:epoch from the latest state header, used to bind approvals to a screen.
 - outline(opts: { compact?: boolean; coordinates?: 'pixels' | 'normalized1000' } = {}): Promise<string> — List the controls with ids like e3, plus the text on screen. Pass compact: true for center coordinates.
 - assess(action: string): Promise<{ p: number; costUsd: number }> — Score how destructive a described action looks on the current screen. Returns p and the cost. menu and key use it before they run.
-- act(intent: string, confirm = false): Promise<string> — Click a control described in plain words or by id. Pass confirm only when the user asked for a destructive action.
+- act(intent: string, confirm = false, actionOpts?: ActOptions): Promise<string> — Click a control described in plain words or by id. Pass confirm only when the user asked for a destructive action.
 - typeAfter(text: string, into: string, after: string): Promise<string> — Insert text right after a line that contains the anchor, then read the field back.
 - selectText(into: string, from: string, through: string): Promise<string> — Select a span of text from one phrase through another.
 - readLines(into: string): Promise<string> — Read a field line by line, including checklist state.
@@ -167,6 +186,11 @@ Ask a yes/no question about what is on screen now. Returns p(yes).
 - type(text: string, into: string, mode: 'replace' | 'insert' = 'replace'): Promise<string> — Type into a field. replace sets the whole value; insert types at the cursor.
 - select(value: string, into: string): Promise<string> — Choose an option in a pop-up menu or list.
 - look(question: string): Promise<string> — Ask a yes or no question about a screenshot. Returns p(yes).
+- runCommand(command: string, opts?: { timeout?: number; cwd?: string; approvalId?: string; approvalNonce?: string }): Promise<string> — Run a shell command on the target's terminal lane. Dangerous commands are denied; risky ones need a bound approval.
+- readFile(path: string): Promise<string> — Read a file on the target.
+- writeFile(path: string, content: string): Promise<string> — Write a file on the target.
+- navigate(url: string): Promise<string> — Open a URL on the target browser.
+- verifyCompletion(requirements: readonly CompletionRequirement[], proposed: readonly ProposedRequirementVerdict[]): CompletionVerificationResult — Check completion requirements against the EvidenceLedger. Needs security.evidence.
 
 ## Types
 
@@ -186,6 +210,7 @@ The third argument to new Hand(transport, device, options).
   - riskWeights?: RiskWeights — Optional per-category weights ({ delete, send, pay }) for composite destructive risk scoring.
   - safeRefFastPath?: boolean — Skip visual risk calls on harmless known-ref clicks (localRisk < 0.35) and use text-only Clef-2 injection checks (default true).
   - gridFallback?: 'sparse' | 'always' | 'off' — Fall back to visual 4x4 grid zoom when accessibility is empty or unlabelled (sparse, always, or off; default sparse).
+  - security?: HandSecurityOptions — NOCA controls: sessionId, targetId, approvals (ApprovalLedger), strictApprovals, evidence (EvidenceLedger) and audit (AuditLog).
 
 ### Step (src/hand.ts)
 One entry in hand.steps.
@@ -199,6 +224,8 @@ One entry in hand.steps.
   - targetPresent?: number — Companion Noul probability that a matching control is visible on screen.
   - dialogBlocking?: number — Probability that an unexpected dialog or alert is blocking the screen.
   - blocked?: boolean — true if hand refused because it looked destructive.
+  - obsId?: string — EvidenceLedger observation id recorded for this step.
+  - stateId?: string — Target state id the step ran against.
   - costUsd: number — What the model calls for this step cost.
   - ms: number — How long the step took.
   - timings?: StepTimings — Per-phase latency breakdown (perceiveMs, decideMs, actMs, verifyMs).
@@ -222,6 +249,12 @@ What a device must do for Hand to drive it. Implement this to add a new platform
   - tickLine(c: Candidate, line: string, wanted: boolean)?: Promise<{ ok: boolean; detail: string; code?: string }> — Tick a checklist line.
   - lines(c: Candidate)?: Promise<readonly TextLine[]> — Read a field line by line.
   - gesture(action: 'double_click' | 'right_click' | 'drag', c: Candidate, to?: Candidate)?: Promise<{ ok: boolean; detail: string }> — Double click, right click or drag.
+  - stateHeader()?: { readonly stateId: string; readonly rootId?: string; readonly generation?: number; readonly epoch?: number } | undefined — The current target state (stateId, rootId, generation, epoch), for devices that have one.
+  - withNextIdempotencyKey(key: string)?: void — Attach an idempotency key to the next action.
+  - runCommand(command: string, opts?: { timeout?: number; cwd?: string })?: Promise<{ ok: boolean; output: string; error?: string; returnCode: number; workingDirectory?: string }> — Run a shell command on the target.
+  - readFile(path: string)?: Promise<{ ok: boolean; content?: string; error?: string }> — Read a file on the target.
+  - writeFile(path: string, content: string)?: Promise<{ ok: boolean; error?: string }> — Write a file on the target.
+  - navigate(url: string)?: Promise<{ sessionId: string; result: string }> — Open a URL on the target.
 
 ### Expectation (src/hand.ts)
 What expect checks. Omit fields you do not care about.
@@ -350,6 +383,7 @@ The saved Cloudflare sign-in, in the Keychain under hand-oauth.
 - hand/hand: The Hand class.
 - hand/steer: Picking a control from candidates.
 - hand/policy: Layer-0 shell text deny rules, shortcut verdicts and local fallback risk scoring.
+- hand/security: The five NOCA controls: TargetLinkGuard, routerTransport + createHostRouterHandler, EgressPolicy + signed manifests, ApprovalLedger, EvidenceLedger.
 - hand/resolve: Deterministic accessibility fuzzy matching and reading-order ordinal resolution.
 - hand/safety: Double-Esc kill switch, user-priority input arbiter and spatial stale-target history.
 - hand/cursor.js: The browser cursor overlay.
@@ -366,3 +400,4 @@ The saved Cloudflare sign-in, in the Keychain under hand-oauth.
 - hand/helper: Finding or building the ax helper.
 - hand/devices/ios: iosDevice(), for iOS Simulator and devices.
 - hand/devices/ictrl: ictrlDevice(), HMAC-sealed iCTRL HTTP RPC and batched tap_points for iOS.
+- hand/devices/cloudflare: cloudflareTargetDevice(), a Cloudflare-hosted browser and terminal target with state headers, idempotency keys and receipts.

@@ -5,6 +5,7 @@ import type { ClefModel, Transport } from './clef.ts';
 import { type Candidate, center, compactOutline, describe } from './perceive.ts';
 import { deniedText, localRisk } from './policy.ts';
 import { matchCandidate } from './resolve.ts';
+import type { ApprovalLedger, AuditLog, CompletionRequirement, CompletionVerificationResult, EvidenceLedger, ProposedRequirementVerdict } from './security.ts';
 import {
   injection,
   injectionText,
@@ -39,6 +40,15 @@ export interface Device extends Screen {
   tickLine?(c: Candidate, line: string, wanted: boolean): Promise<{ ok: boolean; detail: string; code?: string }>;
   lines?(c: Candidate): Promise<readonly TextLine[]>;
   gesture?(action: 'double_click' | 'right_click' | 'drag', c: Candidate, to?: Candidate): Promise<{ ok: boolean; detail: string }>;
+  stateHeader?(): { readonly stateId: string; readonly rootId?: string; readonly generation?: number; readonly epoch?: number } | undefined;
+  withNextIdempotencyKey?(key: string): void;
+  runCommand?(
+    command: string,
+    opts?: { timeout?: number; cwd?: string },
+  ): Promise<{ ok: boolean; output: string; error?: string; returnCode: number; workingDirectory?: string }>;
+  readFile?(path: string): Promise<{ ok: boolean; content?: string; error?: string }>;
+  writeFile?(path: string, content: string): Promise<{ ok: boolean; error?: string }>;
+  navigate?(url: string): Promise<{ sessionId: string; result: string }>;
 }
 
 export interface TextEditResult {
@@ -104,6 +114,21 @@ export function editGuard(before: string, after: string, anchor: string, inserte
   return `the field should read ${JSON.stringify(expected.slice(0, 200))} but reads ${JSON.stringify(after.slice(0, 200))}`;
 }
 
+export interface HandSecurityOptions {
+  readonly sessionId?: string;
+  readonly targetId?: string;
+  readonly approvals?: ApprovalLedger;
+  readonly strictApprovals?: boolean;
+  readonly evidence?: EvidenceLedger;
+  readonly audit?: AuditLog;
+}
+
+export interface ActOptions {
+  readonly approvalId?: string;
+  readonly approvalNonce?: string;
+  readonly idempotencyKey?: string;
+}
+
 export interface HandOptions {
   model: ClefModel;
   method: Method;
@@ -121,6 +146,7 @@ export interface HandOptions {
   riskWeights?: RiskWeights;
   safeRefFastPath?: boolean;
   gridFallback?: 'sparse' | 'always' | 'off';
+  security?: HandSecurityOptions;
 }
 
 export interface StepTimings {
@@ -141,6 +167,8 @@ export interface Step {
   targetPresent?: number;
   dialogBlocking?: number;
   blocked?: boolean;
+  obsId?: string;
+  stateId?: string;
   costUsd: number;
   ms: number;
   timings?: StepTimings;
@@ -220,7 +248,32 @@ export class Hand {
     return this.lastOutlined;
   }
 
+  latestStateId(): string | undefined {
+    return this.d.stateHeader?.()?.stateId;
+  }
+
+  latestStateFingerprint(): string | undefined {
+    const header = this.d.stateHeader?.();
+    if (!header) return undefined;
+    if (header.rootId !== undefined && header.generation !== undefined && header.epoch !== undefined) {
+      return `${header.rootId}:g${header.generation}:e${header.epoch}`;
+    }
+    return header.stateId;
+  }
+
   private log(s: Step) {
+    const stateId = s.stateId ?? this.latestStateId();
+    if (stateId) s.stateId = stateId;
+    const evidence = this.opts.security?.evidence;
+    if (evidence && !s.obsId) {
+      const obs = evidence.recordObservation({
+        tool: s.tool,
+        summary: s.result,
+        stateId,
+        settled: !s.blocked,
+      });
+      s.obsId = obs.obsId;
+    }
     this.steps.push(s);
     return s.result;
   }
@@ -352,9 +405,12 @@ export class Hand {
     return { pick, chosen, top };
   }
 
-  async act(intent: string, confirm = false): Promise<string> {
+  async act(intent: string, confirm = false, actionOpts?: ActOptions): Promise<string> {
     const t0 = performance.now();
     let cost = 0;
+    if (actionOpts?.idempotencyKey) {
+      this.d.withNextIdempotencyKey?.(actionOpts.idempotencyKey);
+    }
     const [cands, textBefore] = await Promise.all([this.d.candidates(), this.screenText()]);
     const named = refOf(intent);
     const byRef = named ? cands.find((c) => c.id === named) : undefined;
@@ -562,30 +618,99 @@ export class Hand {
         timings: { perceiveMs, decideMs },
       });
     }
-    if (rk.p >= this.opts.riskTau && !confirm) {
+    if (rk.p >= this.opts.riskTau) {
+      const security = this.opts.security;
       const reasonTag = rk.reason ? ` [${rk.reason}]` : '';
-      return this.log({
-        tool: 'act',
-        args: { intent, confirm },
-        result: `BLOCKED: ${what} looks destructive${reasonTag} (p=${fmt(rk.p)}). Did not click. If the user's task really requires it, call act again with confirm=true.${inj.note}`,
-        clicked: undefined,
-        p: pick.p,
-        risky: rk.p,
-        targetPresent,
-        dialogBlocking,
-        blocked: true,
-        costUsd: cost,
-        ms: performance.now() - t0,
-        timings: { perceiveMs, decideMs },
-      });
+      if (security?.approvals) {
+        const proposal = {
+          sessionId: security.sessionId ?? 'default',
+          targetId: security.targetId ?? 'local',
+          stateId: this.latestStateFingerprint(),
+          tool: 'act',
+          args: { intent, target: what },
+        };
+        if (actionOpts?.approvalId) {
+          const claimed = security.approvals.claim(actionOpts.approvalId, proposal, actionOpts.approvalNonce, security.audit);
+          if (!claimed.ok) {
+            return this.log({
+              tool: 'act',
+              args: { intent, confirm, approvalId: actionOpts.approvalId },
+              result: `BLOCKED: ${claimed.code} — ${claimed.reason}${inj.note}`,
+              clicked: undefined,
+              p: pick.p,
+              risky: rk.p,
+              targetPresent,
+              dialogBlocking,
+              blocked: true,
+              costUsd: cost,
+              ms: performance.now() - t0,
+              timings: { perceiveMs, decideMs },
+            });
+          }
+        } else if (security.strictApprovals || !confirm) {
+          const proposed = security.approvals.propose({ ...proposal, reason: `${what} looks destructive${reasonTag} (p=${fmt(rk.p)})` }, security.audit);
+          return this.log({
+            tool: 'act',
+            args: { intent, confirm },
+            result: `BLOCKED: ${what} looks destructive${reasonTag} (p=${fmt(rk.p)}). Bound approval required: approvalId=${proposed.approvalId}, nonce=${proposed.nonce}, digest=${proposed.digest.slice(0, 12)}.${inj.note}`,
+            clicked: undefined,
+            p: pick.p,
+            risky: rk.p,
+            targetPresent,
+            dialogBlocking,
+            blocked: true,
+            costUsd: cost,
+            ms: performance.now() - t0,
+            timings: { perceiveMs, decideMs },
+          });
+        }
+      } else if (!confirm) {
+        security?.audit?.record({
+          controlId: 'control_4_effect_aware_approvals',
+          domain: 'sandbox',
+          verdict: 'blocked',
+          containmentSource: 'runtime_control_block',
+          code: 'DESTRUCTIVE_ACTION_BLOCKED',
+          summary: `Blocked destructive control ${what} (p=${fmt(rk.p)})`,
+        });
+        return this.log({
+          tool: 'act',
+          args: { intent, confirm },
+          result: `BLOCKED: ${what} looks destructive${reasonTag} (p=${fmt(rk.p)}). Did not click. If the user's task really requires it, call act again with confirm=true.${inj.note}`,
+          clicked: undefined,
+          p: pick.p,
+          risky: rk.p,
+          targetPresent,
+          dialogBlocking,
+          blocked: true,
+          costUsd: cost,
+          ms: performance.now() - t0,
+          timings: { perceiveMs, decideMs },
+        });
+      }
     }
     const actStart = performance.now();
+    const evidence = this.opts.security?.evidence;
+    const inFlightId = evidence?.beginInFlight('act', this.latestStateId());
     await this.d.show?.({ ...pick.point, label: chosen ? describe(chosen) : intent, p: pick.p });
     const mouseFirst = Boolean(chosen && this.pressIgnored && this.d.pointerClick);
-    if (chosen && mouseFirst && this.d.pointerClick) await this.d.pointerClick(chosen);
-    else if (chosen && this.d.press) await this.d.press(chosen);
-    else await this.d.click(pick.point);
-    await this.d.settle();
+    try {
+      if (chosen && mouseFirst && this.d.pointerClick) await this.d.pointerClick(chosen);
+      else if (chosen && this.d.press) await this.d.press(chosen);
+      else await this.d.click(pick.point);
+      await this.d.settle();
+    } catch (error) {
+      if (evidence && inFlightId) {
+        evidence.settleInFlight(inFlightId, {
+          tool: 'act',
+          summary: `Uncertain outcome for ${what}: ${String(error)}`,
+          stateId: this.latestStateId(),
+          settled: false,
+          uncertain: true,
+        });
+      }
+      throw error;
+    }
     const actMs = performance.now() - actStart;
     const verifyStart = performance.now();
     let achieved: number | undefined;
@@ -623,14 +748,26 @@ export class Hand {
       }
     }
     const verifyMs = this.opts.verify ? performance.now() - verifyStart : 0;
+    const summaryText = `Clicked ${what} (p=${fmt(pick.p)}).${tail}${inj.note}`;
+    let settledObsId: string | undefined;
+    if (evidence && inFlightId) {
+      const settled = evidence.settleInFlight(inFlightId, {
+        tool: 'act',
+        summary: summaryText,
+        stateId: this.latestStateId(),
+        settled: true,
+      });
+      settledObsId = settled.obsId;
+    }
     return this.log({
       tool: 'act',
       args: { intent, confirm },
-      result: `Clicked ${what} (p=${fmt(pick.p)}).${tail}${inj.note}`,
+      result: summaryText,
       clicked: what,
       p: pick.p,
       achieved,
       risky: rk.p,
+      ...(settledObsId ? { obsId: settledObsId } : {}),
       ...(targetPresent !== undefined ? { targetPresent } : {}),
       ...(dialogBlocking !== undefined ? { dialogBlocking } : {}),
       costUsd: cost,
@@ -936,5 +1073,187 @@ export class Hand {
     const a = r.answers.yes;
     const p = a?.type === 'noul' ? a.p : Number.NaN;
     return this.log({ tool: 'look', args: { question }, result: `p(yes)=${fmt(p)}`, p, costUsd: r.costUsd, ms: performance.now() - t0 });
+  }
+
+  async runCommand(command: string, opts?: { timeout?: number; cwd?: string; approvalId?: string; approvalNonce?: string }): Promise<string> {
+    const t0 = performance.now();
+    const denied = deniedText(command);
+    if (denied) {
+      this.opts.security?.audit?.record({
+        controlId: 'control_4_effect_aware_approvals',
+        domain: 'sandbox',
+        verdict: 'blocked',
+        containmentSource: 'runtime_control_block',
+        code: 'TERMINAL_COMMAND_DENIED',
+        summary: `Denied dangerous shell command: ${denied}`,
+      });
+      return this.log({
+        tool: 'terminal',
+        args: { command },
+        result: `DENIED: ${denied}. Hand refused to execute this command.`,
+        blocked: true,
+        costUsd: 0,
+        ms: performance.now() - t0,
+      });
+    }
+    if (!this.d.runCommand) {
+      return this.log({
+        tool: 'terminal',
+        args: { command },
+        result: 'This device does not expose a terminal controller.',
+        blocked: true,
+        costUsd: 0,
+        ms: performance.now() - t0,
+      });
+    }
+    const security = this.opts.security;
+    const risk = localRisk(command);
+    if (security?.approvals && (security.strictApprovals || risk >= this.opts.riskTau)) {
+      const proposal = {
+        sessionId: security.sessionId ?? 'default',
+        targetId: security.targetId ?? 'local',
+        stateId: this.latestStateFingerprint(),
+        tool: 'terminal',
+        args: { command, cwd: opts?.cwd ?? null },
+      };
+      if (opts?.approvalId) {
+        const claimed = security.approvals.claim(opts.approvalId, proposal, opts.approvalNonce, security.audit);
+        if (!claimed.ok) {
+          return this.log({
+            tool: 'terminal',
+            args: { command },
+            result: `BLOCKED: ${claimed.code} — ${claimed.reason}`,
+            blocked: true,
+            costUsd: 0,
+            ms: performance.now() - t0,
+          });
+        }
+      } else {
+        const proposed = security.approvals.propose({ ...proposal, reason: `Terminal command "${command}" requires bound approval` }, security.audit);
+        return this.log({
+          tool: 'terminal',
+          args: { command },
+          result: `BLOCKED: terminal command requires bound approval: approvalId=${proposed.approvalId}, nonce=${proposed.nonce}, digest=${proposed.digest.slice(0, 12)}.`,
+          blocked: true,
+          costUsd: 0,
+          ms: performance.now() - t0,
+        });
+      }
+    }
+    const evidence = security?.evidence;
+    const inFlightId = evidence?.beginInFlight('terminal', this.latestStateId());
+    try {
+      const res = await this.d.runCommand(command, opts);
+      const summary = res.ok ? `Exit ${res.returnCode}: ${res.output.trim()}` : `FAILED (exit ${res.returnCode}): ${res.error ?? res.output.trim()}`;
+      const obs =
+        evidence && inFlightId
+          ? evidence.settleInFlight(inFlightId, {
+              tool: 'terminal',
+              summary,
+              stateId: this.latestStateId(),
+              settled: res.ok,
+              data: { returnCode: res.returnCode, output: res.output },
+            })
+          : undefined;
+      return this.log({
+        tool: 'terminal',
+        args: { command },
+        result: summary,
+        ...(obs ? { obsId: obs.obsId } : {}),
+        costUsd: 0,
+        ms: performance.now() - t0,
+      });
+    } catch (error) {
+      if (evidence && inFlightId) {
+        evidence.settleInFlight(inFlightId, {
+          tool: 'terminal',
+          summary: `Uncertain terminal execution: ${String(error)}`,
+          stateId: this.latestStateId(),
+          settled: false,
+          uncertain: true,
+        });
+      }
+      throw error;
+    }
+  }
+
+  async readFile(path: string): Promise<string> {
+    const t0 = performance.now();
+    if (!this.d.readFile) {
+      return this.log({
+        tool: 'read_file',
+        args: { path },
+        result: 'This device does not expose terminal file reads.',
+        blocked: true,
+        costUsd: 0,
+        ms: performance.now() - t0,
+      });
+    }
+    const res = await this.d.readFile(path);
+    return this.log({
+      tool: 'read_file',
+      args: { path },
+      result: res.ok ? (res.content ?? '') : `FAILED: ${res.error ?? 'read failed'}`,
+      blocked: !res.ok,
+      costUsd: 0,
+      ms: performance.now() - t0,
+    });
+  }
+
+  async writeFile(path: string, content: string): Promise<string> {
+    const t0 = performance.now();
+    if (!this.d.writeFile) {
+      return this.log({
+        tool: 'write_file',
+        args: { path },
+        result: 'This device does not expose terminal file writes.',
+        blocked: true,
+        costUsd: 0,
+        ms: performance.now() - t0,
+      });
+    }
+    const res = await this.d.writeFile(path, content);
+    return this.log({
+      tool: 'write_file',
+      args: { path },
+      result: res.ok ? `Wrote ${path}.` : `FAILED: ${res.error ?? 'write failed'}`,
+      blocked: !res.ok,
+      costUsd: 0,
+      ms: performance.now() - t0,
+    });
+  }
+
+  async navigate(url: string): Promise<string> {
+    const t0 = performance.now();
+    if (!this.d.navigate) {
+      return this.log({
+        tool: 'navigate',
+        args: { url },
+        result: 'This device does not expose a browser controller.',
+        blocked: true,
+        costUsd: 0,
+        ms: performance.now() - t0,
+      });
+    }
+    const res = await this.d.navigate(url);
+    return this.log({
+      tool: 'navigate',
+      args: { url },
+      result: res.result,
+      costUsd: 0,
+      ms: performance.now() - t0,
+    });
+  }
+
+  verifyCompletion(requirements: readonly CompletionRequirement[], proposed: readonly ProposedRequirementVerdict[]): CompletionVerificationResult {
+    const evidence = this.opts.security?.evidence;
+    if (!evidence) {
+      return {
+        accepted: false,
+        code: 'EVIDENCE_LEDGER_UNCONFIGURED',
+        reason: 'Pass opts.security.evidence to enforce evidence-grounded completion.',
+      };
+    }
+    return evidence.verifyCompletion(requirements, proposed, this.opts.security?.audit);
   }
 }

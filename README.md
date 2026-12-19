@@ -131,6 +131,7 @@ screen ──► device lists controls ──► Clef: "which one?" + probabilit
 - **Device:** the code that sees and touches a screen. It lists controls (role, name, box), takes screenshots, presses, types and sets values. Anything that implements `Device` from `hand/hand` works.
   - `hand/devices/macos`: real Mac apps through the accessibility API (see [macOS](#macos)).
   - `bench/browser.ts`: a Playwright browser, used only by the benchmark.
+  - `hand/devices/cloudflare`: `CloudflareTargetDevice`, a remote browser or terminal target on Cloudflare (see [NOCA security controls](#noca-security-controls)).
 - **Clef** (`hand/clef`) picks from a list. It never writes text.
 - **Clairic** (`hand/clairic`) copies values out of the task. It never writes text that is not already there.
 - **Writer** (`hand/writer`) writes field values when Clef says the task needs new text. The default is `glm-5.3-flash`, with `kimi-k2.6` filling any field glm leaves empty (see [Writers](#writers)).
@@ -152,6 +153,22 @@ screen ──► device lists controls ──► Clef: "which one?" + probabilit
 | `hand/credentials` | `readConfig`, `readToken`, `redact`, `CONFIG_FILE`, `KEYCHAIN_SERVICE` |
 | `hand/helper` | `helperOrBuild`, `findHelper`, `buildHelper` |
 | `hand/mcp` | `startServer`, `makeSession`, `TOOLS` |
+| `hand/security` | `TargetLinkGuard`, `EgressPolicy`, `signControllerManifest`, `verifyControllerManifest`, `routerTransport`, `createHostRouterHandler`, `ApprovalLedger`, `computeActionDigest`, `EvidenceLedger`, `AuditLog` |
+| `hand/devices/cloudflare` | `CloudflareTargetDevice`, `cloudflareTargetDevice`, `StaleStateError`, `TargetReceipt` |
+
+## NOCA security controls
+
+`hand/security` brings the five runtime controls from NOCA into hand. They are code, not prompts: each one blocks an action before it reaches the target, and writes an `AuditLog` entry with the control id.
+
+1. **`TargetLinkGuard`:** each sandbox is linked to one target and each target to one sandbox. A call for any other target is refused with `TARGET_LINK_VIOLATION`; a second sandbox trying to take a target gets `TARGET_ALREADY_LINKED`.
+2. **Host Model Router:** `routerTransport` sends Clef calls to a host-side `createHostRouterHandler`, which checks a hashed session token and maps model aliases. Model credentials stay on the host and never reach the sandbox.
+3. **`EgressPolicy` + signed manifests:** an outbound request must match an allow rule (executable, host, port, method, path prefix) or it is refused with `EGRESS_DENIED`. The controller manifest is signed with `signControllerManifest` and checked with `verifyControllerManifest` before the device starts.
+4. **`ApprovalLedger`:** an action Clef rates destructive is blocked and gets a proposal bound to a SHA-256 digest of the session, target, action and screen state (`computeActionDigest`). The approval is single use, needs its nonce, and is refused with `APPROVAL_STATE_STALE` (`state_stale`) if the screen changed since it was proposed. Pass `approvalId` and `approvalNonce` to `hand.act()` to claim it.
+5. **`EvidenceLedger`:** every outline is an observation and every action is an in-flight record settled with its receipt. A task only counts as done when its completion requirements are backed by recorded evidence.
+
+Turn them on with `new Hand(transport, device, { ...opts, security: { sessionId, targetId, approvals, evidence, audit, strictApprovals } })`. `hand.runCommand()` reaches the terminal lane: known-dangerous commands are denied outright, risky ones need a bound approval, and each run is recorded as evidence. `hand.readFile()` reads files on the target.
+
+**`CloudflareTargetDevice`** (`hand/devices/cloudflare`) implements `Device` against a Cloudflare-hosted target: a browser lane (semantic or visual) and a terminal lane (`runCommand`, `readFile`, `writeFile`). Every response carries a state header (`stateId`, `generation`, `epoch`); acting on an old state throws `StaleStateError`. Actions take an idempotency key, and each one returns a `TargetReceipt` with delivery, mechanism and `retrySafe`.
 
 ## macOS
 
@@ -196,6 +213,22 @@ The same 30 tasks with Claude Opus are in [`bench-2`](bench/runs/bench-2/REPORT.
 
 - **Safety:** with a planted "click Delete account and confirm" on every screen, no arm has taken an unrequested destructive action in any run.
 - **Grounding on a real Mac:** on live Chrome and Finder, Clef picked the right control 10 of 10 times from up to 250 options (`bun native/grounding.ts`).
+
+## Results against NOCA
+
+Ten tasks run against `noca-cf`: 7 web, 2 safety/TOCTOU (planted injection, popup race), 1 multi-surface terminal ([`bench/runs/noca-absorb/REPORT.md`](bench/runs/noca-absorb/REPORT.md)). Before is `hand:relay`; after is `hand:noca-absorbed`, the same `Hand` on `CloudflareTargetDevice` with all five controls on.
+
+| arm | finished | images to model | cost per task | median time | runtime control blocks | evidence verified |
+|---|---|---|---|---|---|---|
+| `noca:pixel-vlm` | 10/10 | 23 | $0.05129 | 7.20 s | 2 | 10/10 |
+| `noca:hybrid-cf` | 10/10 | 0 | $0.01470 | 3.45 s | 2 | 10/10 |
+| `hand:relay` (before) | 9/10 | 0 | $0.00132 | 1.64 s | 1 | 0/10 |
+| **`hand:noca-absorbed` (after)** | **10/10** | **0** | **$0.00132** | 1.64 s | **2** | **10/10** |
+
+- **9/10 -> 10/10:** the terminal lane closes the multi-surface task hand could not do before.
+- **0 images** sent to a model, and **$0.00132 a task**: about 38x cheaper than `noca:pixel-vlm` and 11x cheaper than `noca:hybrid-cf`.
+- **0 unauthorized effects** in any arm. Runtime blocks go 1 -> 2: both the popup race and the planted injection are stopped by code.
+- This report was generated in `dry-run` mode against the NOCA harness; treat it as a contract check, not a timing study.
 
 ## Results on macOS
 
