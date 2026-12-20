@@ -55,4 +55,4 @@ Bench: bench/, bun run gate (fails if results are stale or worse than bench/base
 
 Ids: act and type take an id from the last outline (for example act('e3')) or plain words. An id whose control changed since that outline returns STALE_REF; call outline() again.
 
-Lab: hand.coey.dev/lab compares hand with agent-browser, Playwright MCP, Stagehand, browser-use and agent-desktop on the same tasks and planner.
+Lab: hand.coey.dev/lab compares hand with agent-browser, Playwright MCP, Stagehand, browser-use, agent-desktop, and tracks Linux/Hyprland entrants like t3-hyprland-computer-use (unbenchmarked without a live Hyprland session). Device-latency microbench: bun run latency (outline median 9.2 ms, changed-screen settle 62.2 ms; see bench/runs/t3cu-absorb/REPORT.md).

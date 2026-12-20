@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19",
+  "generatedAt": "2026-12-20",
   "competitors": [
     {
       "id": "hand",
@@ -19,7 +19,7 @@
       "gap": "No Windows or Linux yet. Lost to Claude computer use on desk-3 (its own model, 40 vs 33 of 50).",
       "adapter": "measured",
       "stars": 5,
-      "pushed": "2026-12-14"
+      "pushed": "2026-12-20"
     },
     {
       "id": "browser-use",
@@ -36,7 +36,7 @@
       "strength": "The most used open browser agent, with stealth cloud browsers.",
       "gap": "Big model every step, so cost and latency scale with every click.",
       "adapter": "measured",
-      "stars": 123685,
+      "stars": 123958,
       "pushed": "2026-12-16"
     },
     {
@@ -54,8 +54,8 @@
       "strength": "Direct Chrome DevTools Protocol inspection, network/console traces, accessibility snapshots and performance tooling.",
       "gap": "Caller-driven big-model loop; no built-in small picker, abstention or destructive guard.",
       "adapter": "planned",
-      "stars": 63803,
-      "pushed": "2026-12-15"
+      "stars": 63990,
+      "pushed": "2026-12-18"
     },
     {
       "id": "agent-browser",
@@ -72,8 +72,8 @@
       "strength": "Snapshot refs, tiny JSON output, fast native CLI. The default browser tool for many coding agents.",
       "gap": "No model inside: the calling agent pays a big model to read every snapshot and pick.",
       "adapter": "measured",
-      "stars": 56394,
-      "pushed": "2026-12-16"
+      "stars": 56584,
+      "pushed": "2026-12-20"
     },
     {
       "id": "playwright-mcp",
@@ -90,8 +90,8 @@
       "strength": "Accessibility snapshots with refs, built into many MCP clients.",
       "gap": "Large snapshots sent to the caller each step; no picking, no confidence.",
       "adapter": "measured",
-      "stars": 41133,
-      "pushed": "2026-12-15"
+      "stars": 41264,
+      "pushed": "2026-12-17"
     },
     {
       "id": "ui-tars",
@@ -110,7 +110,7 @@
       "strength": "Its own model trained for screen grounding.",
       "gap": "Screenshots only; needs a large model to run.",
       "adapter": "none",
-      "stars": 39604,
+      "stars": 39603,
       "pushed": "2026-10-09"
     },
     {
@@ -130,8 +130,26 @@
       "strength": "Disposable computers for agents across three systems, plus benchmark harnesses.",
       "gap": "Infrastructure for any model; the picking is left to the model.",
       "adapter": "planned",
-      "stars": 36040,
-      "pushed": "2026-12-16"
+      "stars": 36502,
+      "pushed": "2026-12-20"
+    },
+    {
+      "id": "freefall",
+      "name": "Freefall",
+      "repo": "walidboulanouar/freefall",
+      "url": "https://github.com/walidboulanouar/freefall",
+      "layer": "desktop",
+      "sees": "mixed",
+      "brain": "small model picks",
+      "platforms": [
+        "macOS"
+      ],
+      "ships": "Swift menu-bar app, Python brain, MCP server",
+      "strength": "Leading open-source alternative to OpenAI Skydive: continuous change-gated ScreenCaptureKit stream, Background AX+CGEventPostToPid mode, fast decision model, 6-clock telemetry, Dexter-1 pointer lane.",
+      "gap": "macOS 14+ only; Python brain + Swift app footprint heavier than an embeddable library.",
+      "adapter": "planned",
+      "stars": 35394,
+      "pushed": "2026-12-18"
     },
     {
       "id": "agent-desktop",
@@ -150,8 +168,8 @@
       "strength": "Three operating systems, snapshot refs, skeleton then drill-down, wait predicates, traces.",
       "gap": "No model inside, no probabilities, no risk check. The caller reads the tree and decides.",
       "adapter": "measured",
-      "stars": 29135,
-      "pushed": "2026-12-16"
+      "stars": 29324,
+      "pushed": "2026-12-20"
     },
     {
       "id": "stagehand",
@@ -168,8 +186,8 @@
       "strength": "Plain-words act and extract from code, closest API to hand on the web.",
       "gap": "Each act sends the page to a big model.",
       "adapter": "measured",
-      "stars": 26343,
-      "pushed": "2026-12-16"
+      "stars": 26376,
+      "pushed": "2026-12-20"
     },
     {
       "id": "skyvern",
@@ -186,26 +204,8 @@
       "strength": "Workflow builder for business forms.",
       "gap": "AGPL, heavy service, big model every step.",
       "adapter": "none",
-      "stars": 23699,
-      "pushed": "2026-12-16"
-    },
-    {
-      "id": "freefall",
-      "name": "Freefall",
-      "repo": "walidboulanouar/freefall",
-      "url": "https://github.com/walidboulanouar/freefall",
-      "layer": "desktop",
-      "sees": "mixed",
-      "brain": "small model picks",
-      "platforms": [
-        "macOS"
-      ],
-      "ships": "Swift menu-bar app, Python brain, MCP server",
-      "strength": "Leading open-source alternative to OpenAI Skydive: continuous change-gated ScreenCaptureKit stream, Background AX+CGEventPostToPid mode, fast decision model, 6-clock telemetry, Dexter-1 pointer lane.",
-      "gap": "macOS 14+ only; Python brain + Swift app footprint heavier than an embeddable library.",
-      "adapter": "planned",
-      "stars": 17218,
-      "pushed": "2026-12-16"
+      "stars": 23721,
+      "pushed": "2026-12-20"
     },
     {
       "id": "midscene",
@@ -224,8 +224,8 @@
       "strength": "Plain-words UI testing across web and mobile.",
       "gap": "Vision model every step.",
       "adapter": "none",
-      "stars": 15977,
-      "pushed": "2026-12-16"
+      "stars": 16012,
+      "pushed": "2026-12-18"
     },
     {
       "id": "nanobrowser",
@@ -242,7 +242,7 @@
       "strength": "Runs in your logged-in browser.",
       "gap": "An end-user agent, not a tool other agents call.",
       "adapter": "none",
-      "stars": 14584,
+      "stars": 14620,
       "pushed": "2026-12-04"
     },
     {
@@ -262,8 +262,8 @@
       "strength": "Strong published OSWorld scores.",
       "gap": "Research code, big models, expensive per task.",
       "adapter": "none",
-      "stars": 13221,
-      "pushed": "2026-12-14"
+      "stars": 13260,
+      "pushed": "2026-12-19"
     },
     {
       "id": "ufo",
@@ -280,7 +280,7 @@
       "strength": "Deep Windows UI Automation support.",
       "gap": "Windows only, big model every step.",
       "adapter": "none",
-      "stars": 10249,
+      "stars": 10239,
       "pushed": "2026-10-30"
     },
     {
@@ -299,26 +299,8 @@
       "strength": "Learns from a person showing the task.",
       "gap": "Small community; replay rather than a general tool.",
       "adapter": "none",
-      "stars": 1932,
-      "pushed": "2026-12-15"
-    },
-    {
-      "id": "dexter",
-      "name": "Dexter-1",
-      "repo": "Steelman-Labs/dexter",
-      "url": "https://github.com/Steelman-Labs/dexter",
-      "layer": "model",
-      "sees": "screenshots",
-      "brain": "own vision model",
-      "platforms": [
-        "any"
-      ],
-      "ships": "0.8B local pointer model and WebSocket server",
-      "strength": "Tiny 0.8B Apache-2.0 pointer model dedicated to clicking, dragging and scrolling from pixels; runs locally with low latency.",
-      "gap": "Pointer grounding only: no accessibility tree, no calibrated abstention, no risk/injection guard.",
-      "adapter": "planned",
-      "stars": 271,
-      "pushed": "2026-12-16"
+      "stars": 1941,
+      "pushed": "2026-12-19"
     },
     {
       "id": "stardive",
@@ -335,8 +317,26 @@
       "strength": "Ultra-fast zero-tool plain-text streaming Action DSL, ScreenTrust safe batching, adaptive AX settling, and HMAC-sealed iCTRL iOS RPC with batched tap_points.",
       "gap": "iOS only; regex-only destructive risk gate without calibrated System-One classification or prompt-injection detection.",
       "adapter": "planned",
-      "stars": 88,
-      "pushed": "2026-12-16"
+      "stars": 555,
+      "pushed": "2026-12-18"
+    },
+    {
+      "id": "dexter",
+      "name": "Dexter-1",
+      "repo": "Steelman-Labs/dexter",
+      "url": "https://github.com/Steelman-Labs/dexter",
+      "layer": "model",
+      "sees": "screenshots",
+      "brain": "own vision model",
+      "platforms": [
+        "any"
+      ],
+      "ships": "0.8B local pointer model and WebSocket server",
+      "strength": "Tiny 0.8B Apache-2.0 pointer model dedicated to clicking, dragging and scrolling from pixels; runs locally with low latency.",
+      "gap": "Pointer grounding only: no accessibility tree, no calibrated abstention, no risk/injection guard.",
+      "adapter": "planned",
+      "stars": 317,
+      "pushed": "2026-12-19"
     },
     {
       "id": "open-skydive",
@@ -353,8 +353,26 @@
       "strength": "Brings Skydive-style voice and screen control to arbitrary AI agents.",
       "gap": "Early-stage ecosystem; relies on frontier models per step without calibrated System-One gating.",
       "adapter": "none",
-      "stars": 22,
+      "stars": 24,
       "pushed": "2026-12-16"
+    },
+    {
+      "id": "t3-hyprland-computer-use",
+      "name": "t3-hyprland-computer-use",
+      "repo": "anshpay/t3-hyprland-computer-use",
+      "url": "https://github.com/anshpay/t3-hyprland-computer-use",
+      "layer": "desktop",
+      "sees": "screenshots",
+      "brain": "caller decides",
+      "platforms": [
+        "Linux (Hyprland/Wayland)"
+      ],
+      "ships": "Python stdio MCP bridge + shared broker for T3 Code (Codex, Claude Code)",
+      "strength": "Single-window consented grant; one-socket [[BATCH]] Hyprland IPC for all pre-dispatch state; grim JPEG capture with in-C downscale and header-only size probe; background .socket2 focus-loss monitor; 16-step validated computer_batch with one screenshot; bounded post-action frame-change check (digest, one 55 ms recapture).",
+      "gap": "Hyprland 0.57+ only; screenshots to a big model every step; no accessibility tree, probabilities, or risk/injection guard. Not run in hand benches: needs a live Hyprland session, so no measured numbers.",
+      "adapter": "none",
+      "stars": 4,
+      "pushed": "2026-12-19"
     },
     {
       "id": "frontier-cu",

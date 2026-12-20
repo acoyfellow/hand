@@ -305,6 +305,7 @@ bun run gate             # fails if results are stale or worse than bench/baseli
 bun run bench:mock       # offline: reproduces the committed mock reference exactly
 bun run bench            # real models; writes bench/runs/<id>/
 bun run writers          # writer eval; HAND_WRITERS=a,b>c picks writers
+bun run latency          # browser outline + settle microbenchmark (see bench/runs/t3cu-absorb/REPORT.md)
 ```
 
 Hill climbing:
@@ -319,6 +320,8 @@ Hill climbing:
 4. Keep the change only if the gate passes. Raise the floors when it wins.
 
 `test/boundary.test.ts` fails if anything in `src/` imports `bench/` or Playwright.
+
+Recent device-latency distillation (`bench/runs/t3cu-absorb/REPORT.md`, inspired by `anshpay/t3-hyprland-computer-use` tracked in `docs/landscape.md` and `hand.coey.dev/lab`): overlapping browser CDP calls and gating settle on screen change cut `outline()` median from `17.1 ms` to `9.2 ms` (`-46%`) and changed-screen `settle()` from `98.9 ms` to `62.2 ms` (`-37%`) with identical controls (mocked-model `baton` `-14%`, `pilot` `-20%`; `t3-hyprland-computer-use` itself requires a live Hyprland desktop and is listed unbenchmarked).
 
 ## Reproduce
 
