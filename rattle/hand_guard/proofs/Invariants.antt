@@ -1,0 +1,13 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattle.hand_guard.crate.given use main-given
+from Rattle.hand_guard.specs use Linked
+from RattleGenerated.Prelude use ℕ, ◌≤◌, ◌<◌, ◌-◌, ◌*◌, ⊤, length, ◌≡◌
+
+abbrev pub main {𝓁} : main-given {𝓁, _}
+main = record {
+  loop-filled = λ now. (length now.buffer ≡ 4096) × (length now.out ≡ 1024) × (length now.fwd ≡ 8) × (length now.bwd ≡ 8) × Linked now.fwd now.bwd;
+  fill = λ now. (now.filled ≤ 4096) × (length now.buffer ≡ 4096) × (length now.out ≡ 1024) × (length now.fwd ≡ 8) × (length now.bwd ≡ 8) × Linked now.fwd now.bwd;
+  loop-r = λ now. (now.records ≤ 1024) × (now.r ≤ now.records) × (now.k ≤ now.r) × (now.filled ≤ 4096) × (length now.buffer ≡ 4096) × (length now.out ≡ 1024) × (length now.fwd ≡ 8) × (length now.bwd ≡ 8) × Linked now.fwd now.bwd;
+  loop-rest = λ now. (length now.buffer ≡ 4096) × (length now.out ≡ 1024) × (length now.fwd ≡ 8) × (length now.bwd ≡ 8) × Linked now.fwd now.bwd;
+}

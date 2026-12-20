@@ -1,0 +1,13 @@
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], false, true, ℕ, ⊤, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌⊎◌, ◌↔◌, length
+from native.List use get_or
+
+-- sandbox s holds target t
+abbrev pub holds : List (Option ℕ) → ℕ → Option ℕ
+holds fwd s = get_or fwd s None
+
+-- The two maps of TargetLinkGuard are exact inverses (a bijection between linked sandboxes and targets).
+abbrev pub Linked : List (Option ℕ) → List (Option ℕ) → Type 0
+Linked fwd bwd = (s t : ℕ) → ((get_or fwd s None ≡ Some t) → (get_or bwd t None ≡ Some s)) ×
+                             ((get_or bwd t None ≡ Some s) → (get_or fwd s None ≡ Some t))

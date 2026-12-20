@@ -1,0 +1,40 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use List, None, Option, Some, [], ℕ, ◌∷◌, ◌≡◌, ◌<◌, refl, length
+from Rattle.core.specs.Lemmas.Auto use auto
+from native.List use get_elem?, get_or, elements, lengths, set
+from Rattle.hand_guard.crate.needs use link-in_bounds-bwd-2-goal, unlink-in_bounds-bwd-goal, exclusive-prove-goal
+from std.Path use ◌∙◌
+
+pub opt-of-elem : (p : List (Option ℕ)) (i : ℕ) (v : Option ℕ) → get_elem? p i ≡ Some v → get_or p i None ≡ v
+opt-of-elem [] i v found = absurd (grind only found)
+opt-of-elem (x ∷ rest) zero v found = grind only found
+opt-of-elem (x ∷ rest) (suc i) v found = opt-of-elem rest i v found
+
+pub bound-of-some : (p : List (Option ℕ)) (i t : ℕ) → get_or p i None ≡ Some t → i < length p
+bound-of-some [] i t h = absurd (grind only h)
+bound-of-some (x ∷ rest) zero t h = omega
+bound-of-some (x ∷ rest) (suc i) t h = omega only (bound-of-some rest i t h)
+
+pub ruleset default_tactic = (auto, opt-of-elem, elements, lengths)
+
+
+pub link-in_bounds-bwd-2 {𝓁} : link-in_bounds-bwd-2-goal {𝓁}
+link-in_bounds-bwd-2 known =
+  let hs : get_or known.args.fwd.old known.args.s None ≡ Some known.in-Some-fwd.field-0 =
+    opt-of-elem known.args.fwd.old known.args.s known.element-fwd.value known.element-fwd.is ∙ known.in-Some-fwd.is in
+  bound-of-some known.args.bwd.old known.in-Some-fwd.field-0 known.args.s ((known.requires.2 known.args.s known.in-Some-fwd.field-0).0 hs)
+
+pub unlink-in_bounds-bwd {𝓁} : unlink-in_bounds-bwd-goal {𝓁}
+unlink-in_bounds-bwd known =
+  let hs : get_or known.args.fwd.old known.args.s None ≡ Some known.in-Some.field-0 =
+    opt-of-elem known.args.fwd.old known.args.s known.element-fwd.value known.element-fwd.is ∙ known.in-Some.is in
+  bound-of-some known.args.bwd.old known.in-Some.field-0 known.args.s ((known.requires.1 known.args.s known.in-Some.field-0).0 hs)
+
+pub exclusive-prove {𝓁} : exclusive-prove-goal {𝓁}
+exclusive-prove known =
+  let ha = known.authorize.ensures.value.0 known.if-authorize.is in
+  let hb = known.authorize-then-authorize.ensures.value.0 known.if-authorize-then-authorize.is in
+  grind ((known.requires known.args.a known.args.t).0 ha, (known.requires known.args.b known.args.t).0 hb)

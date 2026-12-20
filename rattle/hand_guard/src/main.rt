@@ -1,0 +1,223 @@
+//! Rattle port of acoyfellow/hand src/security.ts TargetLinkGuard and src/safety.ts KillSwitch / InputArbiter
+//! (hand @ a6950a4f45afb77b9d142f86057169f8e0a9a784).
+//! Ids are table indices; "no link" is `None` — there is no string truthiness, so an empty id is an id.
+
+#![targets("x86_64-linux")]
+
+use std::io;
+
+pub const N: usize = 8;
+
+/// TargetLinkGuard.link(sandbox, target). true = { ok: true }, false = TARGET_ALREADY_LINKED.
+#[total]
+pub fn link(fwd: &mut [Option<usize>], bwd: &mut [Option<usize>], s: usize, t: usize) -> bool
+    requires { (s < length fwd.old) × (t < length bwd.old) × specs.Linked fwd.old bwd.old }
+    ensures keeps_bijection { specs.Linked fwd.new bwd.new }
+    ensures sizes { (length fwd.new ≡ length fwd.old) × (length bwd.new ≡ length bwd.old) }
+    ensures linked { result ≡ true → specs.holds fwd.new s ≡ Some t }
+    ensures refused { result ≡ false → (fwd.new ≡ fwd.old) × (bwd.new ≡ bwd.old) }
+    ensures refuses_only_other_holder { result ≡ false → (h : ℕ) × (specs.holds bwd.old t ≡ Some h) × (h ≢ s) }
+{
+    match bwd[t] {
+        Some(h) => {
+            if h != s {
+                return false;
+            }
+        }
+        None => {}
+    }
+    match fwd[s] {
+        Some(p) => {
+            if p != t {
+                bwd[p] = None;
+            }
+        }
+        None => {}
+    }
+    fwd[s] = Some(t);
+    bwd[t] = Some(s);
+    true
+}
+
+/// TargetLinkGuard.unlink(sandbox).
+#[total]
+pub fn unlink(fwd: &mut [Option<usize>], bwd: &mut [Option<usize>], s: usize)
+    requires { (s < length fwd.old) × specs.Linked fwd.old bwd.old }
+    ensures keeps_bijection { specs.Linked fwd.new bwd.new }
+    ensures sizes { (length fwd.new ≡ length fwd.old) × (length bwd.new ≡ length bwd.old) }
+    ensures gone { specs.holds fwd.new s ≡ None }
+{
+    match fwd[s] {
+        Some(t) => {
+            bwd[t] = None;
+        }
+        None => {}
+    }
+    fwd[s] = None;
+}
+
+/// TargetLinkGuard.authorize(sandbox, target).allowed
+#[total]
+pub fn authorize(fwd: &[Option<usize>], s: usize, t: usize) -> bool
+    ensures { (result ≡ true → specs.holds fwd.now s ≡ Some t) × (specs.holds fwd.now s ≡ Some t → result ≡ true) }
+{
+    if s >= fwd.len() {
+        return false;
+    }
+    match fwd[s] {
+        Some(x) => x == t,
+        None => false,
+    }
+}
+
+/// Exclusivity: under the bijection, two sandboxes authorized for one target are the same sandbox.
+#[total]
+pub fn exclusive(fwd: &[Option<usize>], bwd: &[Option<usize>], a: usize, b: usize, t: usize) -> bool
+    requires { specs.Linked fwd.now bwd.now }
+    ensures { result ≡ true }
+{
+    if authorize(fwd, a, t) && authorize(fwd, b, t) {
+        prove! { a ≡ b };
+        a == b
+    } else {
+        true
+    }
+}
+
+/// KillSwitch.onEscape(atMs): (fired, lastEscape', stopped').
+#[total]
+pub fn on_escape(last: Option<u64>, stopped: bool, at: u64, window: u64) -> (bool, Option<u64>, bool)
+    ensures latch { stopped ≡ true → result.2 ≡ true }
+    ensures fires_stop { result.0 ≡ true → result.2 ≡ true }
+    ensures fires_iff { (result.0 ≡ true) → (l : ℕ) × (last ≡ Some l) × (l ≤ at) × (at - l ≤ window) }
+    ensures fires_when { (l : ℕ) → last ≡ Some l → l ≤ at → at - l ≤ window → result.0 ≡ true }
+    ensures disarms { result.0 ≡ true → result.1 ≡ None }
+    ensures arms { result.0 ≡ false → result.1 ≡ Some at }
+    ensures only_fire_stops { result.2 ≡ true → (stopped ≡ true ⊎ result.0 ≡ true) }
+{
+    match last {
+        Some(l) => {
+            if at >= l && at - l <= window {
+                return (true, None, true);
+            }
+        }
+        None => {}
+    }
+    (false, Some(at), stopped)
+}
+
+pub const IGNORE: u8 = 0;
+pub const INTERRUPT: u8 = 1;
+pub const KILL_ALL: u8 = 2;
+
+pub const K_KEY_DOWN: u8 = 0;
+pub const K_KEY_UP: u8 = 1;
+pub const K_FLAGS: u8 = 2;
+pub const K_MOUSE_DOWN: u8 = 3;
+pub const K_MOUSE_UP: u8 = 4;
+pub const K_MOUSE_MOVE: u8 = 5;
+pub const K_MOUSE_DRAG: u8 = 6;
+pub const K_SCROLL: u8 = 7;
+
+/// InputArbiter.observe() decision, given whether the KillSwitch fired on this event and
+/// whether the mouse-move window reached its threshold.
+#[total]
+pub fn arbiter(kind: u8, is_escape: bool, tagged: bool, busy: bool, ks_fired: bool, moves_hit: bool) -> u8
+    ensures in_range { result ≤ 2 }
+    ensures own_events_ignored { tagged ≡ true → result ≡ 0 }
+    ensures user_escape_while_busy_never_ignored { tagged ≡ false → kind ≡ 0 → is_escape ≡ true → busy ≡ true → result ≢ 0 }
+    ensures double_escape_kills { tagged ≡ false → kind ≡ 0 → is_escape ≡ true → ks_fired ≡ true → result ≡ 2 }
+    ensures kill_only_from_escape { result ≡ 2 → (kind ≡ 0) × (is_escape ≡ true) × (ks_fired ≡ true) }
+    ensures idle_never_interrupts { busy ≡ false → result ≢ 1 }
+    ensures releases_never_interrupt { (kind ≡ 1 ⊎ kind ≡ 4) → result ≢ 1 }
+{
+    if tagged {
+        return IGNORE;
+    }
+    if kind == K_KEY_DOWN && is_escape {
+        if ks_fired {
+            return KILL_ALL;
+        }
+        return if busy { INTERRUPT } else { IGNORE };
+    }
+    if !busy {
+        return IGNORE;
+    }
+    if kind == K_KEY_DOWN || kind == K_MOUSE_DOWN || kind == K_SCROLL || kind == K_MOUSE_DRAG || kind == K_FLAGS {
+        return INTERRUPT;
+    }
+    if kind == K_MOUSE_MOVE && moves_hit {
+        return INTERRUPT;
+    }
+    IGNORE
+}
+
+/// Oracle wire: 4-byte records [op, a, b, c]; one output byte per record (op 255 = padding).
+#[unconfined]
+fn main() -> u8 {
+    let mut fwd: [Option<usize>; 8] = [None; 8];
+    let mut bwd: [Option<usize>; 8] = [None; 8];
+    let mut ks_last: Option<u64> = None;
+    let mut ks_stopped = false;
+    let mut buffer = [0u8; 4096];
+    let mut out = [0u8; 1024];
+    loop {
+        let mut filled: usize = 0;
+        'fill: while filled < 4096 {
+            let n = match io::read(0, buffer.split_at_mut(filled).1) { Ok(n) => n, Err(_) => return 1 };
+            if n == 0 {
+                break 'fill;
+            }
+            filled += n;
+        }
+        let records = filled / 4;
+        let mut r: usize = 0;
+        let mut k: usize = 0;
+        while r < records {
+            let op = buffer[4 * r];
+            let a = buffer[4 * r + 1];
+            let b = buffer[4 * r + 2];
+            let c = buffer[4 * r + 3];
+            let sa = (a & 7) as usize;
+            let tb = (b & 7) as usize;
+            let mut o: u8 = 0;
+            if op == 0 {
+                fwd = [None; 8];
+                bwd = [None; 8];
+                o = 48;
+            } else if op == 1 {
+                o = if link(&mut fwd, &mut bwd, sa, tb) { 49 } else { 48 };
+            } else if op == 2 {
+                unlink(&mut fwd, &mut bwd, sa);
+                o = 45;
+            } else if op == 3 {
+                o = if authorize(&fwd, sa, tb) { 49 } else { 48 };
+            } else if op == 4 {
+                let at = (a as u64) * 256 + (b as u64);
+                let (fired, last, stopped) = on_escape(ks_last, ks_stopped, at, (c as u64) * 8);
+                ks_last = last;
+                ks_stopped = stopped;
+                o = if fired { 75 } else if stopped { 115 } else { 46 };
+            } else if op == 5 {
+                ks_last = None;
+                ks_stopped = false;
+                o = 95;
+            } else if op == 6 {
+                o = 48 + arbiter(a & 7, (b & 1) != 0, (b & 2) != 0, (b & 4) != 0, (b & 8) != 0, (b & 16) != 0);
+            }
+            if op != 255 {
+                out[k] = o;
+                k += 1;
+            }
+            r += 1;
+        }
+        let mut rest: &[u8] = out.split_at(k).0;
+        while rest.len() > 0 {
+            let w = match io::write(1, rest) { Ok(w) => w, Err(_) => return 1 };
+            rest = rest.split_at(w).1;
+        }
+        if filled < 4096 {
+            return 0;
+        }
+    }
+}

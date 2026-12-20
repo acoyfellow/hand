@@ -1,0 +1,52 @@
+name: rattle-proof
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - src/security.ts
+      - src/safety.ts
+      - rattle/**
+      - .github/workflows/rattle.yml
+
+permissions:
+  contents: read
+
+jobs:
+  prove-and-diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.12
+
+      - name: Install Rattle (pinned rattle-3237c1496)
+        run: |
+          curl -fsSL -o /tmp/rattle.tar.gz \
+            https://github.com/mikamika06/rattleup/releases/download/rattle-3237c1496/rattle-x86_64-linux.tar.gz
+          echo "fd8940895869c128ae6f43b01366ef292168f139a247633582601b729179fcca  /tmp/rattle.tar.gz" | sha256sum -c -
+          mkdir -p "$HOME/.rattle"
+          tar -xzf /tmp/rattle.tar.gz -C "$HOME/.rattle"
+          echo "$HOME/.rattle/bin" >> "$GITHUB_PATH"
+
+      - name: Prove and compile hand_guard
+        run: rattle-run --proved -O3 --build-only -o /tmp/hand_guard rattle/hand_guard
+
+      - name: Run proof-teeth mutation checks
+        run: |
+          rattle/proof-teeth.sh rattle/hand_guard \
+            's/                bwd\[p\] = None;/                bwd[t] = None;/' \
+            's/            if h != s {/            if h == 99999 {/' \
+            's/            if h != s {/            if h != s \&\& h != 0 {/' \
+            's/            if p != t {/            if p != t \&\& p != 0 {/' \
+            's/            bwd\[t\] = None;$/            bwd[s] = None;/' \
+            's/if at >= l \&\& at - l <= window {/if at >= l \&\& at - l < window {/' \
+            's/    if tagged {/    if false {/' \
+            's/        Some(x) => x == t,/        Some(x) => true,/' \
+            's/        return if busy { INTERRUPT } else { IGNORE };/        return IGNORE;/' \
+            's/    (false, Some(at), stopped)/    (false, Some(at), false)/'
+
+      - name: Differential check against TypeScript implementation
+        run: bun rattle/diff.ts /tmp/hand_guard
