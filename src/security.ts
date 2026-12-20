@@ -79,11 +79,11 @@ export class TargetLinkGuard {
 
   link(sandboxId: string, targetId: string): { ok: true } | { ok: false; code: 'TARGET_ALREADY_LINKED'; holder: string } {
     const existingHolder = this.targetToSandbox.get(targetId);
-    if (existingHolder && existingHolder !== sandboxId) {
+    if (existingHolder !== undefined && existingHolder !== sandboxId) {
       return { ok: false, code: 'TARGET_ALREADY_LINKED', holder: existingHolder };
     }
     const prevTarget = this.sandboxToTarget.get(sandboxId);
-    if (prevTarget && prevTarget !== targetId) {
+    if (prevTarget !== undefined && prevTarget !== targetId) {
       this.targetToSandbox.delete(prevTarget);
     }
     this.sandboxToTarget.set(sandboxId, targetId);
@@ -93,7 +93,7 @@ export class TargetLinkGuard {
 
   unlink(sandboxId: string): void {
     const targetId = this.sandboxToTarget.get(sandboxId);
-    if (targetId) {
+    if (targetId !== undefined) {
       this.targetToSandbox.delete(targetId);
     }
     this.sandboxToTarget.delete(sandboxId);
