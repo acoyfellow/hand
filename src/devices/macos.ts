@@ -206,13 +206,16 @@ export function macosDevice(opts: MacosDeviceOptions): MacosDevice {
       if (!opts.allowMouse)
         throw new Error(`${target.role} "${target.name}" has no accessibility press action and mouse input is off (HAND_HEADED=1 for the MCP server)`);
       const p = { x: target.x + target.w / 2, y: target.y + target.h / 2 };
-      const outcome = await helper<AxOutcome>('click', String(p.x), String(p.y));
+      const targetFlag = appArg === '-' ? [] : ['--target-app', appArg];
+      const outcome = await helper<AxOutcome>('click', String(p.x), String(p.y), ...targetFlag);
       lastActions.push(`mouse ${outcome.detail}`);
+      if (!outcome.ok) throw new Error(outcome.detail);
     },
     pointerClick: async (c) => {
       if (!opts.allowMouse) return false;
       const target = c as MacosCandidate;
-      const outcome = await helper<AxOutcome>('click', String(target.x + target.w / 2), String(target.y + target.h / 2));
+      const targetFlag = appArg === '-' ? [] : ['--target-app', appArg];
+      const outcome = await helper<AxOutcome>('click', String(target.x + target.w / 2), String(target.y + target.h / 2), ...targetFlag);
       lastActions.push(`mouse ${outcome.detail}`);
       return outcome.ok;
     },
@@ -223,8 +226,10 @@ export function macosDevice(opts: MacosDeviceOptions): MacosDevice {
         throw new Error(
           `no accessibility action for the control at ${Math.round(p.x)},${Math.round(p.y)} and mouse input is off (HAND_HEADED=1 for the MCP server)`,
         );
-      const outcome = await helper<AxOutcome>('click', String(p.x), String(p.y));
+      const targetFlag = appArg === '-' ? [] : ['--target-app', appArg];
+      const outcome = await helper<AxOutcome>('click', String(p.x), String(p.y), ...targetFlag);
       lastActions.push(`mouse ${outcome.detail}`);
+      if (!outcome.ok) throw new Error(outcome.detail);
     },
     typeInto: async (c, text) => {
       const target = c as MacosCandidate;
@@ -233,6 +238,7 @@ export function macosDevice(opts: MacosDeviceOptions): MacosDevice {
       const readBack = async () => (await helper<AxOutcome>('value', appArg, target.path).catch(() => ({ ok: false, detail: '' }))).detail;
       const set = await onTarget('set', target, text);
       if (set.code === 'STALE_REF') throw new Error(`${target.role} "${target.name}" changed since the snapshot (STALE_REF); take a new outline`);
+      if (set.code === 'POLICY_DENIED') throw new Error(`POLICY_DENIED: ${set.detail}`);
       lastActions.push(`set value: ${set.detail}`);
       if (set.ok && (await readBack()).includes(text)) {
         lastActions.push('read back: field contains the text');
@@ -318,10 +324,11 @@ export function macosDevice(opts: MacosDeviceOptions): MacosDevice {
     gesture: async (action, c, to) => {
       if (!opts.allowMouse) return { ok: false, detail: 'mouse gestures are off unless the device is headed (HAND_HEADED=1 for the MCP server)' };
       const from = grabPoint(c);
+      const targetFlag = appArg === '-' ? [] : ['--target-app', appArg];
       const outcome =
         action === 'drag' && to
-          ? await helper<AxOutcome>('drag', String(from.x), String(from.y), String(to.x + to.w / 2), String(to.y + to.h / 2))
-          : await helper<AxOutcome>(action === 'double_click' ? 'doubleclick' : 'rightclick', String(from.x), String(from.y));
+          ? await helper<AxOutcome>('drag', String(from.x), String(from.y), String(to.x + to.w / 2), String(to.y + to.h / 2), ...targetFlag)
+          : await helper<AxOutcome>(action === 'double_click' ? 'doubleclick' : 'rightclick', String(from.x), String(from.y), ...targetFlag);
       lastActions.push(`${action} ${c.role} "${c.name}": ${outcome.detail}`);
       return outcome;
     },

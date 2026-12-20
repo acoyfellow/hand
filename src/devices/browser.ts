@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Device } from '../hand.ts';
 import { type Box, type Candidate, center } from '../perceive.ts';
+import { candidateFingerprint, waitUntilSettled } from '../settle.ts';
 
 export interface Cdp {
   send(method: string, params?: Record<string, unknown>): Promise<any>;
@@ -8,6 +9,7 @@ export interface Cdp {
 
 export interface BrowserDeviceOptions {
   readonly settleMs?: number;
+  readonly adaptiveSettle?: boolean;
   readonly jpegQuality?: number;
   readonly showCursor?: boolean;
 }
@@ -189,18 +191,32 @@ const SHAPE_NAME = `function(){
   return [label, shape, fill && fill !== 'none' ? fill : ''].filter(Boolean).join(' ') || this.tagName.toLowerCase();
 }`;
 
+const PIPELINE = 64;
+
+async function pipelined<T, R>(items: readonly T[], fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = [];
+  for (let i = 0; i < items.length; i += PIPELINE) out.push(...(await Promise.all(items.slice(i, i + PIPELINE).map(fn))));
+  return out;
+}
+
+const elementObjects = async (cdp: Cdp, arrayId: string): Promise<string[]> => {
+  const { result } = await cdp.send('Runtime.getProperties', { objectId: arrayId, ownProperties: true });
+  return (result as { name: string; value?: { objectId?: string } }[])
+    .filter((property) => /^\d+$/.test(property.name) && property.value?.objectId)
+    .map((property) => property.value?.objectId as string);
+};
+
+const backendIdOf = async (cdp: Cdp, objectId: string): Promise<number | undefined> => {
+  const { node } = await cdp.send('DOM.describeNode', { objectId });
+  return node?.backendNodeId || undefined;
+};
+
 async function clickableNodes(cdp: Cdp): Promise<number[]> {
   const listed = await cdp.send('Runtime.evaluate', { expression: CLICKABLE_SCAN, returnByValue: false });
   const arrayId = listed.result?.objectId;
   if (!arrayId) return [];
-  const { result } = await cdp.send('Runtime.getProperties', { objectId: arrayId, ownProperties: true });
-  const ids: number[] = [];
-  for (const property of result as { name: string; value?: { objectId?: string } }[]) {
-    if (!/^\d+$/.test(property.name) || !property.value?.objectId) continue;
-    const { node } = await cdp.send('DOM.describeNode', { objectId: property.value.objectId });
-    if (node?.backendNodeId) ids.push(node.backendNodeId);
-  }
-  return ids;
+  const ids = await pipelined(await elementObjects(cdp, arrayId), (objectId) => backendIdOf(cdp, objectId));
+  return ids.filter((id): id is number => id !== undefined);
 }
 
 async function listenerNodes(cdp: Cdp): Promise<number[]> {
@@ -209,16 +225,12 @@ async function listenerNodes(cdp: Cdp): Promise<number[]> {
     returnByValue: false,
   });
   if (!queue.result?.objectId) return [];
-  const { result: items } = await cdp.send('Runtime.getProperties', { objectId: queue.result.objectId, ownProperties: true });
-  const listened: number[] = [];
-  for (const property of items as { name: string; value?: { objectId?: string } }[]) {
-    if (!/^\d+$/.test(property.name) || !property.value?.objectId) continue;
-    const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId: property.value.objectId, depth: 0 });
-    if (!(listeners as { type: string }[]).some((listener) => CLICK_EVENTS.has(listener.type))) continue;
-    const { node } = await cdp.send('DOM.describeNode', { objectId: property.value.objectId });
-    if (node?.backendNodeId) listened.push(node.backendNodeId);
-  }
-  return listened;
+  const ids = await pipelined(await elementObjects(cdp, queue.result.objectId), async (objectId) => {
+    const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId, depth: 0 });
+    if (!(listeners as { type: string }[]).some((listener) => CLICK_EVENTS.has(listener.type))) return undefined;
+    return backendIdOf(cdp, objectId);
+  });
+  return ids.filter((id): id is number => id !== undefined);
 }
 
 const inView = (box: Box, viewport: { width: number; height: number }) =>
@@ -226,32 +238,42 @@ const inView = (box: Box, viewport: { width: number; height: number }) =>
 
 export async function browserCandidates(cdp: Cdp, viewport: { width: number; height: number }): Promise<Candidate[]> {
   await cdp.send('DOM.getDocument', { depth: -1 });
-  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
-  const modal = (await evaluate(cdp, '!!document.querySelector("[role=dialog]")')) === true;
+  const [{ nodes }, dialog] = await Promise.all([cdp.send('Accessibility.getFullAXTree'), evaluate(cdp, '!!document.querySelector("[role=dialog]")')]);
+  const modal = dialog === true;
   const found: Candidate[] = [];
   const seen = new Set<number>();
-  for (const node of nodes) {
-    if (node.ignored || !node.backendDOMNodeId) continue;
+  const axNodes = (nodes as { ignored?: boolean; backendDOMNodeId?: number; role?: { value?: string }; name?: { value?: unknown } }[]).filter(
+    (node) => !node.ignored && node.backendDOMNodeId && INTERACTIVE.has(node.role?.value as string),
+  );
+  const axRows = await pipelined(axNodes, async (node) => {
+    const backendNodeId = node.backendDOMNodeId as number;
     const role = node.role?.value as string;
-    if (!INTERACTIVE.has(role)) continue;
-    const box = await boxOf(cdp, node.backendDOMNodeId);
-    if (!box || !inView(box, viewport)) continue;
+    const box = await boxOf(cdp, backendNodeId);
+    if (!box || !inView(box, viewport)) return undefined;
     let name = String(node.name?.value ?? '')
       .trim()
       .slice(0, 80);
     if (!name && (role === 'textbox' || role === 'searchbox' || role === 'combobox' || role === 'spinbutton'))
-      name = String(await callOn(cdp, node.backendDOMNodeId, NEAR_LABEL).catch(() => '')).slice(0, 80);
-    seen.add(node.backendDOMNodeId);
-    found.push({ id: '', role, name, backendNodeId: node.backendDOMNodeId, ...box });
+      name = String(await callOn(cdp, backendNodeId, NEAR_LABEL).catch(() => '')).slice(0, 80);
+    return { id: '', role, name, backendNodeId, ...box } as Candidate;
+  });
+  for (const row of axRows) {
+    if (!row || seen.has(row.backendNodeId)) continue;
+    seen.add(row.backendNodeId);
+    found.push(row);
   }
-  const extra = [...new Set([...(await clickableNodes(cdp).catch(() => [])), ...(await listenerNodes(cdp).catch(() => []))])];
-  for (const backendNodeId of extra) {
-    if (seen.has(backendNodeId)) continue;
+  const [clickable, listened] = await Promise.all([clickableNodes(cdp).catch(() => []), listenerNodes(cdp).catch(() => [])]);
+  const extra = [...new Set([...clickable, ...listened])].filter((backendNodeId) => !seen.has(backendNodeId));
+  const extraRows = await pipelined(extra, async (backendNodeId) => {
     const box = await boxOf(cdp, backendNodeId);
-    if (!box || !inView(box, viewport)) continue;
+    if (!box || !inView(box, viewport)) return undefined;
     const name = String(await callOn(cdp, backendNodeId, SHAPE_NAME).catch(() => '')).slice(0, 80);
-    seen.add(backendNodeId);
-    found.push({ id: '', role: 'clickable', name, backendNodeId, ...box });
+    return { id: '', role: 'clickable', name, backendNodeId, ...box } as Candidate;
+  });
+  for (const row of extraRows) {
+    if (!row || seen.has(row.backendNodeId)) continue;
+    seen.add(row.backendNodeId);
+    found.push(row);
   }
   const clickables = found.filter((c) => c.role === 'clickable');
   const sameAsChild = (c: Candidate) =>
@@ -314,15 +336,18 @@ export async function browserSetValue(cdp: Cdp, c: Candidate, value: string): Pr
   return (await callOn(cdp, c.backendNodeId, SET_VALUE, [value])) === true;
 }
 
-export async function browserSelectOptions(cdp: Cdp, c: Candidate): Promise<string[]> {
-  const value = await callOn(cdp, c.backendNodeId, 'function(){ return this.tagName === "SELECT" ? [...this.options].map((o) => o.text) : []; }');
-  return Array.isArray(value) ? value.map(String) : [];
-}
-
 export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): Promise<Device> {
   await enableBrowser(cdp);
   let viewport = await viewportOf(cdp);
   const settleMs = opts.settleMs ?? 150;
+  const adaptive = opts.adaptiveSettle ?? opts.settleMs === undefined;
+  let lastSeen: string | undefined;
+  const readCandidates = async () => {
+    viewport = await viewportOf(cdp);
+    const cands = await browserCandidates(cdp, viewport);
+    lastSeen = candidateFingerprint(cands);
+    return cands;
+  };
   return {
     viewport: () => viewport,
     screenshot: (clip) => browserScreenshot(cdp, clip, opts.jpegQuality),
@@ -340,14 +365,17 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
       );
       return { img, cells };
     },
-    candidates: async () => {
-      viewport = await viewportOf(cdp);
-      return browserCandidates(cdp, viewport);
-    },
+    candidates: readCandidates,
     click: (point) => browserClick(cdp, point),
     typeInto: (c, text) => browserType(cdp, c, text),
     setValue: (c, value) => browserSetValue(cdp, c, value),
-    settle: () => wait(settleMs),
+    settle: async () => {
+      if (adaptive) {
+        await waitUntilSettled(readCandidates, { initialMs: 25, pollMs: 35, timeoutMs: 800, before: lastSeen });
+        return;
+      }
+      await wait(settleMs);
+    },
     show: opts.showCursor ? (target) => browserShow(cdp, target) : undefined,
     text: async () => String(await evaluate(cdp, SCREEN_TEXT)),
   };

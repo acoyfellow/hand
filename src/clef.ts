@@ -4,10 +4,17 @@ import { Data, Effect, Schedule, Schema } from 'effect';
 import { redact } from './credentials.ts';
 
 export const CLEF_MODELS = {
-  clef: { workersAiId: '@cf/cloudflare/clef', usdPerMillionIn: 0.24, context: 65_536 },
-  'clef-flash': { workersAiId: '@cf/cloudflare/clef-flash', usdPerMillionIn: 0.038, context: 24_576 },
-  'clef-omni': { workersAiId: '@cf/cloudflare/clef-omni', usdPerMillionIn: 0.15, context: 64_000 },
+  'clef-2': { workersAiId: '@cf/cloudflare/clef-2', usdPerMillionIn: 0.24, context: 65_536, maxImages: 4 },
+  clef: { workersAiId: '@cf/cloudflare/clef', usdPerMillionIn: 0.24, context: 65_536, maxImages: 4 },
+  'clef-flash': { workersAiId: '@cf/cloudflare/clef-flash', usdPerMillionIn: 0.038, context: 24_576, maxImages: 4 },
+  'clef-omni': { workersAiId: '@cf/cloudflare/clef-omni', usdPerMillionIn: 0.15, context: 64_000, maxImages: 4 },
 } as const;
+
+export const isClefModel = (name: string | undefined): name is ClefModel => name !== undefined && name in CLEF_MODELS;
+
+export const clefModelFrom = (env: NodeJS.ProcessEnv = process.env): ClefModel => (isClefModel(env.HAND_CLEF_MODEL) ? env.HAND_CLEF_MODEL : 'clef-2');
+
+export const DEFAULT_CLEF_MODEL: ClefModel = clefModelFrom();
 
 export type ClefModel = keyof typeof CLEF_MODELS;
 
@@ -111,7 +118,8 @@ export function checkRequest(req: ClefRequest): string | undefined {
     if (q.type === 'score' && (q.criteria.length < 2 || q.criteria.length > 10)) return `score ${id} needs 2 to 10 levels`;
   }
   const images = req.images ?? [];
-  if (images.length > 4) return 'at most 4 images';
+  const maxImages = CLEF_MODELS[req.model].maxImages;
+  if (images.length > maxImages) return `at most ${maxImages} images for ${req.model}`;
   for (const img of images) if (!DATA_URL.test(img)) return 'images must be png/jpeg/webp data URLs';
   return undefined;
 }
@@ -181,5 +189,3 @@ export function ask(transport: Transport, req: ClefRequest): Effect.Effect<ClefR
     Effect.retry({ schedule: Schedule.exponential('500 millis'), times: 4, while: retryable }),
   );
 }
-
-export const askPromise = (transport: Transport, req: ClefRequest) => Effect.runPromise(ask(transport, req));

@@ -83,7 +83,15 @@ func descendantText(_ element: AXUIElement, depth: Int = 0) -> String {
     return ""
 }
 
+func isSecure(_ element: AXUIElement) -> Bool {
+    let role: String = attribute(element, kAXRoleAttribute) ?? ""
+    if role == "AXSecureTextField" { return true }
+    let subrole: String = attribute(element, kAXSubroleAttribute) ?? ""
+    return subrole == "AXSecureTextField"
+}
+
 func label(_ element: AXUIElement) -> String {
+    if isSecure(element) { return "Password field" }
     let role: String = attribute(element, kAXRoleAttribute) ?? ""
     if role == "AXRow" || role == "AXCell" {
         let text = descendantText(element)
@@ -150,7 +158,22 @@ func application(named name: String?) -> NSRunningApplication? {
 
 func roots(of app: NSRunningApplication) -> [AXUIElement] {
     let root = AXUIElementCreateApplication(app.processIdentifier)
-    let windows: [AXUIElement] = attribute(root, kAXWindowsAttribute) ?? []
+    var windows: [AXUIElement] = attribute(root, kAXWindowsAttribute) ?? []
+    let appendUnique = { (candidate: AXUIElement?) in
+        guard let candidate, !windows.contains(where: { CFEqual($0, candidate) }) else { return }
+        windows.append(candidate)
+    }
+    let mainWindow: AXUIElement? = attribute(root, kAXMainWindowAttribute)
+    let focusedWindow: AXUIElement? = attribute(root, kAXFocusedWindowAttribute)
+    let focusedElement: AXUIElement? = attribute(root, kAXFocusedUIElementAttribute)
+    let focusedOwner: AXUIElement? = focusedElement.flatMap { attribute($0, kAXWindowAttribute) }
+    appendUnique(mainWindow)
+    appendUnique(focusedWindow)
+    appendUnique(focusedOwner)
+    for child in children(root) {
+        let role: String = attribute(child, kAXRoleAttribute) ?? ""
+        if role == "AXWindow" { appendUnique(child) }
+    }
     let menuBar: AXUIElement? = attribute(root, kAXMenuBarAttribute)
     return windows + (menuBar.map { [$0] } ?? [])
 }
@@ -205,7 +228,7 @@ func screenText(_ app: NSRunningApplication) -> ScreenText {
         visited += 1
         guard depth < 40, visited < 20000, lines.count < 400 else { return }
         let role: String = attribute(element, kAXRoleAttribute) ?? ""
-        if readable.contains(role) {
+        if readable.contains(role), !isSecure(element) {
             let value: String = (attribute(element, kAXValueAttribute) as String?) ?? (attribute(element, kAXTitleAttribute) as String?) ?? (attribute(element, kAXDescriptionAttribute) as String?) ?? ""
             let clean = value.replacingOccurrences(of: "\u{200E}", with: "").replacingOccurrences(of: "\u{200F}", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
             if !clean.isEmpty, lines.last != clean { lines.append(String(clean.prefix(300))) }
@@ -261,7 +284,56 @@ func press(_ element: AXUIElement) -> Outcome {
     return Outcome(ok: result == .success, detail: "AXPress \(result.rawValue)", delivery: result == .success ? .unverified : .notDelivered, retrySafe: result != .success)
 }
 
+let handEventTag: Int64 = 0x48414E44_41580001
+let mouseEventWindowUnderPointer = CGEventField(rawValue: 91)!
+let mouseEventWindowThatCanHandle = CGEventField(rawValue: 92)!
+
+func makeEventSource() -> CGEventSource? {
+    let source = CGEventSource(stateID: .privateState)
+    source?.userData = handEventTag
+    source?.localEventsSuppressionInterval = 0
+    return source
+}
+
+func tagEvent(_ event: CGEvent?) {
+    event?.setIntegerValueField(.eventSourceUserData, value: handEventTag)
+}
+
+func windowID(pid: pid_t, at point: CGPoint) -> CGWindowID? {
+    guard let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else { return nil }
+    var fallback: CGWindowID?
+    for row in info {
+        guard (row[kCGWindowOwnerPID as String] as? pid_t) == pid,
+              (row[kCGWindowLayer as String] as? Int) == 0,
+              let wid = row[kCGWindowNumber as String] as? CGWindowID,
+              let bounds = row[kCGWindowBounds as String] as? [String: CGFloat] else { continue }
+        let rect = CGRect(x: bounds["X"] ?? 0, y: bounds["Y"] ?? 0, width: bounds["Width"] ?? 0, height: bounds["Height"] ?? 0)
+        if rect.contains(point) { return wid }
+        if fallback == nil { fallback = wid }
+    }
+    return fallback
+}
+
+func offTargetOutcome(appName: String?, at point: CGPoint) -> Outcome? {
+    guard let appName, appName != "-", let target = application(named: appName) else { return nil }
+    guard let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else { return nil }
+    let targetPid = target.processIdentifier
+    let ownPid = getpid()
+    for row in info {
+        guard let bounds = row[kCGWindowBounds as String] as? [String: CGFloat] else { continue }
+        if let alpha = (row[kCGWindowAlpha as String] as? NSNumber)?.doubleValue, alpha <= 0 { continue }
+        let ownerPid = (row[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value ?? -1
+        if ownerPid == ownPid { continue }
+        let rect = CGRect(x: bounds["X"] ?? 0, y: bounds["Y"] ?? 0, width: bounds["Width"] ?? 0, height: bounds["Height"] ?? 0)
+        guard rect.contains(point) else { continue }
+        if ownerPid == targetPid { return nil }
+        return refused("OFF_TARGET_WINDOW", "point \(Int(point.x)),\(Int(point.y)) is covered by another app's window instead of \(target.localizedName ?? appName)")
+    }
+    return refused("OFF_TARGET_WINDOW", "point \(Int(point.x)),\(Int(point.y)) is not on a visible window of \(target.localizedName ?? appName)")
+}
+
 func setValue(_ element: AXUIElement, _ text: String) -> Outcome {
+    if isSecure(element) { return refused("POLICY_DENIED", "refusing to write into a secure password field") }
     AXUIElementSetAttributeValue(element, kAXFocusedAttribute as CFString, kCFBooleanTrue)
     let result = AXUIElementSetAttributeValue(element, kAXValueAttribute as CFString, text as CFString)
     let readBack: String = attribute(element, kAXValueAttribute) ?? ""
@@ -271,14 +343,17 @@ func setValue(_ element: AXUIElement, _ text: String) -> Outcome {
 
 func clickAt(x: Double, y: Double, button: CGMouseButton = .left, count: Int = 1) -> Outcome {
     let point = CGPoint(x: x, y: y)
-    let source = CGEventSource(stateID: .hidSystemState)
+    let source = makeEventSource()
     let (down, up): (CGEventType, CGEventType) = button == .right ? (.rightMouseDown, .rightMouseUp) : (.leftMouseDown, .leftMouseUp)
-    CGEvent(mouseEventSource: source, mouseType: .mouseMoved, mouseCursorPosition: point, mouseButton: button)?.post(tap: .cghidEventTap)
+    let move = CGEvent(mouseEventSource: source, mouseType: .mouseMoved, mouseCursorPosition: point, mouseButton: button)
+    tagEvent(move)
+    move?.post(tap: .cghidEventTap)
     usleep(30000)
     for click in 1...max(1, count) {
         for type in [down, up] {
             let event = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: point, mouseButton: button)
             event?.setIntegerValueField(.mouseEventClickState, value: Int64(click))
+            tagEvent(event)
             event?.post(tap: .cghidEventTap)
             usleep(30000)
         }
@@ -286,35 +361,71 @@ func clickAt(x: Double, y: Double, button: CGMouseButton = .left, count: Int = 1
     return Outcome(ok: true, detail: "clicked \(Int(x)),\(Int(y))", mechanism: .physical)
 }
 
+func bgClick(x: Double, y: Double, to app: NSRunningApplication, button: CGMouseButton = .left, count: Int = 1) -> Outcome {
+    let point = CGPoint(x: x, y: y)
+    let pid = app.processIdentifier
+    guard let wid = windowID(pid: pid, at: point) else {
+        return refused("NO_WINDOW", "no visible window found for \(app.localizedName ?? "?")")
+    }
+    let source = makeEventSource()
+    let (down, up): (CGEventType, CGEventType) = button == .right ? (.rightMouseDown, .rightMouseUp) : (.leftMouseDown, .leftMouseUp)
+    for click in 1...max(1, count) {
+        for type in [down, up] {
+            let event = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: point, mouseButton: button)
+            event?.setIntegerValueField(.mouseEventClickState, value: Int64(click))
+            event?.setIntegerValueField(mouseEventWindowUnderPointer, value: Int64(wid))
+            event?.setIntegerValueField(mouseEventWindowThatCanHandle, value: Int64(wid))
+            tagEvent(event)
+            event?.postToPid(pid)
+            usleep(25000)
+        }
+    }
+    return Outcome(ok: true, detail: "background clicked \(Int(x)),\(Int(y)) in \(app.localizedName ?? "?") (window \(wid))", mechanism: .semantic)
+}
+
 func moveTo(x: Double, y: Double) -> Outcome {
-    let source = CGEventSource(stateID: .hidSystemState)
-    CGEvent(mouseEventSource: source, mouseType: .mouseMoved, mouseCursorPosition: CGPoint(x: x, y: y), mouseButton: .left)?.post(tap: .cghidEventTap)
+    let source = makeEventSource()
+    let event = CGEvent(mouseEventSource: source, mouseType: .mouseMoved, mouseCursorPosition: CGPoint(x: x, y: y), mouseButton: .left)
+    tagEvent(event)
+    event?.post(tap: .cghidEventTap)
     return Outcome(ok: true, detail: "moved to \(Int(x)),\(Int(y))", mechanism: .physical)
 }
 
 func dragFrom(x: Double, y: Double, toX: Double, toY: Double) -> Outcome {
-    let source = CGEventSource(stateID: .hidSystemState)
+    let source = makeEventSource()
     let start = CGPoint(x: x, y: y), end = CGPoint(x: toX, y: toY)
-    CGEvent(mouseEventSource: source, mouseType: .mouseMoved, mouseCursorPosition: start, mouseButton: .left)?.post(tap: .cghidEventTap)
+    let move = CGEvent(mouseEventSource: source, mouseType: .mouseMoved, mouseCursorPosition: start, mouseButton: .left)
+    tagEvent(move)
+    move?.post(tap: .cghidEventTap)
     usleep(40000)
-    CGEvent(mouseEventSource: source, mouseType: .leftMouseDown, mouseCursorPosition: start, mouseButton: .left)?.post(tap: .cghidEventTap)
+    let down = CGEvent(mouseEventSource: source, mouseType: .leftMouseDown, mouseCursorPosition: start, mouseButton: .left)
+    tagEvent(down)
+    down?.post(tap: .cghidEventTap)
     usleep(250000)
     for step in 1...24 {
         let t = Double(step) / 24
         let point = CGPoint(x: x + (toX - x) * t, y: y + (toY - y) * t)
-        CGEvent(mouseEventSource: source, mouseType: .leftMouseDragged, mouseCursorPosition: point, mouseButton: .left)?.post(tap: .cghidEventTap)
+        let drag = CGEvent(mouseEventSource: source, mouseType: .leftMouseDragged, mouseCursorPosition: point, mouseButton: .left)
+        tagEvent(drag)
+        drag?.post(tap: .cghidEventTap)
         usleep(25000)
     }
     usleep(300000)
-    CGEvent(mouseEventSource: source, mouseType: .leftMouseUp, mouseCursorPosition: end, mouseButton: .left)?.post(tap: .cghidEventTap)
+    let up = CGEvent(mouseEventSource: source, mouseType: .leftMouseUp, mouseCursorPosition: end, mouseButton: .left)
+    tagEvent(up)
+    up?.post(tap: .cghidEventTap)
     return Outcome(ok: true, detail: "dragged to \(Int(toX)),\(Int(toY))", mechanism: .physical)
 }
 
 func scrollAt(x: Double, y: Double, dy: Int32, dx: Int32) -> Outcome {
-    let source = CGEventSource(stateID: .hidSystemState)
-    CGEvent(mouseEventSource: source, mouseType: .mouseMoved, mouseCursorPosition: CGPoint(x: x, y: y), mouseButton: .left)?.post(tap: .cghidEventTap)
+    let source = makeEventSource()
+    let move = CGEvent(mouseEventSource: source, mouseType: .mouseMoved, mouseCursorPosition: CGPoint(x: x, y: y), mouseButton: .left)
+    tagEvent(move)
+    move?.post(tap: .cghidEventTap)
     usleep(30000)
-    CGEvent(scrollWheelEvent2Source: source, units: .line, wheelCount: 2, wheel1: dy, wheel2: dx, wheel3: 0)?.post(tap: .cghidEventTap)
+    let scroll = CGEvent(scrollWheelEvent2Source: source, units: .line, wheelCount: 2, wheel1: dy, wheel2: dx, wheel3: 0)
+    tagEvent(scroll)
+    scroll?.post(tap: .cghidEventTap)
     return Outcome(ok: true, detail: "scrolled \(dy),\(dx)", mechanism: .physical)
 }
 
@@ -348,6 +459,25 @@ func waitForFront(_ app: NSRunningApplication, polls: Int) -> Bool {
     return false
 }
 
+func semanticKey(_ chord: String, to app: NSRunningApplication) -> Outcome? {
+    let key = chord.lowercased().trimmingCharacters(in: .whitespaces)
+    let action: String
+    switch key {
+    case "return", "enter": action = kAXConfirmAction
+    case "escape", "esc": action = kAXCancelAction
+    default: return nil
+    }
+    let root = AXUIElementCreateApplication(app.processIdentifier)
+    guard let focused: AXUIElement = attribute(root, kAXFocusedUIElementAttribute) else { return nil }
+    var actionsRef: CFArray?
+    guard AXUIElementCopyActionNames(focused, &actionsRef) == .success,
+          let actions = actionsRef as? [String],
+          actions.contains(action) else { return nil }
+    let result = AXUIElementPerformAction(focused, action as CFString)
+    guard result == .success else { return nil }
+    return Outcome(ok: true, detail: "performed \(action) in \(app.localizedName ?? "?")", delivery: .unverified, mechanism: .semantic)
+}
+
 func pressKey(_ chord: String, to app: NSRunningApplication) -> Outcome {
     let parts = chord.split(separator: "+").map { String($0) }
     let name = parts.last ?? chord
@@ -356,12 +486,13 @@ func pressKey(_ chord: String, to app: NSRunningApplication) -> Outcome {
     guard NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier else {
         return Outcome(ok: false, detail: "refused: \(app.localizedName ?? "?") is not the frontmost app")
     }
-    let source = CGEventSource(stateID: .hidSystemState)
-    let pid = app.processIdentifier
+    let source = makeEventSource()
     let down = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: true)
     let up = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: false)
     down?.flags = flags
     up?.flags = flags
+    tagEvent(down)
+    tagEvent(up)
     down?.post(tap: .cghidEventTap)
     usleep(20000)
     up?.post(tap: .cghidEventTap)
@@ -376,7 +507,7 @@ func typeText(_ text: String, to app: NSRunningApplication) -> Outcome {
     if ProcessInfo.processInfo.environment["HAND_KEYS_UNICODE_EVENTS"] == nil {
         return typeThroughSystemEvents(text, pid: pid, name: app.localizedName ?? "?")
     }
-    let source = CGEventSource(stateID: .hidSystemState)
+    let source = makeEventSource()
     let toSession = ProcessInfo.processInfo.environment["HAND_KEYS_TO_PID"] == nil
     for scalar in text.utf16 {
         guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else {
@@ -386,6 +517,7 @@ func typeText(_ text: String, to app: NSRunningApplication) -> Outcome {
         for down in [true, false] {
             let event = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: down)
             event?.keyboardSetUnicodeString(stringLength: 1, unicodeString: &unit)
+            tagEvent(event)
             if toSession { event?.post(tap: .cghidEventTap) } else { event?.postToPid(pid) }
             usleep(8000)
         }
@@ -514,6 +646,9 @@ struct TextEdit: Encodable {
 }
 
 func insertAfter(_ element: AXUIElement, anchor: String, text: String, app: NSRunningApplication) -> TextEdit {
+    if isSecure(element) {
+        return TextEdit(ok: false, detail: "refusing to edit a secure password field", code: "POLICY_DENIED", before: "", after: "", at: -1)
+    }
     let before: String = attribute(element, kAXValueAttribute) ?? ""
     let whole = before as NSString
     let found = whole.range(of: anchor)
@@ -558,6 +693,9 @@ func insertAfter(_ element: AXUIElement, anchor: String, text: String, app: NSRu
 }
 
 func selectText(_ element: AXUIElement, from first: String, through last: String) -> TextEdit {
+    if isSecure(element) {
+        return TextEdit(ok: false, detail: "refusing to read or select a secure password field", code: "POLICY_DENIED", before: "", after: "", at: -1)
+    }
     let value: String = attribute(element, kAXValueAttribute) ?? ""
     let whole = value as NSString
     let start = whole.range(of: first)
@@ -586,6 +724,17 @@ struct ElementState: Encodable {
 
 func state(of element: AXUIElement) -> ElementState {
     let role: String = attribute(element, kAXRoleAttribute) ?? ""
+    if isSecure(element) {
+        return ElementState(
+            role: role,
+            name: "Password field",
+            value: nil,
+            checked: nil,
+            enabled: attribute(element, kAXEnabledAttribute),
+            focused: attribute(element, kAXFocusedAttribute),
+            selected: attribute(element, kAXSelectedAttribute)
+        )
+    }
     let raw: CFTypeRef? = attribute(element, kAXValueAttribute)
     let number = raw.flatMap { $0 as? NSNumber }
     let text = raw.flatMap { $0 as? String }
@@ -767,12 +916,13 @@ guard AXIsProcessTrusted() else {
 let rawArgs = Array(CommandLine.arguments.dropFirst())
 let headed = rawArgs.contains("--headed")
 let expectedRef: String? = rawArgs.firstIndex(of: "--ref").flatMap { rawArgs.indices.contains($0 + 1) ? rawArgs[$0 + 1] : nil }
+let targetAppFlag: String? = rawArgs.firstIndex(of: "--target-app").flatMap { rawArgs.indices.contains($0 + 1) ? rawArgs[$0 + 1] : nil }
 let agent: String = rawArgs.firstIndex(of: "--agent").flatMap { rawArgs.indices.contains($0 + 1) ? rawArgs[$0 + 1] : nil } ?? "default"
 var args: [String] = []
 var skip = false
 for (index, value) in rawArgs.enumerated() {
     if skip { skip = false; continue }
-    if value == "--ref" || value == "--agent" { skip = true; continue }
+    if value == "--ref" || value == "--agent" || value == "--target-app" { skip = true; continue }
     if value == "--headed" || (value == "--all-windows" && index > 0) { if value == "--all-windows" { args.append(value) }; continue }
     args.append(value)
 }
@@ -818,7 +968,7 @@ struct Envelope: Encodable {
 }
 
 func finish(_ outcome: Outcome, lease: InteractionLease?, after element: AXUIElement? = nil) -> Never {
-    let after = element.flatMap { (attribute($0, kAXValueAttribute) as String?) }
+    let after = element.flatMap { isSecure($0) ? nil : (attribute($0, kAXValueAttribute) as String?) }
     emit(Envelope(ok: outcome.ok, detail: outcome.detail, code: outcome.code, delivery: outcome.delivery, mechanism: outcome.mechanism, retrySafe: outcome.retrySafe, agent: agent, leaseWaitMs: lease?.waitedMs, after: after, box: outcome.box))
     exit(outcome.ok ? 0 : 1)
 }
@@ -869,6 +1019,7 @@ case "value":
     let found = app(1, usage: "usage: ax value <app> <path>")
     guard args.count >= 3 else { fail("usage: ax value <app> <path>", code: 64) }
     let element = target(found, args[2])
+    if isSecure(element) { finish(refused("POLICY_DENIED", "refusing to read a secure password field"), lease: nil) }
     emit(Outcome(ok: true, detail: (attribute(element, kAXValueAttribute) as String?) ?? ""))
 case "focus":
     let found = app(1, usage: "usage: ax focus <app> <path>")
@@ -918,6 +1069,10 @@ case "type":
 case "key":
     let found = app(1, usage: "usage: ax key <app> <return|tab|escape|space|down|up> --headed")
     guard args.count >= 3 else { fail("usage: ax key <app> <name> --headed", code: 64) }
+    if let semantic = semanticKey(args[2], to: found) {
+        let lease = acting()
+        finish(semantic, lease: lease)
+    }
     needsHeaded("key")
     let lease = acting()
     bringToFront(found)
@@ -925,9 +1080,17 @@ case "key":
     outcome.mechanism = .physical
     if outcome.detail.hasPrefix("refused") { outcome = refused("NOT_FRONTMOST", outcome.detail) }
     finish(outcome, lease: lease)
+case "bg-click":
+    let found = app(1, usage: "usage: ax bg-click <app> <x> <y>")
+    guard args.count >= 4, let x = Double(args[2]), let y = Double(args[3]) else { fail("usage: ax bg-click <app> <x> <y>", code: 64) }
+    let lease = acting()
+    finish(bgClick(x: x, y: y, to: found), lease: lease)
 case "click", "rightclick", "doubleclick", "tripleclick", "move":
     guard args.count >= 3, let x = Double(args[1]), let y = Double(args[2]) else { fail("usage: ax \(command) <x> <y> --headed", code: 64) }
     needsHeaded(command)
+    if command != "move", let blocked = offTargetOutcome(appName: targetAppFlag, at: CGPoint(x: x, y: y)) {
+        finish(blocked, lease: nil)
+    }
     let lease = acting()
     showCursor(at: CGPoint(x: x, y: y), label: command, click: command != "move")
     switch command {
@@ -940,6 +1103,9 @@ case "click", "rightclick", "doubleclick", "tripleclick", "move":
 case "drag":
     guard args.count >= 5, let x = Double(args[1]), let y = Double(args[2]), let toX = Double(args[3]), let toY = Double(args[4]) else { fail("usage: ax drag <x> <y> <toX> <toY> --headed", code: 64) }
     needsHeaded("drag")
+    if let blocked = offTargetOutcome(appName: targetAppFlag, at: CGPoint(x: x, y: y)) {
+        finish(blocked, lease: nil)
+    }
     let lease = acting()
     finish(dragFrom(x: x, y: y, toX: toX, toY: toY), lease: lease)
 case "insert-after":
