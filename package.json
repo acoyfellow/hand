@@ -18,6 +18,7 @@
     "t3": "bun bench/t3-verify.ts",
     "t4": "bun bench/t4-e2e.ts",
     "t5": "bun bench/t5-safety.ts",
+    "latency": "bun bench/device-latency.ts",
     "evals": "bun bench/run-all.ts",
     "report": "bun bench/report.ts",
     "smoke": "bun bench/smoke.ts",

@@ -12,6 +12,7 @@ Snapshot from 2026-11-02. GitHub stars are from the GitHub API that day. Claims 
 | Stagehand (Browserbase, 26k) | Plain-words browser actions for code | Page structure, driven by a big model |
 | Agent S (13k) | Research agent | Screenshots plus accessibility |
 | Microsoft UFO (10k) | Windows agent | Windows accessibility |
+| t3-hyprland-computer-use (anshpay) | Single-window MCP computer use for T3 Code on Hyprland (added 2026-12-20, not benchmarked: needs a live Hyprland session) | Screenshots of one granted window; batched compositor IPC |
 | agent-desktop (Vercel, 8k) | Rust Mac computer use with a visible cursor | Accessibility, no model inside |
 | Anthropic, OpenAI, Google | Computer use built into their models | Screenshots |
 

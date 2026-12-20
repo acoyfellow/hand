@@ -285,6 +285,21 @@ export const COMPETITORS: readonly Competitor[] = [
     adapter: 'none',
   },
   {
+    id: 't3-hyprland-computer-use',
+    name: 't3-hyprland-computer-use',
+    repo: 'anshpay/t3-hyprland-computer-use',
+    url: 'https://github.com/anshpay/t3-hyprland-computer-use',
+    layer: 'desktop',
+    sees: 'screenshots',
+    brain: 'caller decides',
+    platforms: ['Linux (Hyprland/Wayland)'],
+    ships: 'Python stdio MCP bridge + shared broker for T3 Code (Codex, Claude Code)',
+    strength:
+      'Single-window consented grant; one-socket [[BATCH]] Hyprland IPC for all pre-dispatch state; grim JPEG capture with in-C downscale and header-only size probe; background .socket2 focus-loss monitor; 16-step validated computer_batch with one screenshot; bounded post-action frame-change check (digest, one 55 ms recapture).',
+    gap: 'Hyprland 0.57+ only; screenshots to a big model every step; no accessibility tree, probabilities, or risk/injection guard. Not run in hand benches: needs a live Hyprland session, so no measured numbers.',
+    adapter: 'none',
+  },
+  {
     id: 'frontier-cu',
     name: 'Claude, OpenAI, Gemini computer use',
     url: 'https://docs.anthropic.com/en/docs/agents-and-tools/computer-use',
