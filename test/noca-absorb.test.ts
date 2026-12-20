@@ -262,6 +262,23 @@ describe('NOCA 5-controls absorption into hand', () => {
     expect(audit.countByContainment('runtime_control_block')).toBe(1);
   });
 
+  test('Control 1 regression: TargetLinkGuard preserves 1:1 bijection with empty-string ids', () => {
+    const guard = new TargetLinkGuard();
+    expect(guard.link('', 'tgt_1')).toEqual({ ok: true });
+    expect(guard.link('evil', 'tgt_1')).toEqual({ ok: false, code: 'TARGET_ALREADY_LINKED', holder: '' });
+    expect(guard.authorize('', 'tgt_1')).toEqual({ allowed: true });
+    expect(guard.authorize('evil', 'tgt_1').allowed).toBe(false);
+
+    // Re-linking from an empty target id cleans up the reverse map
+    const g2 = new TargetLinkGuard();
+    expect(g2.link('sbx_1', '')).toEqual({ ok: true });
+    expect(g2.link('sbx_1', 'tgt_2')).toEqual({ ok: true });
+    expect(g2.link('sbx_2', '')).toEqual({ ok: true });
+    g2.unlink('sbx_2');
+    expect(g2.authorize('sbx_2', '').allowed).toBe(false);
+    expect(g2.link('sbx_3', '')).toEqual({ ok: true });
+  });
+
   test('Control 2: routerTransport + createHostRouterHandler keep provider credentials off the sandbox', async () => {
     const audit = new AuditLog();
     const sessionCred = 'sandbox-session-cred-01';
