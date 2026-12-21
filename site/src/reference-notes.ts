@@ -32,6 +32,8 @@ export const CODE_NOTES: Record<string, string> = {
   MANIFEST_SIGNATURE_INVALID: 'The controller manifest signature does not verify. The device refuses to start.',
   MANIFEST_SIGNER_UNTRUSTED: 'The controller manifest was signed by a key that is not the trust anchor.',
   MANIFEST_VERIFIED: 'The controller manifest signature and digest verified.',
+  NON_CANONICAL_ID:
+    'A sandbox or target id is not canonical ([A-Za-z0-9._:-], no leading dot, no "..", no slashes), so it could alias another target. It is refused, never normalized.',
   ROUTER_INFERENCE_FORWARDED: 'The host model router accepted the sandbox request and forwarded it with host credentials.',
   ROUTER_INVALID_SESSION_TOKEN: 'The host model router did not recognise the session token, so the model call was refused.',
   ROUTER_MISSING_SESSION_TOKEN: 'The host model router got a model call with no session token, so it was refused.',

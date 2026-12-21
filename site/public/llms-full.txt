@@ -127,6 +127,7 @@ Ask a yes/no question about what is on screen now. Returns p(yes).
 - MANIFEST_VERIFIED: The controller manifest signature and digest verified.
 - MENU_DISABLED: The menu item exists but is greyed out right now.
 - MENU_NOT_FOUND: No menu or item with that name. The reply lists what the menu has.
+- NON_CANONICAL_ID: A sandbox or target id is not canonical ([A-Za-z0-9._:-], no leading dot, no "..", no slashes), so it could alias another target. It is refused, never normalized.
 - NOT_A_TOGGLE: check was called on something that is not a check box, switch or radio.
 - NOT_CHANGED: The action was delivered but the control did not change.
 - NOT_CHECKLIST: The line is not a checklist item, so it cannot be ticked.
