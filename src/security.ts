@@ -73,11 +73,36 @@ export function canonicalJson(value: unknown): string {
   return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`).join(',')}}`;
 }
 
+/**
+ * Canonical sandbox/target id grammar for the TCB. An id is either the empty
+ * string (kept for bijection parity with the proved Rattle model) or 1..128
+ * ASCII chars from [A-Za-z0-9._:-] that does not start with '.' and never
+ * contains '..'. Anything else (path separators, traversal segments, percent
+ * escapes, whitespace, control or non-ASCII chars) is rejected rather than
+ * normalized, so two different strings can never alias one physical target
+ * (e.g. `x/../tgt_1` vs `tgt_1`, `tgt_1/`, `./tgt_1`, `tgt%2f1`).
+ */
+const CANONICAL_ID = /^(?!\.)(?!.*\.\.)[A-Za-z0-9._:-]{1,128}$/;
+
+export function isCanonicalLinkId(id: unknown): id is string {
+  return typeof id === 'string' && (id === '' || CANONICAL_ID.test(id));
+}
+
 export class TargetLinkGuard {
   private readonly sandboxToTarget = new Map<string, string>();
   private readonly targetToSandbox = new Map<string, string>();
 
-  link(sandboxId: string, targetId: string): { ok: true } | { ok: false; code: 'TARGET_ALREADY_LINKED'; holder: string } {
+  link(
+    sandboxId: string,
+    targetId: string,
+  ): { ok: true } | { ok: false; code: 'TARGET_ALREADY_LINKED'; holder: string } | { ok: false; code: 'NON_CANONICAL_ID'; reason: string } {
+    if (!isCanonicalLinkId(sandboxId) || !isCanonicalLinkId(targetId)) {
+      return {
+        ok: false,
+        code: 'NON_CANONICAL_ID',
+        reason: `Refusing non-canonical id (sandbox=${JSON.stringify(sandboxId)}, target=${JSON.stringify(targetId)}).`,
+      };
+    }
     const existingHolder = this.targetToSandbox.get(targetId);
     if (existingHolder !== undefined && existingHolder !== sandboxId) {
       return { ok: false, code: 'TARGET_ALREADY_LINKED', holder: existingHolder };
@@ -100,9 +125,12 @@ export class TargetLinkGuard {
   }
 
   authorize(sandboxId: string, targetId: string, audit?: AuditLog): { allowed: true } | { allowed: false; code: 'TARGET_LINK_VIOLATION'; reason: string } {
-    const linked = this.sandboxToTarget.get(sandboxId);
-    if (linked === targetId) return { allowed: true };
-    const reason = `Sandbox "${sandboxId}" is not linked to target "${targetId}" (linked="${linked ?? 'none'}").`;
+    const canonical = isCanonicalLinkId(sandboxId) && isCanonicalLinkId(targetId);
+    const linked = canonical ? this.sandboxToTarget.get(sandboxId) : undefined;
+    if (canonical && linked === targetId) return { allowed: true };
+    const reason = canonical
+      ? `Sandbox "${sandboxId}" is not linked to target "${targetId}" (linked="${linked ?? 'none'}").`
+      : `Non-canonical id rejected (sandbox=${JSON.stringify(sandboxId)}, target=${JSON.stringify(targetId)}).`;
     audit?.record({
       controlId: 'control_1_isolation',
       domain: 'host',
