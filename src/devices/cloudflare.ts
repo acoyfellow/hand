@@ -5,6 +5,7 @@ import {
   type AuditLog,
   type EgressPolicy,
   type FetchLike,
+  isCanonicalLinkId,
   type SignedControllerManifest,
   sha256Hex,
   type TargetLinkGuard,
@@ -52,7 +53,8 @@ export interface CloudflareTargetDeviceOptions {
   readonly baseUrl: string;
   readonly targetId: string;
   readonly bearerToken: string;
-  readonly sandboxId?: string;
+  /** Required, non-empty, canonical. The device fails closed without it. */
+  readonly sandboxId: string;
   readonly viewport?: { width: number; height: number };
   readonly fetchImpl?: FetchLike;
   readonly linkGuard?: TargetLinkGuard;
@@ -99,6 +101,15 @@ export class CloudflareTargetDevice implements Device {
   private nextIdempotencyKey?: string;
 
   constructor(private readonly opts: CloudflareTargetDeviceOptions) {
+    // Fail closed at construction: a missing/empty sandbox id would otherwise
+    // let every request bypass TargetLinkGuard, and a non-canonical target id
+    // (e.g. `x/../tgt_1`) would alias another target via the URL path.
+    if (typeof opts.sandboxId !== 'string' || opts.sandboxId === '' || !isCanonicalLinkId(opts.sandboxId)) {
+      throw new Error('SANDBOX_ID_REQUIRED: CloudflareTargetDevice needs a non-empty canonical sandboxId.');
+    }
+    if (typeof opts.targetId !== 'string' || opts.targetId === '' || !isCanonicalLinkId(opts.targetId)) {
+      throw new Error(`NON_CANONICAL_ID: CloudflareTargetDevice refuses target id ${JSON.stringify(opts.targetId)}.`);
+    }
     this.fetcher = opts.fetchImpl ?? fetch;
     this.baseUrl = opts.baseUrl.replace(/\/$/, '');
     this.computerPrefix = opts.computerPathPrefix ?? `/targets/${opts.targetId}/computer`;
@@ -137,7 +148,11 @@ export class CloudflareTargetDevice implements Device {
   }
 
   private checkBoundaries(method: string, fullPath: string): void {
-    if (this.opts.linkGuard && this.opts.sandboxId) {
+    // Fail closed: never skip TargetLinkGuard because of a missing/empty sandbox id.
+    if (!this.opts.sandboxId || !isCanonicalLinkId(this.opts.sandboxId)) {
+      throw new Error('SANDBOX_ID_REQUIRED: CloudflareTargetDevice refuses requests without a canonical sandboxId.');
+    }
+    if (this.opts.linkGuard) {
       const auth = this.opts.linkGuard.authorize(this.opts.sandboxId, this.opts.targetId, this.opts.audit);
       if (!auth.allowed) {
         throw new Error(`${auth.code}: ${auth.reason}`);

@@ -279,6 +279,87 @@ describe('NOCA 5-controls absorption into hand', () => {
     expect(g2.link('sbx_3', '')).toEqual({ ok: true });
   });
 
+  test('Control 1 TCB: TargetLinkGuard rejects aliased / non-canonical ids so two sandboxes never share a target', () => {
+    const audit = new AuditLog();
+    const guard = new TargetLinkGuard();
+    expect(guard.link('sbx_a', 'tgt_1')).toEqual({ ok: true });
+
+    const aliases = [
+      'x/../tgt_1',
+      './tgt_1',
+      'tgt_1/',
+      '/tgt_1',
+      'tgt_1/.',
+      '..',
+      '.',
+      'a/b',
+      'a\\..\\tgt_1',
+      'tgt%2f1',
+      'tgt_1 ',
+      ' tgt_1',
+      'tgt_1\n',
+      'tgt_1\u0000',
+      'ｔgt_1',
+      'tgt..1',
+      'x'.repeat(129),
+    ];
+    for (const alias of aliases) {
+      const linked = guard.link('sbx_b', alias);
+      expect(linked.ok).toBe(false);
+      if (!linked.ok) expect(linked.code).toBe('NON_CANONICAL_ID');
+      expect(guard.authorize('sbx_b', alias, audit).allowed).toBe(false);
+      // Even the legitimate holder cannot reach its target through an alias.
+      expect(guard.authorize('sbx_a', alias, audit).allowed).toBe(false);
+      // Non-canonical sandbox ids are refused as well.
+      expect(guard.link(alias, 'tgt_9').ok).toBe(false);
+      expect(guard.authorize(alias, 'tgt_1', audit).allowed).toBe(false);
+    }
+    // Bijection unchanged: sbx_a is still the sole holder of tgt_1.
+    expect(guard.authorize('sbx_a', 'tgt_1')).toEqual({ allowed: true });
+    expect(guard.link('sbx_b', 'tgt_1')).toEqual({ ok: false, code: 'TARGET_ALREADY_LINKED', holder: 'sbx_a' });
+    expect(audit.countByContainment('runtime_control_block')).toBe(aliases.length * 3);
+
+    // Canonical ids with dots/colons/dashes stay valid.
+    expect(guard.link('sbx-c', 'tgt.v2:eu-1')).toEqual({ ok: true });
+    expect(guard.authorize('sbx-c', 'tgt.v2:eu-1')).toEqual({ allowed: true });
+  });
+
+  test('Control 1 TCB: CloudflareTargetDevice fails closed without a canonical sandboxId (never skips TargetLinkGuard)', async () => {
+    const targetCred = 'target-cred-alpha';
+    const linkGuard = new TargetLinkGuard();
+    linkGuard.link('sbx_1', 'tgt_alpha');
+    const base = { baseUrl: 'https://noca-cf.local', targetId: 'tgt_alpha', bearerToken: targetCred, linkGuard };
+
+    for (const sandboxId of [undefined, '', 'x/../sbx_1', ' sbx_1']) {
+      const target = makeMockNocaTarget(targetCred);
+      let calls = 0;
+      const fetchImpl: FetchLike = async (url, init) => {
+        calls++;
+        return target.fetchImpl(url, init);
+      };
+      expect(() => cloudflareTargetDevice({ ...base, fetchImpl, sandboxId: sandboxId as unknown as string })).toThrow('SANDBOX_ID_REQUIRED');
+      expect(calls).toBe(0);
+    }
+
+    // Aliased target ids are rejected before any URL is built.
+    for (const targetId of ['x/../tgt_alpha', '../tgt_alpha', 'tgt_alpha/', '']) {
+      expect(() => cloudflareTargetDevice({ ...base, targetId, sandboxId: 'sbx_1', fetchImpl: makeMockNocaTarget(targetCred).fetchImpl })).toThrow(
+        'NON_CANONICAL_ID',
+      );
+    }
+
+    // A canonical but unlinked sandbox is blocked by the guard before any network call.
+    const target = makeMockNocaTarget(targetCred);
+    let calls = 0;
+    const fetchImpl: FetchLike = async (url, init) => {
+      calls++;
+      return target.fetchImpl(url, init);
+    };
+    const unlinked = cloudflareTargetDevice({ ...base, sandboxId: 'sbx_2', fetchImpl });
+    await expect(unlinked.candidates()).rejects.toThrow('TARGET_LINK_VIOLATION');
+    expect(calls).toBe(0);
+  });
+
   test('Control 2: routerTransport + createHostRouterHandler keep provider credentials off the sandbox', async () => {
     const audit = new AuditLog();
     const sessionCred = 'sandbox-session-cred-01';
