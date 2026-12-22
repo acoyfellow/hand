@@ -1,3 +1,4 @@
+import { type AsyncToolResult, AsyncToolRuntime } from './async-tools.ts';
 import type { BatchStep, Hand } from './hand.ts';
 
 export type PipelineLayer = 's0' | 's1' | 's2';
@@ -28,6 +29,14 @@ export interface PipelineBlackboard {
   readonly startedAt: number;
   ttfaMs: number | undefined;
   readonly observations: Record<string, string>;
+  /**
+   * Background reads for any layer: `spawn` one, keep yielding steps, then `poll` or `awaitHandle` it.
+   * Completed output lands in `observations` under the tool's name when it is collected, so use distinct names.
+   * Tools still running when the pipeline ends are cancelled. Steps do not wait for them, so keep them read-only.
+   */
+  readonly asyncTools: AsyncToolRuntime;
+  /** Every collected tool result, including failures. */
+  readonly asyncResults: AsyncToolResult[];
   readonly applied: AppliedEvent[];
   readonly patchesApplied: AppliedEvent[];
   readonly failedSteps: AppliedEvent[];
@@ -100,17 +109,45 @@ export interface SpeculativePipelineOptions {
  */
 export async function runSpeculativePipeline(opts: SpeculativePipelineOptions): Promise<SpeculativePipelineResult> {
   const startedAt = performance.now();
+  const observations: Record<string, string> = {};
+  const asyncResults: AsyncToolResult[] = [];
+  const asyncTools = new AsyncToolRuntime({
+    onDeliver: (result) => {
+      asyncResults.push(result);
+      if (result.status === 'completed') observations[result.name] = observationText(result.output);
+    },
+  });
   const bb: PipelineBlackboard = {
     startedAt,
     ttfaMs: undefined,
-    observations: {},
+    observations,
+    asyncTools,
+    asyncResults,
     applied: [],
     patchesApplied: [],
     failedSteps: [],
     heldAtBarrier: [],
     barrierReleased: false,
   };
+  try {
+    return await runLayers(opts, bb);
+  } finally {
+    // Collects results nobody polled for, and cancels the rest even when a layer throws.
+    asyncTools.close();
+  }
+}
 
+function observationText(output: unknown): string {
+  if (typeof output === 'string') return output;
+  try {
+    return JSON.stringify(output) ?? String(output);
+  } catch {
+    return String(output);
+  }
+}
+
+async function runLayers(opts: SpeculativePipelineOptions, bb: PipelineBlackboard): Promise<SpeculativePipelineResult> {
+  const { startedAt } = bb;
   let execChain: Promise<void> = Promise.resolve();
 
   const enqueueStep = (layer: PipelineLayer, step: PipelineStep, isPatch = false): Promise<AppliedEvent | null> => {
@@ -137,6 +174,8 @@ export async function runSpeculativePipeline(opts: SpeculativePipelineOptions): 
 
   // Launch S2 critic immediately in parallel so it overlaps with S0 + S1.
   const s2Promise = opts.s2(bb);
+  // S2 can reject while S0/S1 are still acting. It is rethrown at the barrier; this stops an unhandled rejection before then.
+  s2Promise.catch(() => {});
 
   const drain = async (layer: 's0' | 's1', iter: AsyncIterable<PipelineStep>): Promise<void> => {
     const reversibleBurst: PipelineStep[] = [];

@@ -64,6 +64,7 @@
     "./settle": "./src/settle.ts",
     "./stream-dsl": "./src/stream-dsl.ts",
     "./pipeline": "./src/pipeline.ts",
+    "./async-tools": "./src/async-tools.ts",
     "./llm": "./src/llm.ts",
     "./anthropic": "./src/anthropic.ts",
     "./credentials": "./src/credentials.ts",
