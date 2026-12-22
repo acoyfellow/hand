@@ -19,6 +19,10 @@ const SWARM_VIDEO = '/hand-use.mp4';
 
 const SWARM_POSTER = '/hand-use.jpg';
 
+const VENDOR_BILL_VIDEO = '/demo/vendor-bill.mp4';
+
+const VENDOR_BILL_POSTER = '/demo/vendor-bill.jpg';
+
 const hero = (h: H, model: Model): Html =>
   h.section(
     [h.AriaLabelledBy('hero-title'), h.Class('pt-10 pb-12 text-center md:pt-20 md:pb-16')],
@@ -217,6 +221,35 @@ const demo = (h: H): Html =>
     ],
   );
 
+const vendorBillDemo = (h: H): Html =>
+  h.section(
+    [h.AriaLabelledBy('vendor-bill-title'), h.Class(BLOCK)],
+    [
+      h.h2([h.Id('vendor-bill-title'), h.Class(`${H2} text-center`)], ['13-step vendor bill in 16.19 seconds']),
+      h.p(
+        [h.Class(`mx-auto mb-0 max-w-[34rem] text-center text-balance ${DIM}`)],
+        [
+          'Real-time 1x recording of the S0/S1/S2 speculative pipeline with the hardened Commit Barrier (13/13 verified, $4,921.75 posted, $0.0122 planner cost with warmed Haiku 5.5 chats). S0 opens tabs in 0.95 s, S1 fills rows in bursts, and S2 patches the delivery cost code and 8.25% tax rate before releasing approvals and Post.',
+        ],
+      ),
+      h.video(
+        [
+          h.Src(VENDOR_BILL_VIDEO),
+          h.Poster(VENDOR_BILL_POSTER),
+          h.Controls(true),
+          h.Playsinline(true),
+          h.Muted(true),
+          h.Preload('metadata'),
+          h.AriaLabel(
+            'A real-time 1920 by 1080 recording of hand completing a 13-step, 7-line Apex Industrial Supply vendor bill in 16.19 seconds using the S0/S1/S2 speculative pipeline with the hardened Commit Barrier, ending at 13 of 13 steps correct and $4,921.75 posted.',
+          ),
+          h.Class('mt-6 w-full rounded-[10px] border border-line bg-black'),
+        ],
+        [],
+      ),
+    ],
+  );
+
 const howItWorks = (h: H): Html =>
   h.section(
     [h.AriaLabelledBy('how'), h.Class(BLOCK)],
@@ -360,4 +393,4 @@ const details = (h: H): Html =>
     ],
   );
 
-export const homeMain = (h: H, model: Model): readonly Child[] => [hero(h, model), results(h), noca(h), demo(h), howItWorks(h), mcp(h), code(h), untested(h), details(h)];
+export const homeMain = (h: H, model: Model): readonly Child[] => [hero(h, model), results(h), noca(h), demo(h), vendorBillDemo(h), howItWorks(h), mcp(h), code(h), untested(h), details(h)];

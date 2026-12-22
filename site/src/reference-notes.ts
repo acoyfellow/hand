@@ -90,6 +90,9 @@ export const MEMBER_NOTES: Record<string, string> = {
   writeFile: 'Write a file on the target.',
   navigate: 'Open a URL on the target browser.',
   verifyCompletion: 'Check completion requirements against the EvidenceLedger. Needs security.evidence.',
+  pressKey: 'Send a key press to the active element. Activation keys (Enter, Space) are blocked unless confirm is true.',
+  typeFocused: 'Type directly into the currently focused field without resolving a target.',
+  batch: 'Execute a burst of type, select, key, act, and wait steps in order; stops on STALE_REF, BLOCKED, or errors.',
 };
 
 export const OPTION_NOTES: Record<string, string> = {
@@ -157,6 +160,8 @@ export const EXPORT_NOTES: Record<string, string> = {
   'hand/helper': 'Finding or building the ax helper.',
   'hand/security': 'The five NOCA controls: TargetLinkGuard, routerTransport + createHostRouterHandler, EgressPolicy + signed manifests, ApprovalLedger, EvidenceLedger.',
   'hand/devices/cloudflare': 'cloudflareTargetDevice(), a Cloudflare-hosted browser and terminal target with state headers, idempotency keys and receipts.',
+  'hand/pipeline': 'Speculative S0/S1/S2 pipeline with TTFA reflex, concurrent S2 patches, and a Hard Commit Barrier.',
+  'hand/async-tools': 'AsyncToolRuntime for running slow reads in the background while the pipeline keeps acting.',
 };
 
 export const FIELD_NOTES: Record<string, Record<string, string>> = {
@@ -201,6 +206,8 @@ export const FIELD_NOTES: Record<string, Record<string, string>> = {
     readFile: 'Read a file on the target.',
     writeFile: 'Write a file on the target.',
     navigate: 'Open a URL on the target.',
+    typeFocused: 'Type into the currently focused field.',
+    pressKey: 'Send a single key press to the active element.',
   },
   Expectation: {
     checked: 'Ticked or not.',

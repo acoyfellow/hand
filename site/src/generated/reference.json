@@ -596,6 +596,24 @@
       "doc": ""
     },
     {
+      "name": "pressKey(key: string, confirm = false)",
+      "type": "Promise<string>",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "typeFocused(text: string)",
+      "type": "Promise<string>",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "batch(steps: readonly BatchStep[])",
+      "type": "Promise<BatchResult>",
+      "optional": false,
+      "doc": "Glance & Batch: run a sequence of form-fill / keyboard / click steps in one burst\nwith upfront safety checks, a single cached candidate scan across ref-targeted fields,\nand one settle at the end (or around layout-mutating acts)."
+    },
+    {
       "name": "look(question: string)",
       "type": "Promise<string>",
       "optional": false,
@@ -863,6 +881,18 @@
           "name": "typeInto(c: Candidate, text: string)",
           "type": "Promise<void>",
           "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "typeFocused(text: string)",
+          "type": "Promise<void>",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "pressKey(key: string)",
+          "type": "Promise<void>",
+          "optional": true,
           "doc": ""
         },
         {
@@ -1581,6 +1611,8 @@
     "hand/perceive",
     "hand/settle",
     "hand/stream-dsl",
+    "hand/pipeline",
+    "hand/async-tools",
     "hand/llm",
     "hand/anthropic",
     "hand/credentials",

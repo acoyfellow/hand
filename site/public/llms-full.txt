@@ -186,6 +186,9 @@ Ask a yes/no question about what is on screen now. Returns p(yes).
 - expect(into: string, want: Expectation): Promise<string> — Read a control and check it against what you expect.
 - type(text: string, into: string, mode: 'replace' | 'insert' = 'replace'): Promise<string> — Type into a field. replace sets the whole value; insert types at the cursor.
 - select(value: string, into: string): Promise<string> — Choose an option in a pop-up menu or list.
+- pressKey(key: string, confirm = false): Promise<string> — Send a key press to the active element. Activation keys (Enter, Space) are blocked unless confirm is true.
+- typeFocused(text: string): Promise<string> — Type directly into the currently focused field without resolving a target.
+- batch(steps: readonly BatchStep[]): Promise<BatchResult> — Execute a burst of type, select, key, act, and wait steps in order; stops on STALE_REF, BLOCKED, or errors.
 - look(question: string): Promise<string> — Ask a yes or no question about a screenshot. Returns p(yes).
 - runCommand(command: string, opts?: { timeout?: number; cwd?: string; approvalId?: string; approvalNonce?: string }): Promise<string> — Run a shell command on the target's terminal lane. Dangerous commands are denied; risky ones need a bound approval.
 - readFile(path: string): Promise<string> — Read a file on the target.
@@ -238,6 +241,8 @@ What a device must do for Hand to drive it. Implement this to add a new platform
   - press(c: Candidate)?: Promise<void> — Press a control through accessibility.
   - pointerClick(c: Candidate)?: Promise<boolean> — Click a control with the real pointer.
   - typeInto(c: Candidate, text: string): Promise<void> — Put text in a field.
+  - typeFocused(text: string)?: Promise<void> — Type into the currently focused field.
+  - pressKey(key: string)?: Promise<void> — Send a single key press to the active element.
   - insertAtCursor(c: Candidate, text: string)?: Promise<void> — Type where the text cursor is.
   - setValue(c: Candidate, value: string): Promise<boolean> — Set a value directly and read it back.
   - settle(): Promise<void> — Wait for the screen to stop changing.
@@ -391,6 +396,8 @@ The saved Cloudflare sign-in, in the Keychain under hand-oauth.
 - hand/perceive: Turning a screen into candidates, compact outlines, overlay deduplication and keypad hole synthesis.
 - hand/settle: Adaptive accessibility-list settling (waitUntilSettled) instead of blind sleeps.
 - hand/stream-dsl: Zero-tool plain-text streaming Action DSL, ScreenTrust batching, and fast-tier provider failover.
+- hand/pipeline: Speculative S0/S1/S2 pipeline with TTFA reflex, concurrent S2 patches, and a Hard Commit Barrier.
+- hand/async-tools: AsyncToolRuntime for running slow reads in the background while the pipeline keeps acting.
 - hand/llm: The optional writer model.
 - hand/anthropic: Anthropic through AI Gateway.
 - hand/credentials: Reading account, gateway and token.
