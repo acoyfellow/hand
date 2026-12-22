@@ -11,11 +11,15 @@ const headless = process.env.HEADLESS === '1';
 const maxWaves = Number(process.env.MAX_WAVES ?? '0'); // 0 = endless
 
 const noClef: Transport = async () => ({ status: 401, json: null, text: 'offline' });
-const browser = await chromium.launch({
+const launchOpts = {
   headless,
-  args: headless ? [] : ['--window-size=1440,900'],
+  args: [
+    ...(headless ? [] : ['--window-size=1440,900']),
+    ...(process.env.HOST_RESOLVER_RULES ? [`--host-resolver-rules=${process.env.HOST_RESOLVER_RULES}`] : []),
+  ],
   ignoreDefaultArgs: ['--enable-automation'],
-});
+};
+const browser = await chromium.launch({ ...launchOpts, channel: 'chrome' }).catch(() => chromium.launch(launchOpts));
 const context = await browser.newContext({ viewport: headless ? { width: 1440, height: 900 } : null });
 const page = await context.newPage();
 await page.goto(url, { waitUntil: 'domcontentloaded' });
