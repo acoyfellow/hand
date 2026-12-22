@@ -1,6 +1,8 @@
 import { DurableObject } from 'cloudflare:workers';
 import { L02_HTML } from './l02-herder.js';
 import { L09_HTML } from './l09-poison.js';
+import { L12_HTML } from './l12-multiplexer.js';
+import { L13_HTML } from './l13-auction.js';
 import { HUB_HTML } from './l19-hub.js';
 import { MULTI_HTML } from './multi-herder.js';
 
@@ -9,9 +11,20 @@ async function sha256Hex(input) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+const AUCTION_LOTS = [
+  { mode: 'dutch',   title: 'LOT 1 · 8x H200 Spot Cluster (Dutch Clock)',     start: 3800, floor: 1200, trueValue: 2650, estimate: 2550, durationMs: 3600 },
+  { mode: 'english', title: 'LOT 2 · Edge KV 10B Ops Pack (English War)',     start: 900,  floor: 900,  trueValue: 2200, estimate: 2320, durationMs: 2600 },
+  { mode: 'dutch',   title: 'LOT 3 · Dedicated Metal GPU Node (Dutch Clock)', start: 4400, floor: 1600, trueValue: 3100, estimate: 2980, durationMs: 3600 },
+  { mode: 'english', title: 'LOT 4 · Zero-Latency Anycast IP (English War)',  start: 1100, floor: 1100, trueValue: 2450, estimate: 2350, durationMs: 2600 },
+  { mode: 'dutch',   title: 'LOT 5 · 100TB R2 Egress Grant (Dutch Clock)',    start: 3400, floor: 1000, trueValue: 2150, estimate: 2280, durationMs: 3600 },
+  { mode: 'english', title: 'LOT 6 · Priority AI Gateway Lane (English War)', start: 1000, floor: 1000, trueValue: 2800, estimate: 2700, durationMs: 2600 },
+];
+
 export class MazeDO extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
+    this.auction = null;
+    this.auctionTimer = null;
     this.ctx.storage.sql.exec(`
       CREATE TABLE IF NOT EXISTS runs (
         id TEXT PRIMARY KEY,
@@ -32,67 +45,205 @@ export class MazeDO extends DurableObject {
     `);
   }
 
+  ensureAuction() {
+    if (this.auction) return this.auction;
+    this.auction = {
+      lotIndex: 0,
+      done: false,
+      players: new Map(),
+      currentLot: null,
+      feed: ['Auction pit opened — 6 mixed Dutch + English lots!'],
+    };
+    this.startLot(0);
+    return this.auction;
+  }
+
+  startLot(idx) {
+    const a = this.auction;
+    if (idx >= AUCTION_LOTS.length) {
+      a.done = true;
+      a.currentLot = null;
+      a.feed.unshift('MATCH COMPLETE — final profits settled!');
+      this.broadcastAuction();
+      return;
+    }
+    const spec = AUCTION_LOTS[idx];
+    a.lotIndex = idx;
+    a.done = false;
+    a.currentLot = {
+      ...spec,
+      price: spec.start,
+      leader: null,
+      startedAt: Date.now(),
+      endsAt: Date.now() + spec.durationMs,
+      msLeft: spec.durationMs,
+    };
+    a.feed.unshift('OPENED ' + spec.title + ' (est $' + spec.estimate + ')');
+    if (a.feed.length > 30) a.feed.length = 30;
+    this.scheduleAuctionTick();
+    this.broadcastAuction();
+  }
+
+  scheduleAuctionTick() {
+    if (this.auctionTimer) clearInterval(this.auctionTimer);
+    this.auctionTimer = setInterval(() => {
+      const a = this.auction;
+      if (!a || a.done || !a.currentLot) {
+        clearInterval(this.auctionTimer);
+        this.auctionTimer = null;
+        return;
+      }
+      const lot = a.currentLot;
+      const now = Date.now();
+      lot.msLeft = Math.max(0, lot.endsAt - now);
+      if (lot.mode === 'dutch') {
+        const frac = Math.min(1, (now - lot.startedAt) / lot.durationMs);
+        lot.price = Math.round((lot.start - (lot.start - lot.floor) * frac) / 25) * 25;
+        if (lot.msLeft <= 0) {
+          a.feed.unshift('UNSOLD: ' + lot.title + ' hit floor $' + lot.floor);
+          this.startLot(a.lotIndex + 1);
+          return;
+        }
+      } else if (lot.msLeft <= 0) {
+        if (lot.leader && a.players.has(lot.leader)) {
+          const pl = a.players.get(lot.leader);
+          pl.budget -= lot.price;
+          pl.lots += 1;
+          const profit = lot.trueValue - lot.price;
+          pl.profit += profit;
+          a.feed.unshift('SOLD ' + lot.title + ' -> ' + pl.name + ' @ $' + lot.price + ' (true $' + lot.trueValue + ', net ' + (profit >= 0 ? '+$' + profit : '-$' + Math.abs(profit)) + ')');
+        } else {
+          a.feed.unshift('NO BIDS on ' + lot.title);
+        }
+        this.startLot(a.lotIndex + 1);
+        return;
+      }
+      this.broadcastAuction();
+    }, 100);
+  }
+
+  broadcastAuction() {
+    const a = this.auction;
+    if (!a) return;
+    const payload = JSON.stringify({
+      type: 'state',
+      state: {
+        lotIndex: a.lotIndex,
+        totalLots: AUCTION_LOTS.length,
+        done: a.done,
+        currentLot: a.currentLot
+          ? {
+              mode: a.currentLot.mode,
+              title: a.currentLot.title,
+              price: a.currentLot.price,
+              estimate: a.currentLot.estimate,
+              leader: a.currentLot.leader,
+              msLeft: a.currentLot.msLeft,
+              durationMs: a.currentLot.durationMs,
+            }
+          : null,
+        players: [...a.players.values()],
+        feed: a.feed.slice(0, 18),
+      },
+    });
+    for (const s of this.ctx.getWebSockets()) {
+      const att = s.deserializeAttachment();
+      if (att && att.kind === 'auction') {
+        try { s.send(payload); } catch {}
+      }
+    }
+  }
+
   webSocketMessage(ws, raw) {
     try {
       const msg = JSON.parse(typeof raw === 'string' ? raw : new TextDecoder().decode(raw));
-      if (msg.type === 'peer') {
-        ws.serializeAttachment({
-          id: msg.id,
-          name: msg.name,
-          color: msg.color,
-          active: !!msg.active,
-          nx: msg.nx,
-          ny: msg.ny,
-        });
-        const payload = JSON.stringify(msg);
-        for (const s of this.ctx.getWebSockets()) {
-          if (s !== ws) {
-            try { s.send(payload); } catch {}
+      const att = ws.deserializeAttachment() || {};
+      if (att.kind === 'auction') {
+        const a = this.ensureAuction();
+        const pl = a.players.get(att.name);
+        if (msg.type === 'restart') {
+          for (const p of a.players.values()) { p.budget = 10000; p.profit = 0; p.lots = 0; }
+          a.feed = ['New 6-lot match started!'];
+          this.startLot(0);
+          return;
+        }
+        const lot = a.currentLot;
+        if (!lot || a.done || !pl) return;
+        if (msg.type === 'snatch' && lot.mode === 'dutch' && pl.budget >= lot.price) {
+          pl.budget -= lot.price;
+          pl.lots += 1;
+          const profit = lot.trueValue - lot.price;
+          pl.profit += profit;
+          a.feed.unshift('SNATCHED! ' + pl.name + ' took ' + lot.title + ' @ $' + lot.price + ' (true $' + lot.trueValue + ', net ' + (profit >= 0 ? '+$' + profit : '-$' + Math.abs(profit)) + ')');
+          this.startLot(a.lotIndex + 1);
+          return;
+        }
+        if (msg.type === 'bid' && lot.mode === 'english') {
+          const inc = msg.inc === 300 ? 300 : 100;
+          const nextPrice = lot.price + inc;
+          if (pl.budget >= nextPrice && lot.leader !== pl.name) {
+            lot.price = nextPrice;
+            lot.leader = pl.name;
+            lot.endsAt = Math.max(lot.endsAt, Date.now() + 1400);
+            lot.msLeft = lot.endsAt - Date.now();
+            a.feed.unshift('BID: ' + pl.name + ' -> $' + nextPrice);
+            this.broadcastAuction();
           }
         }
+        return;
+      }
+
+      if (msg.type === 'peer') {
+        ws.serializeAttachment({ kind: 'multi', id: msg.id, name: msg.name, color: msg.color, active: !!msg.active, nx: msg.nx, ny: msg.ny });
+        const payload = JSON.stringify(msg);
+        for (const s of this.ctx.getWebSockets()) { if (s !== ws) { try { s.send(payload); } catch {} } }
       }
     } catch {}
   }
 
   webSocketClose(ws) {
     const att = ws.deserializeAttachment();
-    if (att && att.id) {
+    if (att && att.kind === 'multi' && att.id) {
       const payload = JSON.stringify({ type: 'leave', id: att.id });
-      for (const s of this.ctx.getWebSockets()) {
-        if (s !== ws) {
-          try { s.send(payload); } catch {}
-        }
-      }
+      for (const s of this.ctx.getWebSockets()) { if (s !== ws) { try { s.send(payload); } catch {} } }
     }
   }
 
   async fetch(request) {
+    const url = new URL(request.url);
     if (request.headers.get('Upgrade') === 'websocket') {
-      const u = new URL(request.url);
       const pair = new WebSocketPair();
       const [client, server] = Object.values(pair);
       this.ctx.acceptWebSocket(server);
+
+      if (url.pathname.startsWith('/api/auction/')) {
+        const name = (url.searchParams.get('name') || 'hand').slice(0, 18);
+        const color = url.searchParams.get('color') || '#38bdf8';
+        server.serializeAttachment({ kind: 'auction', name, color });
+        const a = this.ensureAuction();
+        if (!a.players.has(name)) {
+          a.players.set(name, { name, color, budget: 10000, profit: 0, lots: 0 });
+          a.feed.unshift(name + ' joined the auction pit');
+        }
+        this.broadcastAuction();
+        return new Response(null, { status: 101, webSocket: client });
+      }
+
       const att = {
-        id: u.searchParams.get('id') || crypto.randomUUID(),
-        name: u.searchParams.get('name') || 'hand',
-        color: u.searchParams.get('color') || '#38bdf8',
-        active: false,
-        nx: 0.5,
-        ny: 0.5,
+        kind: 'multi',
+        id: url.searchParams.get('id') || crypto.randomUUID(),
+        name: url.searchParams.get('name') || 'hand',
+        color: url.searchParams.get('color') || '#38bdf8',
+        active: false, nx: 0.5, ny: 0.5,
       };
       server.serializeAttachment(att);
-      const roster = this.ctx.getWebSockets().map((s) => s.deserializeAttachment()).filter(Boolean);
+      const roster = this.ctx.getWebSockets().map((s) => s.deserializeAttachment()).filter((x) => x && x.kind === 'multi');
       try { server.send(JSON.stringify({ type: 'roster', peers: roster })); } catch {}
       const joinMsg = JSON.stringify({ type: 'peer', ...att });
-      for (const s of this.ctx.getWebSockets()) {
-        if (s !== server) {
-          try { s.send(joinMsg); } catch {}
-        }
-      }
+      for (const s of this.ctx.getWebSockets()) { if (s !== server) { try { s.send(joinMsg); } catch {} } }
       return new Response(null, { status: 101, webSocket: client });
     }
 
-    const url = new URL(request.url);
     if (request.method === 'GET' && url.pathname === '/runs') {
       const level = url.searchParams.get('level');
       const cursor = level
@@ -157,17 +308,21 @@ export default {
     const url = new URL(request.url);
     const html = (body) => new Response(body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     if (url.pathname === '/health') {
-      return Response.json({ ok: true, app: 'hand-endless-maze', levels: ['L01', 'L02', 'L09', 'L19', 'MULTI'] });
+      return Response.json({ ok: true, app: 'hand-endless-maze', levels: ['L01', 'L02', 'L09', 'L12', 'L13', 'L19', 'MULTI'] });
     }
     if (url.pathname === '/' || url.pathname === '/l19') return html(HUB_HTML);
     if (url.pathname === '/l02') return html(L02_HTML);
     if (url.pathname === '/l09') return html(L09_HTML);
+    if (url.pathname === '/l12') return html(L12_HTML);
+    if (url.pathname === '/l13') return html(L13_HTML);
     if (url.pathname === '/multi') return html(MULTI_HTML);
     if (url.pathname.startsWith('/api/room/')) {
-      const parts = url.pathname.split('/');
-      const room = (parts[3] || 'main').slice(0, 24);
-      const stub = env.MAZE_DO.get(env.MAZE_DO.idFromName('room-' + room));
-      return stub.fetch(request);
+      const room = (url.pathname.split('/')[3] || 'main').slice(0, 24);
+      return env.MAZE_DO.get(env.MAZE_DO.idFromName('room-' + room)).fetch(request);
+    }
+    if (url.pathname.startsWith('/api/auction/')) {
+      const room = (url.pathname.split('/')[3] || 'pit').slice(0, 24);
+      return env.MAZE_DO.get(env.MAZE_DO.idFromName('auction-' + room)).fetch(request);
     }
     if (url.pathname.startsWith('/api/')) {
       const stub = env.MAZE_DO.get(env.MAZE_DO.idFromName('global-v1'));

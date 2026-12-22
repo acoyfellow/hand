@@ -84,6 +84,8 @@ export const HUB_HTML = `<!doctype html>
       </div>
       <a class="btn" href="#leaderboard">INSPECT RECEIPTS ↓</a>
     </div>
+    <div class="card"><div><span class="badge live">L12 · CONCURRENT OPS</span><h2>MULTIPLEXER</h2><p>4 live streaming terminal panes firing concurrent P1 SLA alerts + decoy outage traps. Tests parallel triage.</p></div><a class="btn pri" href="/l12">PLAY L12 →</a></div>
+    <div class="card"><div><span class="badge sec">L13 · PvP MANY HANDS</span><h2>THE AUCTION</h2><p>Real-time Dutch descending clock &amp; English bidding wars over MazeDO WebSockets. Finite budget + margin profit.</p></div><a class="btn pri" href="/l13?room=pit">PLAY L13 →</a></div>
   </div>
 
   <div id="leaderboard">
@@ -94,6 +96,9 @@ export const HUB_HTML = `<!doctype html>
         <button class="tab" data-lvl="L01">L01 HELIX-9</button>
         <button class="tab" data-lvl="L02">L02 GRAVITY HERDER</button>
         <button class="tab" data-lvl="L09">L09 POISONED DESK</button>
+        <button class="tab" data-lvl="L12">L12 MULTIPLEXER</button>
+        <button class="tab" data-lvl="L13">L13 AUCTION</button>
+        <button class="tab" data-lvl="MULTI">MANY HANDS</button>
       </div>
     </div>
 
