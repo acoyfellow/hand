@@ -227,7 +227,7 @@ describe('Glance & Batch', () => {
     const hand = new Hand(dummyTransport, device, { model: 'clef', method: 'ax_text', tau: 0.5, riskTau: 1.01, injectionTau: 1.01, verify: false });
 
     const res = await hand.batch([
-      { kind: 'act', target: 'e3' },
+      { kind: 'act', target: 'e3', confirm: true },
       { kind: 'type', text: '8.25', into: 'e2' },
     ]);
     expect(res.ok).toBe(false);
