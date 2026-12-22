@@ -197,4 +197,57 @@ describe('Glance & Batch', () => {
     expect(out).toContain('Net 30');
     expect(stats().screenshots).toBe(0);
   });
+
+  test('pressKey and batch block Space/Enter activation keys without confirm (prevents Tab+Space risk bypass)', async () => {
+    const cands = makeFormCandidates(2);
+    const { device, stats } = fakeDevice(cands);
+    const hand = handOn(device);
+
+    const blockedDirect = await hand.pressKey('Space');
+    expect(blockedDirect).toContain('BLOCKED');
+    expect(stats().keys).toEqual([]);
+
+    const blockedBatch = await hand.batch([
+      { kind: 'key', key: 'Tab' },
+      { kind: 'key', key: 'Space' },
+    ]);
+    expect(blockedBatch.ok).toBe(false);
+    expect(blockedBatch.failedAt).toBe(1);
+    expect(blockedBatch.results.at(-1)).toContain('BLOCKED');
+    expect(stats().keys).toEqual(['Tab']);
+
+    const allowedConfirmed = await hand.batch([{ kind: 'key', key: 'Space', confirm: true }]);
+    expect(allowedConfirmed.ok).toBe(true);
+    expect(stats().keys).toEqual(['Tab', 'Space']);
+  });
+
+  test('batch rejects ref-addressed type/select after a layout-mutating act (prevents stale id mis-writes)', async () => {
+    const cands: Candidate[] = [...makeFormCandidates(2), { id: 'e3', backendNodeId: 3, role: 'button', name: 'Add line', x: 40, y: 180, w: 120, h: 32 }];
+    const { device, stats } = fakeDevice(cands);
+    const hand = new Hand(dummyTransport, device, { model: 'clef', method: 'ax_text', tau: 0.5, riskTau: 1.01, injectionTau: 1.01, verify: false });
+
+    const res = await hand.batch([
+      { kind: 'act', target: 'e3' },
+      { kind: 'type', text: '8.25', into: 'e2' },
+    ]);
+    expect(res.ok).toBe(false);
+    expect(res.failedAt).toBe(1);
+    expect(res.results.at(-1)).toContain('STALE_REF');
+    expect(stats().values.e2).toBeUndefined();
+  });
+
+  test('batch stops immediately when act returns STALE_REF', async () => {
+    const cands = makeFormCandidates(2);
+    const { device, stats } = fakeDevice(cands);
+    const hand = handOn(device);
+    hand.act = async () => 'STALE_REF: [e2] changed role';
+
+    const res = await hand.batch([
+      { kind: 'act', target: 'e2' },
+      { kind: 'type', text: 'Should not run' },
+    ]);
+    expect(res.ok).toBe(false);
+    expect(res.failedAt).toBe(0);
+    expect(stats().values).toEqual({});
+  });
 });

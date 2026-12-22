@@ -56,7 +56,7 @@ export interface Device extends Screen {
 export type BatchStep =
   | { readonly kind: 'type'; readonly text: string; readonly into?: string }
   | { readonly kind: 'select'; readonly value: string; readonly into: string }
-  | { readonly kind: 'key'; readonly key: string }
+  | { readonly kind: 'key'; readonly key: string; readonly confirm?: boolean }
   | { readonly kind: 'act'; readonly target: string; readonly confirm?: boolean }
   | { readonly kind: 'wait'; readonly ms: number };
 
@@ -1075,10 +1075,22 @@ export class Hand {
     });
   }
 
-  async pressKey(key: string): Promise<string> {
+  async pressKey(key: string, confirm = false): Promise<string> {
     const t0 = performance.now();
     if (!this.d.pressKey) {
       return this.log({ tool: 'key', args: { key }, result: 'This device does not support pressKey.', costUsd: 0, ms: performance.now() - t0 });
+    }
+    const norm = key.trim().toLowerCase();
+    const isActivationKey = norm === 'enter' || norm === 'return' || norm === 'space' || norm === ' ';
+    if (isActivationKey && !confirm) {
+      return this.log({
+        tool: 'key',
+        args: { key },
+        result: `BLOCKED: pressing "${key}" can activate a focused risky control (e.g. Post/Submit/Delete). Pass confirm=true or use act() on the control.`,
+        blocked: true,
+        costUsd: 0,
+        ms: performance.now() - t0,
+      });
     }
     await this.d.pressKey(key);
     return this.log({ tool: 'key', args: { key }, result: `Pressed ${key}.`, costUsd: 0, ms: performance.now() - t0 });
@@ -1135,6 +1147,7 @@ export class Hand {
     const results: string[] = [];
     let cachedCandidates: Candidate[] | undefined;
     let dirty = false;
+    let layoutMutated = false;
 
     const getCandidates = async (): Promise<Candidate[]> => {
       if (!cachedCandidates) cachedCandidates = await this.d.candidates();
@@ -1161,6 +1174,14 @@ export class Hand {
       }
 
       if (step.kind === 'key') {
+        const norm = step.key.trim().toLowerCase();
+        const isActivationKey = norm === 'enter' || norm === 'return' || norm === 'space' || norm === ' ';
+        if (isActivationKey && !step.confirm) {
+          const msg = `BLOCKED at step ${i}: pressing "${step.key}" can activate a focused risky control. Pass confirm: true or use act().`;
+          results.push(msg);
+          this.log({ tool: 'batch', args: { steps: steps.length }, result: msg, blocked: true, costUsd: 0, ms: performance.now() - t0 });
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
         if (!this.d.pressKey) {
           const msg = `Step ${i} failed: device does not support pressKey.`;
           results.push(msg);
@@ -1185,6 +1206,11 @@ export class Hand {
           continue;
         }
         if (isRef(step.into)) {
+          if (layoutMutated) {
+            const msg = `STALE_REF at step ${i}: ref ${step.into} cannot be reused after a layout-changing act; re-outline first.`;
+            results.push(msg);
+            return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+          }
           const cands = await getCandidates();
           const chosen = resolveByRef(cands, step.into);
           if (!chosen) {
@@ -1199,7 +1225,7 @@ export class Hand {
         }
         const out = await this.type(step.text, step.into);
         results.push(out);
-        if (/^(?:DENIED|UNSURE|BLOCKED|No text fields|Stale ref)/i.test(out)) {
+        if (/^(?:DENIED|UNSURE|BLOCKED|No text fields|STALE[_ ]REF|ERROR)/i.test(out)) {
           return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
         }
         cachedCandidates = undefined;
@@ -1209,6 +1235,11 @@ export class Hand {
 
       if (step.kind === 'select') {
         if (isRef(step.into)) {
+          if (layoutMutated) {
+            const msg = `STALE_REF at step ${i}: dropdown ref ${step.into} cannot be reused after a layout-changing act; re-outline first.`;
+            results.push(msg);
+            return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+          }
           const cands = await getCandidates();
           const chosen = resolveByRef(cands, step.into);
           if (!chosen) {
@@ -1228,7 +1259,7 @@ export class Hand {
         }
         const out = await this.select(step.value, step.into);
         results.push(out);
-        if (/^(?:UNSURE|Could not set|No dropdowns|Stale ref)/i.test(out)) {
+        if (/^(?:UNSURE|Could not set|No dropdowns|STALE[_ ]REF|ERROR)/i.test(out)) {
           return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
         }
         cachedCandidates = undefined;
@@ -1244,7 +1275,8 @@ export class Hand {
         const out = await this.act(step.target, Boolean(step.confirm));
         results.push(out);
         cachedCandidates = undefined;
-        if (/^(?:BLOCKED|DENIED|UNSURE|STOP|Stale ref)/i.test(out)) {
+        layoutMutated = true;
+        if (/^(?:BLOCKED|DENIED|UNSURE|STOP|STALE[_ ]REF|ERROR)/i.test(out)) {
           return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
         }
       }
