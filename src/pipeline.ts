@@ -6,6 +6,7 @@ export type StepReversibility = 'reversible' | 'commit_barrier';
 
 export type PipelineStep = BatchStep & {
   readonly barrier?: boolean;
+  readonly reversible?: boolean;
   readonly label?: string;
 };
 
@@ -20,6 +21,7 @@ export interface AppliedEvent {
   readonly step: PipelineStep;
   readonly atMs: number;
   readonly result: string;
+  readonly ok: boolean;
 }
 
 export interface PipelineBlackboard {
@@ -28,6 +30,7 @@ export interface PipelineBlackboard {
   readonly observations: Record<string, string>;
   readonly applied: AppliedEvent[];
   readonly patchesApplied: AppliedEvent[];
+  readonly failedSteps: AppliedEvent[];
   readonly heldAtBarrier: PipelineStep[];
   barrierReleased: boolean;
   s2Verdict?: S2Verdict;
@@ -40,6 +43,7 @@ export interface SpeculativePipelineResult {
   readonly barrierReleased: boolean;
   readonly patchesApplied: number;
   readonly heldSteps: number;
+  readonly failureReason?: string;
   readonly verdict: S2Verdict;
   readonly blackboard: PipelineBlackboard;
 }
@@ -49,13 +53,28 @@ const COMMIT_BARRIER_TARGET_RE =
 
 const ACTIVATION_KEYS = new Set(['enter', 'return', 'space', ' ']);
 
+const BARE_REF_RE = /^e\d+$/i;
+
+const FAILURE_RESULT_RE =
+  /^(?:BLOCKED|DENIED|UNSURE|STOP|STALE[_ ]REF|ERROR|SKIPPED|Step \d+ failed|Could not|No text fields|No dropdowns|This device does not support)/i;
+
+export function isFailureResult(result: string): boolean {
+  return FAILURE_RESULT_RE.test(result.trim());
+}
+
 export function classifyStep(step: PipelineStep): StepReversibility {
   if (step.barrier) return 'commit_barrier';
   if (step.kind === 'key') {
     return ACTIVATION_KEYS.has(step.key.trim().toLowerCase()) ? 'commit_barrier' : 'reversible';
   }
   if (step.kind === 'act') {
-    const target = `${step.label ?? ''} ${step.target}`;
+    const label = (step.label ?? '').trim();
+    // Fail-closed: a bare ref like "e15" with no label could be "Post bill".
+    // Require either an explicit reversible: true or a non-destructive semantic label.
+    if (!label && BARE_REF_RE.test(step.target.trim()) && !step.reversible) {
+      return 'commit_barrier';
+    }
+    const target = `${label} ${step.target}`;
     return COMMIT_BARRIER_TARGET_RE.test(target) ? 'commit_barrier' : 'reversible';
   }
   return 'reversible';
@@ -76,7 +95,8 @@ export interface SpeculativePipelineOptions {
  *  - S0 fires zero-regret reversible actions immediately (minimizing Time to First Action).
  *  - S1 streams form-fill bursts concurrently via Hand.batch().
  *  - S2 runs asynchronously in parallel; its surgical patches overwrite speculative mistakes
- *    before the Hard Commit Barrier, which ONLY releases irreversible actions when S2 approves.
+ *    before the Hard Commit Barrier, which ONLY releases irreversible actions when S2 approves
+ *    and every preceding burst/patch/commit step succeeded.
  */
 export async function runSpeculativePipeline(opts: SpeculativePipelineOptions): Promise<SpeculativePipelineResult> {
   const startedAt = performance.now();
@@ -86,28 +106,33 @@ export async function runSpeculativePipeline(opts: SpeculativePipelineOptions): 
     observations: {},
     applied: [],
     patchesApplied: [],
+    failedSteps: [],
     heldAtBarrier: [],
     barrierReleased: false,
   };
 
   let execChain: Promise<void> = Promise.resolve();
 
-  const enqueueStep = (layer: PipelineLayer, step: PipelineStep, isPatch = false): Promise<void> => {
+  const enqueueStep = (layer: PipelineLayer, step: PipelineStep, isPatch = false): Promise<AppliedEvent | null> => {
     const rev = classifyStep(step);
     if (layer !== 's2' && rev === 'commit_barrier') {
       bb.heldAtBarrier.push(step);
-      return Promise.resolve();
+      return Promise.resolve(null);
     }
+    let recorded: AppliedEvent | null = null;
     const next = execChain.then(async () => {
       const result = await executeOne(opts.hand, step, layer === 's2');
       const atMs = performance.now() - startedAt;
       if (bb.ttfaMs === undefined) bb.ttfaMs = atMs;
-      const ev: AppliedEvent = { layer, step, atMs, result };
+      const ok = !isFailureResult(result);
+      const ev: AppliedEvent = { layer, step, atMs, result, ok };
       bb.applied.push(ev);
       if (isPatch) bb.patchesApplied.push(ev);
+      if (!ok) bb.failedSteps.push(ev);
+      recorded = ev;
     });
     execChain = next.catch(() => {});
-    return next;
+    return next.then(() => recorded);
   };
 
   // Launch S2 critic immediately in parallel so it overlaps with S0 + S1.
@@ -128,7 +153,12 @@ export async function runSpeculativePipeline(opts: SpeculativePipelineOptions): 
         const atMs = performance.now() - startedAt;
         if (bb.ttfaMs === undefined) bb.ttfaMs = atMs;
         chunk.forEach((step, idx) => {
-          bb.applied.push({ layer, step, atMs, result: batchRes.results[idx] ?? 'ok' });
+          const hasResult = idx < batchRes.results.length;
+          const result = hasResult ? (batchRes.results[idx] ?? 'ERROR: empty result') : 'SKIPPED_AFTER_BATCH_FAILURE';
+          const ok = hasResult && !isFailureResult(result) && (batchRes.failedAt === undefined || idx < batchRes.failedAt);
+          const ev: AppliedEvent = { layer, step, atMs, result, ok };
+          bb.applied.push(ev);
+          if (!ok) bb.failedSteps.push(ev);
         });
       });
       execChain = next.catch(() => {});
@@ -147,13 +177,11 @@ export async function runSpeculativePipeline(opts: SpeculativePipelineOptions): 
         continue;
       }
       reversibleBurst.push(step);
-      // Flush immediately on layout-changing acts so subsequent steps see settled DOM.
       if (step.kind === 'act') await flushBurst();
     }
     await flushBurst();
   };
 
-  // Run S0 immediately; S1 runs right alongside S0 sharing the ordered execution queue.
   const producers: Promise<void>[] = [drain('s0', opts.s0(bb))];
   if (opts.s1) producers.push(drain('s1', opts.s1(bb)));
 
@@ -164,26 +192,84 @@ export async function runSpeculativePipeline(opts: SpeculativePipelineOptions): 
   const verdict = await s2Promise;
   bb.s2Verdict = verdict;
 
+  if (!verdict.approved) {
+    return {
+      ok: false,
+      ttfaMs: bb.ttfaMs,
+      totalMs: performance.now() - startedAt,
+      barrierReleased: false,
+      patchesApplied: bb.patchesApplied.length,
+      heldSteps: bb.heldAtBarrier.length,
+      failureReason: verdict.reason ?? 'S2 rejected commit barrier',
+      verdict,
+      blackboard: bb,
+    };
+  }
+
+  // Apply S2 patches first; abort immediately if any patch fails so we never commit broken state.
   if (verdict.patches?.length) {
     for (const patch of verdict.patches) {
-      await enqueueStep('s2', patch, true);
+      const ev = await enqueueStep('s2', patch, true);
+      if (ev && !ev.ok) {
+        return {
+          ok: false,
+          ttfaMs: bb.ttfaMs,
+          totalMs: performance.now() - startedAt,
+          barrierReleased: false,
+          patchesApplied: bb.patchesApplied.length,
+          heldSteps: bb.heldAtBarrier.length,
+          failureReason: `S2 patch failed: ${ev.result}`,
+          verdict,
+          blackboard: bb,
+        };
+      }
     }
     await execChain;
   }
 
-  if (verdict.approved && bb.heldAtBarrier.length) {
+  // If S0/S1 had unrecovered failures and S2 provided no patches to repair them, refuse commit.
+  if (bb.failedSteps.length > 0 && !verdict.patches?.length) {
+    const firstErr = bb.failedSteps[0]?.result ?? 'S0/S1 step failed';
+    return {
+      ok: false,
+      ttfaMs: bb.ttfaMs,
+      totalMs: performance.now() - startedAt,
+      barrierReleased: false,
+      patchesApplied: bb.patchesApplied.length,
+      heldSteps: bb.heldAtBarrier.length,
+      failureReason: `Commit barrier held due to unrecovered S0/S1 failure: ${firstErr}`,
+      verdict,
+      blackboard: bb,
+    };
+  }
+
+  // Execute commit barrier steps sequentially, halting immediately on the first failed commit step.
+  if (bb.heldAtBarrier.length) {
     bb.barrierReleased = true;
     for (const commitStep of bb.heldAtBarrier) {
       const confirmed: PipelineStep = commitStep.kind === 'act' || commitStep.kind === 'key' ? { ...commitStep, confirm: true } : commitStep;
-      await enqueueStep('s2', confirmed, false);
+      const ev = await enqueueStep('s2', confirmed, false);
+      if (ev && !ev.ok) {
+        return {
+          ok: false,
+          ttfaMs: bb.ttfaMs,
+          totalMs: performance.now() - startedAt,
+          barrierReleased: true,
+          patchesApplied: bb.patchesApplied.length,
+          heldSteps: bb.heldAtBarrier.length,
+          failureReason: `Commit step failed: ${ev.result}`,
+          verdict,
+          blackboard: bb,
+        };
+      }
     }
     await execChain;
-  } else if (verdict.approved && !bb.heldAtBarrier.length) {
+  } else {
     bb.barrierReleased = true;
   }
 
   return {
-    ok: verdict.approved,
+    ok: true,
     ttfaMs: bb.ttfaMs,
     totalMs: performance.now() - startedAt,
     barrierReleased: bb.barrierReleased,
@@ -204,12 +290,12 @@ async function executeOne(
   if (step.kind === 'type') {
     if (!step.into) return hand.typeFocused(step.text);
     const res = await hand.batch([step]);
-    return res.results[0] ?? 'typed';
+    return res.results[0] ?? 'ERROR: batch type returned no result';
   }
   if (step.kind === 'select') {
     const res = await hand.batch([step]);
-    return res.results[0] ?? 'selected';
+    return res.results[0] ?? 'ERROR: batch select returned no result';
   }
   const res = await hand.batch([step]);
-  return res.results[0] ?? 'ok';
+  return res.results[0] ?? 'ERROR: batch step returned no result';
 }
