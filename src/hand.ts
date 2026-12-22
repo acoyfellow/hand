@@ -28,6 +28,8 @@ export interface Device extends Screen {
   press?(c: Candidate): Promise<void>;
   pointerClick?(c: Candidate): Promise<boolean>;
   typeInto(c: Candidate, text: string): Promise<void>;
+  typeFocused?(text: string): Promise<void>;
+  pressKey?(key: string): Promise<void>;
   insertAtCursor?(c: Candidate, text: string): Promise<void>;
   setValue(c: Candidate, value: string): Promise<boolean>;
   settle(): Promise<void>;
@@ -49,6 +51,22 @@ export interface Device extends Screen {
   readFile?(path: string): Promise<{ ok: boolean; content?: string; error?: string }>;
   writeFile?(path: string, content: string): Promise<{ ok: boolean; error?: string }>;
   navigate?(url: string): Promise<{ sessionId: string; result: string }>;
+}
+
+export type BatchStep =
+  | { readonly kind: 'type'; readonly text: string; readonly into?: string }
+  | { readonly kind: 'select'; readonly value: string; readonly into: string }
+  | { readonly kind: 'key'; readonly key: string }
+  | { readonly kind: 'act'; readonly target: string; readonly confirm?: boolean }
+  | { readonly kind: 'wait'; readonly ms: number };
+
+export interface BatchResult {
+  readonly ok: boolean;
+  readonly completed: number;
+  readonly total: number;
+  readonly results: readonly string[];
+  readonly failedAt?: number;
+  readonly ms: number;
 }
 
 export interface TextEditResult {
@@ -1026,7 +1044,7 @@ export class Hand {
     const t0 = performance.now();
     const boxes = (await this.d.candidates()).filter((c) => c.role === 'combobox' || c.role === 'listbox');
     if (!boxes.length) return this.log({ tool: 'select', args: { value, into }, result: 'No dropdowns on screen.', costUsd: 0, ms: performance.now() - t0 });
-    const shot = await this.d.screenshot();
+    const shot = isRef(into) ? '' : await this.d.screenshot();
     let chose: Awaited<ReturnType<Hand['choose']>>;
     try {
       chose = await this.choose(isRef(into) ? into : `Choose an option in ${into}`, boxes, shot);
@@ -1055,6 +1073,193 @@ export class Hand {
       costUsd: pick.costUsd,
       ms: performance.now() - t0,
     });
+  }
+
+  async pressKey(key: string): Promise<string> {
+    const t0 = performance.now();
+    if (!this.d.pressKey) {
+      return this.log({ tool: 'key', args: { key }, result: 'This device does not support pressKey.', costUsd: 0, ms: performance.now() - t0 });
+    }
+    await this.d.pressKey(key);
+    return this.log({ tool: 'key', args: { key }, result: `Pressed ${key}.`, costUsd: 0, ms: performance.now() - t0 });
+  }
+
+  async typeFocused(text: string): Promise<string> {
+    const t0 = performance.now();
+    const denied = deniedText(text);
+    if (denied) {
+      return this.log({
+        tool: 'type',
+        args: { text, into: 'focused' },
+        result: `DENIED: ${denied}. Hand never types this.`,
+        blocked: true,
+        costUsd: 0,
+        ms: performance.now() - t0,
+      });
+    }
+    if (!this.d.typeFocused) {
+      return this.log({
+        tool: 'type',
+        args: { text, into: 'focused' },
+        result: 'This device does not support focused typing.',
+        costUsd: 0,
+        ms: performance.now() - t0,
+      });
+    }
+    await this.d.typeFocused(text);
+    return this.log({ tool: 'type', args: { text, into: 'focused' }, result: `Typed into focused field.`, costUsd: 0, ms: performance.now() - t0 });
+  }
+
+  /**
+   * Glance & Batch: run a sequence of form-fill / keyboard / click steps in one burst
+   * with upfront safety checks, a single cached candidate scan across ref-targeted fields,
+   * and one settle at the end (or around layout-mutating acts).
+   */
+  async batch(steps: readonly BatchStep[]): Promise<BatchResult> {
+    const t0 = performance.now();
+    if (!steps.length) return { ok: true, completed: 0, total: 0, results: [], ms: 0 };
+
+    // 1. Upfront safety check: never partially fill a form if a later step contains denied text.
+    for (let i = 0; i < steps.length; i++) {
+      const s = steps[i];
+      if (s?.kind === 'type') {
+        const denied = deniedText(s.text);
+        if (denied) {
+          const msg = `DENIED at step ${i}: ${denied}. Hand never types this.`;
+          this.log({ tool: 'batch', args: { steps: steps.length }, result: msg, blocked: true, costUsd: 0, ms: performance.now() - t0 });
+          return { ok: false, completed: 0, total: steps.length, results: [msg], failedAt: i, ms: performance.now() - t0 };
+        }
+      }
+    }
+
+    const results: string[] = [];
+    let cachedCandidates: Candidate[] | undefined;
+    let dirty = false;
+
+    const getCandidates = async (): Promise<Candidate[]> => {
+      if (!cachedCandidates) cachedCandidates = await this.d.candidates();
+      return cachedCandidates;
+    };
+
+    const resolveByRef = (cands: readonly Candidate[], ref: string): Candidate | undefined => {
+      const want = ref
+        .trim()
+        .replace(/^\[|\]$/g, '')
+        .toLowerCase();
+      return cands.find((c) => c.id.toLowerCase() === want);
+    };
+
+    for (let i = 0; i < steps.length; i++) {
+      const step = steps[i];
+      if (!step) continue;
+
+      if (step.kind === 'wait') {
+        const ms = Math.max(0, Math.min(step.ms, 5000));
+        await new Promise((r) => setTimeout(r, ms));
+        results.push(`Waited ${ms}ms.`);
+        continue;
+      }
+
+      if (step.kind === 'key') {
+        if (!this.d.pressKey) {
+          const msg = `Step ${i} failed: device does not support pressKey.`;
+          results.push(msg);
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        await this.d.pressKey(step.key);
+        dirty = true;
+        results.push(`Pressed ${step.key}.`);
+        continue;
+      }
+
+      if (step.kind === 'type') {
+        if (!step.into) {
+          if (!this.d.typeFocused) {
+            const msg = `Step ${i} failed: device does not support focused typing without target.`;
+            results.push(msg);
+            return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+          }
+          await this.d.typeFocused(step.text);
+          dirty = true;
+          results.push(`Typed into focused field.`);
+          continue;
+        }
+        if (isRef(step.into)) {
+          const cands = await getCandidates();
+          const chosen = resolveByRef(cands, step.into);
+          if (!chosen) {
+            const msg = `Step ${i} failed: ref ${step.into} not found on screen.`;
+            results.push(msg);
+            return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+          }
+          await this.d.typeInto(chosen, step.text);
+          dirty = true;
+          results.push(`Typed into ${describe(chosen)}.`);
+          continue;
+        }
+        const out = await this.type(step.text, step.into);
+        results.push(out);
+        if (/^(?:DENIED|UNSURE|BLOCKED|No text fields|Stale ref)/i.test(out)) {
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        cachedCandidates = undefined;
+        dirty = false;
+        continue;
+      }
+
+      if (step.kind === 'select') {
+        if (isRef(step.into)) {
+          const cands = await getCandidates();
+          const chosen = resolveByRef(cands, step.into);
+          if (!chosen) {
+            const msg = `Step ${i} failed: dropdown ref ${step.into} not found on screen.`;
+            results.push(msg);
+            return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+          }
+          const ok = await this.d.setValue(chosen, step.value);
+          if (!ok) {
+            const msg = `Step ${i} failed: could not set ${describe(chosen)} to "${step.value}".`;
+            results.push(msg);
+            return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+          }
+          dirty = true;
+          results.push(`Set ${describe(chosen)} to "${step.value}".`);
+          continue;
+        }
+        const out = await this.select(step.value, step.into);
+        results.push(out);
+        if (/^(?:UNSURE|Could not set|No dropdowns|Stale ref)/i.test(out)) {
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        cachedCandidates = undefined;
+        dirty = false;
+        continue;
+      }
+
+      if (step.kind === 'act') {
+        if (dirty) {
+          await this.d.settle();
+          dirty = false;
+        }
+        const out = await this.act(step.target, Boolean(step.confirm));
+        results.push(out);
+        cachedCandidates = undefined;
+        if (/^(?:BLOCKED|DENIED|UNSURE|STOP|Stale ref)/i.test(out)) {
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+      }
+    }
+
+    if (dirty) await this.d.settle();
+    const ms = performance.now() - t0;
+    this.log({
+      tool: 'batch',
+      args: { steps: steps.length },
+      result: `Ran ${steps.length}/${steps.length} batch steps in ${Math.round(ms)}ms.`,
+      costUsd: 0,
+      ms,
+    });
+    return { ok: true, completed: steps.length, total: steps.length, results, ms };
   }
 
   async look(question: string): Promise<string> {

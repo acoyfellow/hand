@@ -10,6 +10,9 @@ export type StreamAction =
   | { readonly kind: 'type'; readonly text: string; readonly into?: string }
   | { readonly kind: 'select'; readonly value: string; readonly into: string }
   | { readonly kind: 'enter' }
+  | { readonly kind: 'tab' }
+  | { readonly kind: 'shift_tab' }
+  | { readonly kind: 'key'; readonly key: string }
   | { readonly kind: 'swipe'; readonly direction: SwipeDir }
   | { readonly kind: 'home' }
   | { readonly kind: 'open'; readonly app: string }
@@ -18,7 +21,24 @@ export type StreamAction =
   | { readonly kind: 'say'; readonly text: string }
   | { readonly kind: 'done'; readonly summary: string };
 
-const KEYWORDS = ['tap_xy', 'tap', 'act', 'type', 'select', 'enter', 'swipe', 'home', 'open', 'wait', 'confirm', 'say', 'done'] as const;
+const KEYWORDS = [
+  'tap_xy',
+  'tap',
+  'act',
+  'type',
+  'select',
+  'shift_tab',
+  'tab',
+  'key',
+  'enter',
+  'swipe',
+  'home',
+  'open',
+  'wait',
+  'confirm',
+  'say',
+  'done',
+] as const;
 const TEXT_ACTIONS = new Set(['type', 'select', 'say', 'open', 'confirm', 'done']);
 const TEXT_INPUT_ROLES = new Set(['textbox', 'searchbox', 'combobox', 'textfield', 'textview', 'searchfield', 'securetextfield']);
 
@@ -83,6 +103,9 @@ export function parseActionLine(raw: string): StreamAction | undefined {
   }
 
   if (cmd === 'enter') return { kind: 'enter' };
+  if (cmd === 'tab') return { kind: 'tab' };
+  if (cmd === 'shift_tab') return { kind: 'shift_tab' };
+  if (cmd === 'key') return rest ? { kind: 'key', key: rest.split(/\s+/)[0] ?? rest } : undefined;
   if (cmd === 'home') return { kind: 'home' };
 
   if (cmd === 'swipe') {
@@ -227,7 +250,16 @@ export type ScreenTrust = 'asObserved' | 'focusOnly' | 'unknown';
 export function permitsAction(trust: ScreenTrust, action: StreamAction): boolean {
   if (action.kind === 'say' || action.kind === 'done') return true;
   if (trust === 'asObserved') return true;
-  if (trust === 'focusOnly') return action.kind === 'type' || action.kind === 'enter' || action.kind === 'wait' || action.kind === 'confirm';
+  if (trust === 'focusOnly')
+    return (
+      action.kind === 'type' ||
+      action.kind === 'tab' ||
+      action.kind === 'shift_tab' ||
+      action.kind === 'key' ||
+      action.kind === 'enter' ||
+      action.kind === 'wait' ||
+      action.kind === 'confirm'
+    );
   return false;
 }
 
@@ -242,6 +274,8 @@ export function nextScreenTrust(trust: ScreenTrust, action: StreamAction, candid
   if (action.kind === 'wait' || action.kind === 'confirm' || action.kind === 'say' || action.kind === 'done') return trust;
   if (action.kind === 'type') return action.into ? trust : 'focusOnly';
   if (action.kind === 'select') return trust;
+  if (action.kind === 'tab' || action.kind === 'shift_tab') return 'focusOnly';
+  if (action.kind === 'key') return action.key.toLowerCase() === 'tab' || action.key.toLowerCase() === 'shift+tab' ? 'focusOnly' : 'unknown';
   if (action.kind === 'enter' || action.kind === 'swipe' || action.kind === 'home' || action.kind === 'open') return 'unknown';
   if (action.kind === 'act') {
     const c = resolveCandidate(action.target, candidates);
@@ -285,6 +319,8 @@ export function buildActionPrompt(coordinates: CoordinateSystem = 'pixels'): str
     `tap_xy <x> <y>          ${pointDesc}`,
     'type "<text>" <id>      replace field [id] with text (e.g. type "Dana" e4)',
     'select "<value>" <id>   choose dropdown option in [id] (e.g. select "German" e5)',
+    'tab / shift_tab         move focus to next / previous form field (chain with type "<text>")',
+    'key <name>              press a single key (e.g. key Escape, key Backspace)',
     'enter                   press Return / Submit',
     'confirm "<what>"        announce a destructive action right before running it',
     'done "<few words>"      task is complete',
@@ -528,7 +564,7 @@ export interface StreamExecResult {
 }
 
 export async function executeStreamActions(
-  hand: Pick<Hand, 'act' | 'type' | 'select'>,
+  hand: Pick<Hand, 'act' | 'type' | 'select'> & Partial<Pick<Hand, 'pressKey' | 'typeFocused'>>,
   stream: AsyncIterable<string>,
   candidates: readonly Candidate[],
   opts: {
@@ -536,6 +572,7 @@ export async function executeStreamActions(
     coordinates?: CoordinateSystem;
     onPointTap?: (x: number, y: number) => Promise<string>;
     onEnter?: () => Promise<string>;
+    onKey?: (key: string) => Promise<string>;
     onSay?: (text: string) => void;
     allowConfirmed?: boolean;
   } = {},
@@ -580,9 +617,19 @@ export async function executeStreamActions(
       result = await hand.act(target, confirm);
       lastTarget = target;
     } else if (action.kind === 'type') {
-      const target = action.into ?? lastTarget ?? '';
-      result = await hand.type(action.text, target);
-      if (action.into) lastTarget = action.into;
+      if (!action.into && trust === 'focusOnly' && hand.typeFocused) {
+        result = await hand.typeFocused(action.text);
+      } else {
+        const target = action.into ?? lastTarget ?? '';
+        result = await hand.type(action.text, target);
+        if (action.into) lastTarget = action.into;
+      }
+    } else if (action.kind === 'tab') {
+      result = opts.onKey ? await opts.onKey('Tab') : hand.pressKey ? await hand.pressKey('Tab') : 'tab ignored';
+    } else if (action.kind === 'shift_tab') {
+      result = opts.onKey ? await opts.onKey('Shift+Tab') : hand.pressKey ? await hand.pressKey('Shift+Tab') : 'shift_tab ignored';
+    } else if (action.kind === 'key') {
+      result = opts.onKey ? await opts.onKey(action.key) : hand.pressKey ? await hand.pressKey(action.key) : `key ${action.key} ignored`;
     } else if (action.kind === 'select') {
       result = await hand.select(action.value, action.into);
       lastTarget = action.into;

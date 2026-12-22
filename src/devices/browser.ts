@@ -336,6 +336,62 @@ export async function browserSetValue(cdp: Cdp, c: Candidate, value: string): Pr
   return (await callOn(cdp, c.backendNodeId, SET_VALUE, [value])) === true;
 }
 
+const KEY_MAP: Record<string, { key: string; code: string; keyCode: number; modifiers?: number }> = {
+  tab: { key: 'Tab', code: 'Tab', keyCode: 9 },
+  'shift+tab': { key: 'Tab', code: 'Tab', keyCode: 9, modifiers: 8 },
+  shift_tab: { key: 'Tab', code: 'Tab', keyCode: 9, modifiers: 8 },
+  enter: { key: 'Enter', code: 'Enter', keyCode: 13 },
+  return: { key: 'Enter', code: 'Enter', keyCode: 13 },
+  escape: { key: 'Escape', code: 'Escape', keyCode: 27 },
+  esc: { key: 'Escape', code: 'Escape', keyCode: 27 },
+  backspace: { key: 'Backspace', code: 'Backspace', keyCode: 8 },
+  delete: { key: 'Delete', code: 'Delete', keyCode: 46 },
+  space: { key: ' ', code: 'Space', keyCode: 32 },
+  arrowup: { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38 },
+  up: { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38 },
+  arrowdown: { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40 },
+  down: { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40 },
+  arrowleft: { key: 'ArrowLeft', code: 'ArrowLeft', keyCode: 37 },
+  left: { key: 'ArrowLeft', code: 'ArrowLeft', keyCode: 37 },
+  arrowright: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 },
+  right: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 },
+};
+
+export async function browserPressKey(cdp: Cdp, rawKey: string): Promise<void> {
+  const norm = rawKey.trim().toLowerCase();
+  const spec = KEY_MAP[norm] ?? { key: rawKey, code: rawKey, keyCode: 0 };
+  const base = {
+    key: spec.key,
+    code: spec.code,
+    windowsVirtualKeyCode: spec.keyCode,
+    nativeVirtualKeyCode: spec.keyCode,
+    ...(spec.modifiers ? { modifiers: spec.modifiers } : {}),
+  };
+  await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...base });
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
+}
+
+export async function browserTypeFocused(cdp: Cdp, text: string): Promise<void> {
+  await evaluate(
+    cdp,
+    `(() => {
+      const el = document.activeElement;
+      if (!el) return false;
+      if ('select' in el && typeof el.select === 'function') { el.select(); return true; }
+      if (el.isContentEditable) {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+        return true;
+      }
+      return false;
+    })()`,
+  );
+  await cdp.send('Input.insertText', { text });
+}
+
 export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): Promise<Device> {
   await enableBrowser(cdp);
   let viewport = await viewportOf(cdp);
@@ -368,6 +424,8 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
     candidates: readCandidates,
     click: (point) => browserClick(cdp, point),
     typeInto: (c, text) => browserType(cdp, c, text),
+    typeFocused: (text) => browserTypeFocused(cdp, text),
+    pressKey: (key) => browserPressKey(cdp, key),
     setValue: (c, value) => browserSetValue(cdp, c, value),
     settle: async () => {
       if (adaptive) {
