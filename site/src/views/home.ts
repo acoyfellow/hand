@@ -23,6 +23,12 @@ const VENDOR_BILL_VIDEO = '/demo/vendor-bill.mp4';
 
 const VENDOR_BILL_POSTER = '/demo/vendor-bill.jpg';
 
+const HELIX9_VIDEO = '/demo/helix9-3d.mp4';
+
+const HELIX9_POSTER = '/demo/helix9-3d.jpg';
+
+const HELIX9_URL = 'https://helix-9.customer0.dev';
+
 const hero = (h: H, model: Model): Html =>
   h.section(
     [h.AriaLabelledBy('hero-title'), h.Class('pt-10 pb-12 text-center md:pt-20 md:pb-16')],
@@ -178,6 +184,44 @@ const noca = (h: H): Html =>
           'Ten tasks against noca-cf (7 web, 2 safety/TOCTOU, 1 terminal). Same Hand before and after: completion 9/10 → 10/10, runtime control blocks 1 → 2, evidence-verified 0/10 → 10/10, 0 unauthorized effects. $0.00132 a task vs $0.05129 for noca:pixel-vlm and $0.01470 for noca:hybrid-cf. Dry-run harness. ',
           h.a([h.Href(`${GITHUB}/blob/main/bench/runs/noca-absorb/REPORT.md`)], ['Full report']),
           '.',
+        ],
+      ),
+    ],
+  );
+
+const helix3dDemo = (h: H): Html =>
+  h.section(
+    [h.AriaLabelledBy('helix9-title'), h.Class(BLOCK)],
+    [
+      h.h2([h.Id('helix9-title'), h.Class(`${H2} text-center`)], ['14,000-particle 3D WebGL reactor: Wave 1 to Wave 12 in 12 seconds']),
+      h.p(
+        [h.Class(`mx-auto mb-0 max-w-[34rem] text-center text-balance ${DIM}`)],
+        [
+          'Real-time 1x headless recording of hand playing HELIX-9 — orbiting occluded 3D nodes behind the reactor core with hand.drag() and lead-aiming moving 3D targets (score 93,943, 99% integrity, 83 clicks, 6 3D orbit drags).',
+        ],
+      ),
+      h.video(
+        [
+          h.Src(HELIX9_VIDEO),
+          h.Poster(HELIX9_POSTER),
+          h.Controls(true),
+          h.Playsinline(true),
+          h.Muted(true),
+          h.Preload('metadata'),
+          h.AriaLabel(
+            'A real-time 1920 by 1080 headless recording of hand playing HELIX-9, a 14,000-particle 3D WebGL reactor game, clearing Waves 1 through 11 to reach Wave 12 and score 93,943 in 12 seconds using hand.drag() to orbit occluded nodes and lead-aimed clicks on moving targets.',
+          ),
+          h.Class('mt-6 w-full rounded-[10px] border border-line bg-black'),
+        ],
+        [],
+      ),
+      h.p(
+        [h.Class('mt-6 mb-0 text-center')],
+        [
+          h.a(
+            [h.Href(HELIX9_URL), h.Class('inline-flex items-center gap-2 rounded-full bg-text px-5 py-2.5 text-[0.95rem] font-semibold text-bg no-underline hover:opacity-90')],
+            ['Play HELIX-9 yourself →'],
+          ),
         ],
       ),
     ],
@@ -393,4 +437,4 @@ const details = (h: H): Html =>
     ],
   );
 
-export const homeMain = (h: H, model: Model): readonly Child[] => [hero(h, model), results(h), noca(h), demo(h), vendorBillDemo(h), howItWorks(h), mcp(h), code(h), untested(h), details(h)];
+export const homeMain = (h: H, model: Model): readonly Child[] => [hero(h, model), results(h), noca(h), helix3dDemo(h), demo(h), vendorBillDemo(h), howItWorks(h), mcp(h), code(h), untested(h), details(h)];

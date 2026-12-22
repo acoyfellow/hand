@@ -188,6 +188,7 @@ Ask a yes/no question about what is on screen now. Returns p(yes).
 - select(value: string, into: string): Promise<string> — Choose an option in a pop-up menu or list.
 - pressKey(key: string, confirm = false): Promise<string> — Send a key press to the active element. Activation keys (Enter, Space) are blocked unless confirm is true.
 - typeFocused(text: string): Promise<string> — Type directly into the currently focused field without resolving a target.
+- drag(from: { readonly x: number; readonly y: number }, to: { readonly x: number; readonly y: number }, opts?: DragOptions): Promise<string> — Smooth interpolated pointer drag between two screen coordinates (3D camera orbit, canvas panning, sliders).
 - batch(steps: readonly BatchStep[]): Promise<BatchResult> — Execute a burst of type, select, key, act, and wait steps in order; stops on STALE_REF, BLOCKED, or errors.
 - look(question: string): Promise<string> — Ask a yes or no question about a screenshot. Returns p(yes).
 - runCommand(command: string, opts?: { timeout?: number; cwd?: string; approvalId?: string; approvalNonce?: string }): Promise<string> — Run a shell command on the target's terminal lane. Dangerous commands are denied; risky ones need a bound approval.
@@ -238,6 +239,7 @@ One entry in hand.steps.
 What a device must do for Hand to drive it. Implement this to add a new platform.
   - candidates(): Promise<Candidate[]> — Everything on screen that can be acted on.
   - click(p: { x: number; y: number }): Promise<void> — Click a point. Only used in headed mode.
+  - drag(from: { x: number; y: number }, to: { x: number; y: number }, opts?: DragOptions)?: Promise<void> — Smooth interpolated pointer drag between two screen points (3D orbit, canvas pan, sliders).
   - press(c: Candidate)?: Promise<void> — Press a control through accessibility.
   - pointerClick(c: Candidate)?: Promise<boolean> — Click a control with the real pointer.
   - typeInto(c: Candidate, text: string): Promise<void> — Put text in a field.

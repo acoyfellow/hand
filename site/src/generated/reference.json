@@ -608,10 +608,16 @@
       "doc": ""
     },
     {
+      "name": "drag(from: { readonly x: number; readonly y: number }, to: { readonly x: number; readonly y: number }, opts?: DragOptions)",
+      "type": "Promise<string>",
+      "optional": false,
+      "doc": "Drag smoothly from one screen point to another (3D camera orbit, canvas pan, sliders)."
+    },
+    {
       "name": "batch(steps: readonly BatchStep[])",
       "type": "Promise<BatchResult>",
       "optional": false,
-      "doc": "Glance & Batch: run a sequence of form-fill / keyboard / click steps in one burst\nwith upfront safety checks, a single cached candidate scan across ref-targeted fields,\nand one settle at the end (or around layout-mutating acts)."
+      "doc": ""
     },
     {
       "name": "look(question: string)",
@@ -863,6 +869,12 @@
           "name": "click(p: { x: number; y: number })",
           "type": "Promise<void>",
           "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "drag(from: { x: number; y: number }, to: { x: number; y: number }, opts?: DragOptions)",
+          "type": "Promise<void>",
+          "optional": true,
           "doc": ""
         },
         {
