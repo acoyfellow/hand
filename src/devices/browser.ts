@@ -345,6 +345,31 @@ export async function browserDrag(cdp: Cdp, from: { x: number; y: number }, to: 
   await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: to.x, y: to.y, button, buttons: 0, clickCount: 1, modifiers });
 }
 
+export async function browserHoldDrag(cdp: Cdp, points: ReadonlyArray<{ readonly x: number; readonly y: number }>, opts: DragOptions = {}): Promise<void> {
+  if (points.length < 2) return;
+  const button = opts.button ?? 'left';
+  const buttons = button === 'right' ? 2 : button === 'middle' ? 4 : 1;
+  const modifiers = opts.modifiers ?? 0;
+  const segSteps = Math.max(2, Math.min(30, Math.round(opts.steps ?? 6)));
+  const totalSteps = segSteps * (points.length - 1);
+  const stepDelay = opts.durationMs && opts.durationMs > 0 ? Math.max(1, Math.round(opts.durationMs / totalSteps)) : 10;
+  const start = points[0]!;
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: start.x, y: start.y, modifiers });
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: start.x, y: start.y, button, buttons, clickCount: 1, modifiers });
+  for (let p = 0; p < points.length - 1; p++) {
+    const a = points[p]!;
+    const b = points[p + 1]!;
+    for (let i = 1; i <= segSteps; i++) {
+      const x = a.x + ((b.x - a.x) * i) / segSteps;
+      const y = a.y + ((b.y - a.y) * i) / segSteps;
+      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button, buttons, modifiers });
+      await wait(stepDelay);
+    }
+  }
+  const end = points[points.length - 1]!;
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: end.x, y: end.y, button, buttons: 0, clickCount: 1, modifiers });
+}
+
 export async function browserType(cdp: Cdp, c: Candidate, text: string): Promise<void> {
   const focused = await callOn(cdp, c.backendNodeId, FOCUS_AND_SELECT);
   if (focused !== true) await browserClick(cdp, center(c));
@@ -447,6 +472,7 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
     candidates: readCandidates,
     click: (point) => browserClick(cdp, point),
     drag: (from, to, dragOpts) => browserDrag(cdp, from, to, dragOpts),
+    holdDrag: (points, dragOpts) => browserHoldDrag(cdp, points, dragOpts),
     typeInto: (c, text) => browserType(cdp, c, text),
     typeFocused: (text) => browserTypeFocused(cdp, text),
     pressKey: (key) => browserPressKey(cdp, key),

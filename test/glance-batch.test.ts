@@ -342,4 +342,43 @@ describe('Glance & Batch', () => {
     expect(drags.length).toBe(2);
     expect(drags[1]?.to).toEqual({ x: 300, y: 220 });
   });
+
+  test('Hand.holdDrag and batch hold_drag stream through multiple waypoints', async () => {
+    const paths: Array<ReadonlyArray<{ readonly x: number; readonly y: number }>> = [];
+    const dev: Device = {
+      viewport: () => ({ width: 1920, height: 1080 }),
+      screenshot: async () => '',
+      marked: async () => '',
+      gridShot: async () => ({ img: '', cells: {} }),
+      candidates: async () => [],
+      click: async () => {},
+      holdDrag: async (pts) => {
+        paths.push(pts);
+      },
+      typeInto: async () => {},
+      setValue: async () => true,
+      settle: async () => {},
+    };
+    const hand = new Hand(async () => ({ status: 500, json: null, text: '' }), dev, {
+      model: 'clef-2',
+      method: 'ax_text',
+      tau: 0.5,
+      minMargin: 0.6,
+      riskTau: 0.5,
+      injectionTau: 0.5,
+      verify: false,
+      localMatch: true,
+    });
+    const pts = [
+      { x: 300, y: 200 },
+      { x: 600, y: 400 },
+      { x: 900, y: 650 },
+    ];
+    const msg = await hand.holdDrag(pts, { durationMs: 300, button: 'left' });
+    expect(msg).toContain('3 waypoints');
+    const burst = await hand.batch([{ kind: 'hold_drag', points: pts, durationMs: 250 }]);
+    expect(burst.ok).toBe(true);
+    expect(paths.length).toBe(2);
+    expect(paths[1]?.length).toBe(3);
+  });
 });

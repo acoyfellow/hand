@@ -33,6 +33,7 @@ export interface Device extends Screen {
   candidates(): Promise<Candidate[]>;
   click(p: { x: number; y: number }): Promise<void>;
   drag?(from: { x: number; y: number }, to: { x: number; y: number }, opts?: DragOptions): Promise<void>;
+  holdDrag?(points: ReadonlyArray<{ readonly x: number; readonly y: number }>, opts?: DragOptions): Promise<void>;
   press?(c: Candidate): Promise<void>;
   pointerClick?(c: Candidate): Promise<boolean>;
   typeInto(c: Candidate, text: string): Promise<void>;
@@ -70,6 +71,14 @@ export type BatchStep =
       readonly kind: 'drag';
       readonly from: { readonly x: number; readonly y: number };
       readonly to: { readonly x: number; readonly y: number };
+      readonly steps?: number;
+      readonly durationMs?: number;
+      readonly button?: 'left' | 'right' | 'middle';
+      readonly modifiers?: number;
+    }
+  | {
+      readonly kind: 'hold_drag';
+      readonly points: ReadonlyArray<{ readonly x: number; readonly y: number }>;
       readonly steps?: number;
       readonly durationMs?: number;
       readonly button?: 'left' | 'right' | 'middle';
@@ -1152,6 +1161,16 @@ export class Hand {
     return `Dragged (${Math.round(from.x)},${Math.round(from.y)}) -> (${Math.round(to.x)},${Math.round(to.y)}).`;
   }
 
+  /** Hold pointer down and stream continuously through multiple waypoints (3D gravity wells, freehand paths). */
+  async holdDrag(points: ReadonlyArray<{ readonly x: number; readonly y: number }>, opts?: DragOptions): Promise<string> {
+    if (!this.d.holdDrag) return 'FAILED (UNSUPPORTED): this device does not support streaming holdDrag.';
+    if (points.length < 2) return 'FAILED (INVALID): holdDrag requires at least 2 points.';
+    await this.d.holdDrag(points, opts);
+    const first = points[0]!;
+    const last = points[points.length - 1]!;
+    return `Held drag through ${points.length} waypoints (${Math.round(first.x)},${Math.round(first.y)}) -> (${Math.round(last.x)},${Math.round(last.y)}).`;
+  }
+
   async batch(steps: readonly BatchStep[]): Promise<BatchResult> {
     const t0 = performance.now();
     if (!steps.length) return { ok: true, completed: 0, total: 0, results: [], ms: 0 };
@@ -1289,6 +1308,23 @@ export class Hand {
         }
         cachedCandidates = undefined;
         dirty = false;
+        continue;
+      }
+
+      if (step.kind === 'hold_drag') {
+        if (!this.d.holdDrag) {
+          results.push('FAILED (UNSUPPORTED): device does not support holdDrag.');
+          return { ok: false, completed: i, total: steps.length, failedAt: i, results, ms: Math.round(performance.now() - t0) };
+        }
+        await this.d.holdDrag(step.points, {
+          steps: step.steps,
+          durationMs: step.durationMs,
+          button: step.button,
+          modifiers: step.modifiers,
+        });
+        cachedCandidates = undefined;
+        dirty = true;
+        results.push(`Held drag through ${step.points.length} waypoints.`);
         continue;
       }
 

@@ -1,0 +1,14 @@
+{
+  "account_id": "29db7c74093386544fed8046ef083a4b",
+  "name": "hand-maze",
+  "compatibility_date": "2026-10-01",
+  "main": "./worker.js",
+  "workers_dev": false,
+  "routes": [{ "pattern": "maze.customer0.dev", "custom_domain": true }],
+  "durable_objects": {
+    "bindings": [{ "name": "MAZE_DO", "class_name": "MazeDO" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["MazeDO"] }
+  ]
+}
