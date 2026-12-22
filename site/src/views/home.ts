@@ -29,6 +29,8 @@ const HELIX9_POSTER = '/demo/helix9-3d.jpg';
 
 const HELIX9_URL = 'https://helix-9.customer0.dev';
 
+const MAZE_URL = 'https://maze.customer0.dev';
+
 const hero = (h: H, model: Model): Html =>
   h.section(
     [h.AriaLabelledBy('hero-title'), h.Class('pt-10 pb-12 text-center md:pt-20 md:pb-16')],
@@ -216,10 +218,14 @@ const helix3dDemo = (h: H): Html =>
         [],
       ),
       h.p(
-        [h.Class('mt-6 mb-0 text-center')],
+        [h.Class('mt-6 mb-0 flex flex-wrap items-center justify-center gap-3 text-center')],
         [
           h.a(
-            [h.Href(HELIX9_URL), h.Class('inline-flex items-center gap-2 rounded-full bg-text px-5 py-2.5 text-[0.95rem] font-semibold text-bg no-underline hover:opacity-90')],
+            [h.Href(MAZE_URL), h.Class('inline-flex items-center gap-2 rounded-full bg-text px-5 py-2.5 text-[0.95rem] font-semibold text-bg no-underline hover:opacity-90')],
+            ['Enter The Endless Maze (10 arenas + Many Hands) →'],
+          ),
+          h.a(
+            [h.Href(HELIX9_URL), h.Class('inline-flex items-center gap-2 rounded-full border border-line bg-bg px-5 py-2.5 text-[0.95rem] font-semibold text-text no-underline hover:border-signal')],
             ['Play HELIX-9 yourself →'],
           ),
         ],

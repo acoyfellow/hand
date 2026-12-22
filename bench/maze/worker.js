@@ -1,5 +1,9 @@
 import { DurableObject } from 'cloudflare:workers';
 import { L02_HTML } from './l02-herder.js';
+import { L03_HTML } from './l03-fog.js';
+import { L04_HTML } from './l04-switchboard.js';
+import { L05_HTML } from './l05-domstorm.js';
+import { L06_HTML } from './l06-glass.js';
 import { L09_HTML } from './l09-poison.js';
 import { L12_HTML } from './l12-multiplexer.js';
 import { L13_HTML } from './l13-auction.js';
@@ -308,10 +312,14 @@ export default {
     const url = new URL(request.url);
     const html = (body) => new Response(body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     if (url.pathname === '/health') {
-      return Response.json({ ok: true, app: 'hand-endless-maze', levels: ['L01', 'L02', 'L09', 'L12', 'L13', 'L19', 'MULTI'] });
+      return Response.json({ ok: true, app: 'hand-endless-maze', levels: ['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'L09', 'L12', 'L13', 'L19', 'MULTI'] });
     }
     if (url.pathname === '/' || url.pathname === '/l19') return html(HUB_HTML);
     if (url.pathname === '/l02') return html(L02_HTML);
+    if (url.pathname === '/l03') return html(L03_HTML);
+    if (url.pathname === '/l04') return html(L04_HTML);
+    if (url.pathname === '/l05') return html(L05_HTML);
+    if (url.pathname === '/l06') return html(L06_HTML);
     if (url.pathname === '/l09') return html(L09_HTML);
     if (url.pathname === '/l12') return html(L12_HTML);
     if (url.pathname === '/l13') return html(L13_HTML);

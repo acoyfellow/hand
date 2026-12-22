@@ -614,6 +614,12 @@
       "doc": "Drag smoothly from one screen point to another (3D camera orbit, canvas pan, sliders)."
     },
     {
+      "name": "holdDrag(points: ReadonlyArray<{ readonly x: number; readonly y: number }>, opts?: DragOptions)",
+      "type": "Promise<string>",
+      "optional": false,
+      "doc": "Hold pointer down and stream continuously through multiple waypoints (3D gravity wells, freehand paths)."
+    },
+    {
       "name": "batch(steps: readonly BatchStep[])",
       "type": "Promise<BatchResult>",
       "optional": false,
@@ -873,6 +879,12 @@
         },
         {
           "name": "drag(from: { x: number; y: number }, to: { x: number; y: number }, opts?: DragOptions)",
+          "type": "Promise<void>",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "holdDrag(points: ReadonlyArray<{ readonly x: number; readonly y: number }>, opts?: DragOptions)",
           "type": "Promise<void>",
           "optional": true,
           "doc": ""

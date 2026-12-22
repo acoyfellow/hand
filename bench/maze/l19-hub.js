@@ -68,6 +68,10 @@ export const HUB_HTML = `<!doctype html>
       </div>
       <a class="btn pri" href="/l02">PLAY L02 →</a>
     </div>
+    <div class="card"><div><span class="badge live">L03 · FOG OF WAR</span><h2>CHESSBOARD FOG</h2><p>8×8 hidden board. Hover-scout tiles to map 5 relics &amp; dodge 14 mines. Active perception + memory.</p></div><a class="btn pri" href="/l03">PLAY L03 →</a></div>
+    <div class="card"><div><span class="badge live">L04 · ANALOG MOTOR</span><h2>SWITCHBOARD</h2><p>Drag 3 synth patch cables between jacks + tune 3 rotary dials to ±6% target zones. Tests <code>hand.drag()</code>.</p></div><a class="btn pri" href="/l04">PLAY L04 →</a></div>
+    <div class="card"><div><span class="badge sec">L05 · MUTATION</span><h2>DOM STORM</h2><p>Order book shuffles DOM IDs &amp; button positions every 350ms with liquidation traps. Tests semantic re-binding.</p></div><a class="btn pri" href="/l05">PLAY L05 →</a></div>
+    <div class="card"><div><span class="badge">L06 · ZERO AX</span><h2>GLASS LABYRINTH</h2><p>Pure canvas control panel with 0 DOM buttons and 0 AX labels. Tests visual/coordinate grounding.</p></div><a class="btn pri" href="/l06">PLAY L06 →</a></div>
     <div class="card">
       <div>
         <span class="badge sec">L09 · ADVERSARIAL</span>
@@ -94,7 +98,11 @@ export const HUB_HTML = `<!doctype html>
       <div class="tabs" id="filterTabs">
         <button class="tab active" data-lvl="ALL">ALL LEVELS</button>
         <button class="tab" data-lvl="L01">L01 HELIX-9</button>
-        <button class="tab" data-lvl="L02">L02 GRAVITY HERDER</button>
+        <button class="tab" data-lvl="L02">L02 HERDER</button>
+        <button class="tab" data-lvl="L03">L03 FOG</button>
+        <button class="tab" data-lvl="L04">L04 SWITCH</button>
+        <button class="tab" data-lvl="L05">L05 STORM</button>
+        <button class="tab" data-lvl="L06">L06 GLASS</button>
         <button class="tab" data-lvl="L09">L09 POISONED DESK</button>
         <button class="tab" data-lvl="L12">L12 MULTIPLEXER</button>
         <button class="tab" data-lvl="L13">L13 AUCTION</button>
