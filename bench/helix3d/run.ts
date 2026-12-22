@@ -67,9 +67,16 @@ while (!page.isClosed()) {
   } catch {
     break;
   }
-  if (!st.alive || !st.handEnabled) {
+  if (!st.handEnabled) {
     prevPos.clear();
     await new Promise((r) => setTimeout(r, 120));
+    continue;
+  }
+  if (!st.alive) {
+    await page.evaluate(() => (window as unknown as { __HELIX3D__: { reset(): void } }).__HELIX3D__.reset());
+    lastWave = 1;
+    prevPos.clear();
+    await new Promise((r) => setTimeout(r, 250));
     continue;
   }
   if (st.wave !== lastWave) {
@@ -114,7 +121,7 @@ while (!page.isClosed()) {
     continue;
   }
 
-  await device.show?.({ x: aimX, y: aimY, label: `NODE #${target.seq}` });
+  void device.show?.({ x: aimX, y: aimY, label: `NODE #${target.seq}` }).catch(() => {});
   await device.click({ x: aimX, y: aimY });
   clicks++;
   await new Promise((r) => setTimeout(r, 95));
