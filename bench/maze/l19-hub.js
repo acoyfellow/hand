@@ -45,6 +45,7 @@ export const HUB_HTML = `<!doctype html>
       <div class="sub">Public hill-climbing arena for <strong>hand</strong> across Cloudflare Workers, Durable Objects, and AI Gateway. Every level breaks one motor, perception, or safety assumption — and every run is sealed with a server-side SHA-256 receipt in MazeDO SQLite.</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn pri" href="/multi?room=main">MANY HANDS (MULTIPLAYER) →</a>
       <a class="btn" href="https://hand.coey.dev">hand.coey.dev</a>
       <a class="btn" href="https://github.com/acoyfellow/hand">GitHub</a>
     </div>

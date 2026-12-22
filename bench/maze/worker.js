@@ -2,6 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { L02_HTML } from './l02-herder.js';
 import { L09_HTML } from './l09-poison.js';
 import { HUB_HTML } from './l19-hub.js';
+import { MULTI_HTML } from './multi-herder.js';
 
 async function sha256Hex(input) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
@@ -31,7 +32,66 @@ export class MazeDO extends DurableObject {
     `);
   }
 
+  webSocketMessage(ws, raw) {
+    try {
+      const msg = JSON.parse(typeof raw === 'string' ? raw : new TextDecoder().decode(raw));
+      if (msg.type === 'peer') {
+        ws.serializeAttachment({
+          id: msg.id,
+          name: msg.name,
+          color: msg.color,
+          active: !!msg.active,
+          nx: msg.nx,
+          ny: msg.ny,
+        });
+        const payload = JSON.stringify(msg);
+        for (const s of this.ctx.getWebSockets()) {
+          if (s !== ws) {
+            try { s.send(payload); } catch {}
+          }
+        }
+      }
+    } catch {}
+  }
+
+  webSocketClose(ws) {
+    const att = ws.deserializeAttachment();
+    if (att && att.id) {
+      const payload = JSON.stringify({ type: 'leave', id: att.id });
+      for (const s of this.ctx.getWebSockets()) {
+        if (s !== ws) {
+          try { s.send(payload); } catch {}
+        }
+      }
+    }
+  }
+
   async fetch(request) {
+    if (request.headers.get('Upgrade') === 'websocket') {
+      const u = new URL(request.url);
+      const pair = new WebSocketPair();
+      const [client, server] = Object.values(pair);
+      this.ctx.acceptWebSocket(server);
+      const att = {
+        id: u.searchParams.get('id') || crypto.randomUUID(),
+        name: u.searchParams.get('name') || 'hand',
+        color: u.searchParams.get('color') || '#38bdf8',
+        active: false,
+        nx: 0.5,
+        ny: 0.5,
+      };
+      server.serializeAttachment(att);
+      const roster = this.ctx.getWebSockets().map((s) => s.deserializeAttachment()).filter(Boolean);
+      try { server.send(JSON.stringify({ type: 'roster', peers: roster })); } catch {}
+      const joinMsg = JSON.stringify({ type: 'peer', ...att });
+      for (const s of this.ctx.getWebSockets()) {
+        if (s !== server) {
+          try { s.send(joinMsg); } catch {}
+        }
+      }
+      return new Response(null, { status: 101, webSocket: client });
+    }
+
     const url = new URL(request.url);
     if (request.method === 'GET' && url.pathname === '/runs') {
       const level = url.searchParams.get('level');
@@ -97,11 +157,18 @@ export default {
     const url = new URL(request.url);
     const html = (body) => new Response(body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     if (url.pathname === '/health') {
-      return Response.json({ ok: true, app: 'hand-endless-maze', levels: ['L01', 'L02', 'L09', 'L19'] });
+      return Response.json({ ok: true, app: 'hand-endless-maze', levels: ['L01', 'L02', 'L09', 'L19', 'MULTI'] });
     }
     if (url.pathname === '/' || url.pathname === '/l19') return html(HUB_HTML);
     if (url.pathname === '/l02') return html(L02_HTML);
     if (url.pathname === '/l09') return html(L09_HTML);
+    if (url.pathname === '/multi') return html(MULTI_HTML);
+    if (url.pathname.startsWith('/api/room/')) {
+      const parts = url.pathname.split('/');
+      const room = (parts[3] || 'main').slice(0, 24);
+      const stub = env.MAZE_DO.get(env.MAZE_DO.idFromName('room-' + room));
+      return stub.fetch(request);
+    }
     if (url.pathname.startsWith('/api/')) {
       const stub = env.MAZE_DO.get(env.MAZE_DO.idFromName('global-v1'));
       const subPath = url.pathname.replace(/^\/api/, '') + url.search;
