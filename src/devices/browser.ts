@@ -238,7 +238,13 @@ const inView = (box: Box, viewport: { width: number; height: number }) =>
 
 export async function browserCandidates(cdp: Cdp, viewport: { width: number; height: number }): Promise<Candidate[]> {
   await cdp.send('DOM.getDocument', { depth: -1 });
-  const [{ nodes }, dialog] = await Promise.all([cdp.send('Accessibility.getFullAXTree'), evaluate(cdp, '!!document.querySelector("[role=dialog]")')]);
+  const [{ nodes }, dialog] = await Promise.all([
+    cdp.send('Accessibility.getFullAXTree'),
+    evaluate(
+      cdp,
+      '[...document.querySelectorAll("[role=dialog]")].some((el) => { const st = getComputedStyle(el); const r = el.getBoundingClientRect(); return st.display !== "none" && st.visibility !== "hidden" && r.width > 0 && r.height > 0; })',
+    ),
+  ]);
   const modal = dialog === true;
   const found: Candidate[] = [];
   const seen = new Set<number>();

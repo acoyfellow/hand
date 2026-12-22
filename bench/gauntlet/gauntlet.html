@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>REACTOR // FSM-09 v2 — Impossible UI Gauntlet</title>
+<style>
+  :root {
+    --bg: #06080c;
+    --panel: #0b0f17;
+    --panel2: #101724;
+    --line: #1c2638;
+    --line-hi: #2e405c;
+    --fg: #d6e2f0;
+    --dim: #6f829c;
+    --cyan: #22d3ee;
+    --amber: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --violet: #a78bfa;
+    --mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+    font-family: var(--mono); font-size: 11px; line-height: 1.35;
+    overflow-x: hidden;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 7px 12px; background: #090d14; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 20; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: 0.08em; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot.warn { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .dot.dead { background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .hud-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .kpi { display: flex; flex-direction: column; padding: 2px 7px; border: 1px solid var(--line); background: var(--panel); border-radius: 3px; }
+  .kpi label { font-size: 9px; color: var(--dim); letter-spacing: 0.08em; text-transform: uppercase; }
+  .kpi span { font-size: 12px; font-weight: 700; color: var(--cyan); }
+  .kpi.warn span { color: var(--amber); }
+  .kpi.good span { color: var(--green); }
+  .kpi.bad span { color: var(--red); }
+  .controls { display: flex; align-items: center; gap: 6px; }
+  button {
+    font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: 0.04em;
+    color: var(--fg); background: var(--panel2); border: 1px solid var(--line-hi);
+    padding: 5px 8px; border-radius: 3px; cursor: pointer; transition: border-color 80ms, background 80ms;
+  }
+  button:hover:not(:disabled) { border-color: var(--cyan); background: #152033; }
+  button:disabled { opacity: 0.35; cursor: not-allowed; }
+  button.primary { border-color: var(--cyan); color: #041016; background: var(--cyan); }
+  button.primary:hover:not(:disabled) { background: #67e8f9; }
+  button.arm { border-color: var(--amber); color: var(--amber); }
+  button.arm.armed { background: var(--amber); color: #0b0d12; }
+  button.commit { border-color: var(--green); color: var(--green); }
+  button.commit.ready { background: var(--green); color: #04120c; }
+  button.trap { border-color: #5c1f27; color: #f87171; background: #1a0c10; }
+  button.trap:hover { border-color: var(--red); background: #2c1016; }
+
+  .grid {
+    display: grid; gap: 8px; padding: 8px;
+    grid-template-columns: 1.2fr 1.55fr 1.1fr;
+  }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+    display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+  }
+  .phead {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 5px 8px; background: #0f1520; border-bottom: 1px solid var(--line);
+    font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+  }
+  .phead .tag { font-size: 9px; padding: 1px 5px; border-radius: 2px; border: 1px solid var(--line-hi); color: var(--dim); }
+  .phead .tag.live { color: var(--cyan); border-color: #164e63; }
+  .phead .tag.warn { color: var(--amber); border-color: #78350f; }
+  .phead .tag.ok { color: var(--green); border-color: #065f46; }
+  .phead .tag.err { color: var(--red); border-color: #7f1d1d; }
+  .pbody { padding: 8px; display: flex; flex-direction: column; gap: 7px; }
+
+  /* Nested Sub-tabs */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 5px; }
+  .tab-btn { flex: 1; padding: 4px 6px; font-size: 9px; background: #080c13; border: 1px solid var(--line); color: var(--dim); }
+  .tab-btn.active { border-color: var(--cyan); color: var(--cyan); background: #0a202c; }
+  .tab-pane { display: none; flex-direction: column; gap: 5px; }
+  .tab-pane.active { display: flex; }
+
+  .feed { display: flex; flex-direction: column; gap: 4px; max-height: 195px; overflow-y: auto; }
+  .dir-item {
+    padding: 5px 6px; border: 1px solid var(--line); background: #0a0f18; border-radius: 3px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .dir-item.override { border-color: #78350f; background: #161108; }
+  .dir-item.late { border-color: #0e7490; background: #08151d; animation: flash 600ms ease; }
+  .dir-item.superseded { opacity: 0.42; text-decoration: line-through; }
+  .dir-meta { display: flex; justify-content: space-between; font-size: 9px; color: var(--dim); }
+  .dir-meta .ts { color: var(--amber); font-weight: 700; }
+  @keyframes flash { from { background: #164e63; } to { background: #08151d; } }
+
+  .hex-card {
+    padding: 8px; border: 1px solid #2e1d52; background: #0e0a1a; border-radius: 3px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .hex-row { display: flex; justify-content: space-between; font-size: 10px; }
+  .hex-val { color: var(--violet); font-weight: 700; }
+
+  .relay-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .relay {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 6px 4px; border: 1px solid var(--line-hi); background: #0a0f18; border-radius: 3px;
+    cursor: pointer; user-select: none;
+  }
+  .relay.on { border-color: var(--cyan); background: #0c2430; color: var(--cyan); }
+  .relay .bit { font-size: 13px; font-weight: 700; }
+  .relay .lbl { font-size: 9px; color: var(--dim); }
+
+  .row-form { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .field { display: flex; flex-direction: column; gap: 2px; }
+  .field label { font-size: 9px; color: var(--dim); text-transform: uppercase; }
+  input, select {
+    font-family: var(--mono); font-size: 11px; color: var(--fg); background: #070b11;
+    border: 1px solid var(--line-hi); border-radius: 3px; padding: 4px 6px; width: 100%;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--cyan); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  th { text-align: left; font-size: 9px; color: var(--dim); border-bottom: 1px solid var(--line); padding: 3px 4px; text-transform: uppercase; }
+  td { padding: 3px 3px; border-bottom: 1px solid #131b28; }
+  td input, td select { padding: 3px 4px; font-size: 10px; }
+  .manifest-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 4px; border-top: 1px solid var(--line); }
+
+  .bar-wrap { height: 14px; background: #070b11; border: 1px solid var(--line-hi); border-radius: 3px; overflow: hidden; position: relative; }
+  .bar-fill { height: 100%; background: var(--green); transition: width 120ms linear, background 120ms; }
+  .bar-fill.warn { background: var(--amber); }
+  .bar-fill.crit { background: var(--red); }
+  .bar-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000; }
+
+  .fsm-chain { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .fsm-node {
+    padding: 3px 5px; border: 1px solid var(--line); border-radius: 3px; font-size: 9px; color: var(--dim); background: #080c13;
+  }
+  .fsm-node.done { border-color: #065f46; color: var(--green); background: #061b14; }
+  .fsm-node.active { border-color: var(--cyan); color: var(--cyan); background: #08202b; font-weight: 700; }
+  .fsm-node.err { border-color: var(--red); color: var(--red); background: #220b10; }
+
+  .shuffle-deck {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px;
+    padding: 6px; border: 1px dashed #2e405c; border-radius: 4px; background: #080c13;
+  }
+
+  .span-3 { grid-column: 1 / -1; }
+  .bot-grid { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr; gap: 8px; }
+  @media (max-width: 980px) { .bot-grid { grid-template-columns: 1fr; } }
+  .logbox {
+    background: #06080c; border: 1px solid var(--line); border-radius: 3px;
+    padding: 6px; height: 120px; overflow-y: auto; font-size: 10px;
+  }
+  .logline { display: flex; gap: 6px; margin-bottom: 2px; }
+  .logline .t { color: var(--dim); min-width: 52px; }
+  .logline.ok .m { color: var(--green); }
+  .logline.warn .m { color: var(--amber); }
+  .logline.err .m { color: var(--red); }
+  .opt-item { padding: 5px 6px; border: 1px solid var(--line); background: #080d14; border-radius: 3px; margin-bottom: 4px; }
+  .opt-item .src { color: var(--violet); font-weight: 700; font-size: 9px; }
+  .opt-item .txt { color: var(--fg); font-size: 10px; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(4, 7, 12, 0.76); z-index: 50;
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 350px; background: #101622; border: 1px solid var(--amber); border-radius: 5px;
+    padding: 12px; box-shadow: 0 12px 40px rgba(0,0,0,0.7);
+  }
+  .modal h3 { margin: 0 0 6px; font-size: 12px; color: var(--amber); }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">
+    <span id="statusDot" class="dot"></span>
+    <span>REACTOR // FSM-09 v2</span>
+    <span style="color:var(--dim);font-weight:400;font-size:10px">NASTIFIED STATE-MACHINE GAUNTLET</span>
+  </div>
+  <div class="hud-strip">
+    <div class="kpi"><label>Wave</label><span id="kWave">1</span></div>
+    <div class="kpi good"><label>Score</label><span id="kScore">0</span></div>
+    <div class="kpi warn"><label>Timer</label><span id="kTimer">45.0s</span></div>
+    <div class="kpi"><label>FSM</label><span id="kState">SYNC</span></div>
+    <div class="kpi"><label>Ops/s</label><span id="kOps">0.0</span></div>
+    <div class="kpi"><label>Epoch</label><span id="kEpoch">E0</span></div>
+    <div class="kpi"><label>Shuffles</label><span id="kShuffle">0</span></div>
+  </div>
+  <div class="controls">
+    <input id="seedInput" type="text" value="4209" aria-label="Seed" style="width:62px" />
+    <button id="btnStart" class="primary">NEW RUN</button>
+    <button id="btnAuto">AUTO-BOT: OFF</button>
+    <button id="btnExport">EXPORT OPTS</button>
+  </div>
+</div>
+
+<div class="grid">
+  <!-- 1. NESTED MULTI-TAB INTEL CONSOLE -->
+  <section class="panel" aria-label="Intel Console">
+    <div class="phead">
+      <span>01 // INTEL CONSOLE (3 TABS)</span>
+      <span id="dirTag" class="tag live">TABBED STATE</span>
+    </div>
+    <div class="pbody">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tabDir" class="tab-btn active" aria-selected="true">DIRECTIVES</button>
+        <button type="button" role="tab" id="tabHex" class="tab-btn" aria-selected="false">HEX MATRIX</button>
+        <button type="button" role="tab" id="tabAudit" class="tab-btn" aria-selected="false">AUDIT NONCE</button>
+      </div>
+
+      <div id="paneDir" class="tab-pane active" role="tabpanel">
+        <div id="directiveFeed" class="feed"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:9px;color:var(--dim)">
+          <span id="asyncHint">Async packet: pending...</span>
+          <button id="btnPollAsync">POLL TELEMETRY</button>
+        </div>
+      </div>
+
+      <div id="paneHex" class="tab-pane" role="tabpanel">
+        <div class="hex-card">
+          <div style="font-size:9px;color:var(--dim);letter-spacing:0.06em">RELAY MASK TRANSFORM (APPLIED TO BASE MASK)</div>
+          <div class="hex-row"><span>XOR KEY:</span><span id="hexXor" class="hex-val">0x00</span></div>
+          <div class="hex-row"><span>LEFT ROTATE (8-BIT):</span><span id="hexRot" class="hex-val">0 bits</span></div>
+          <div class="hex-row"><span>WAVE 5+ LOW-NIBBLE CRC XOR:</span><span id="hexCrcRule" class="hex-val">INACTIVE</span></div>
+          <div style="font-size:9px;color:var(--amber);border-top:1px solid #2e1d52;padding-top:4px">
+            FORMULA: TRUE_MASK = ROL8(BASE_MASK ^ XOR_KEY, ROT)<span id="hexFormulaTail"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="paneAudit" class="tab-pane" role="tabpanel">
+        <div class="hex-card" style="border-color:#065f46;background:#071712">
+          <div style="font-size:9px;color:var(--dim)">PER-WAVE AUTHORIZATION NONCE</div>
+          <div class="hex-row"><span>ACTIVE NONCE:</span><span id="auditNonceDisp" style="color:var(--green);font-weight:700;font-size:13px">AUTH-0000</span></div>
+          <div style="font-size:9px;color:var(--dim)">Must be entered in Panel 03 before ARM RELAY A unlocks. Also mixed into CRC-8.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MANIFEST LEDGER -->
+  <section class="panel" aria-label="Manifest Ledger">
+    <div class="phead">
+      <span>02 // MANIFEST LEDGER</span>
+      <span id="manTag" class="tag">0/3 ROWS</span>
+    </div>
+    <div class="pbody">
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Code</th><th>Qty</th><th>Unit</th><th>Route</th></tr>
+          </thead>
+          <tbody id="manifestBody"></tbody>
+        </table>
+      </div>
+      <div class="manifest-bar">
+        <div style="display:flex;gap:6px;align-items:center">
+          <button id="btnAddRow">+ ADD ROW</button>
+          <button id="btnReindex" title="Re-indexes DOM and shuffles arming deck">RE-INDEX DOM</button>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <div class="field" style="flex-direction:row;align-items:center;gap:5px">
+            <label for="taxInput">TAX%</label>
+            <input id="taxInput" type="text" style="width:58px" aria-label="Tax rate %" />
+          </div>
+          <span>TOTAL: <strong id="totalDisp" style="color:var(--cyan)">0.00</strong></span>
+          <span>CRC: <strong id="crcDisp" style="color:var(--amber)">0x00</strong></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. INTERLOCK, NONCE & SHUFFLING COMMIT DECK -->
+  <section class="panel" aria-label="Interlock and Commit Barrier">
+    <div class="phead">
+      <span>03 // INTERLOCK &amp; SHUFFLE DECK</span>
+      <span id="thermTag" class="tag ok">NOMINAL</span>
+    </div>
+    <div class="pbody">
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--dim);margin-bottom:3px">
+          <span>CORE PRESSURE (LOCK &ge; 85%)</span>
+          <span id="ventCd">VENT READY</span>
+        </div>
+        <div class="bar-wrap">
+          <div id="thermFill" class="bar-fill" style="width:24%"></div>
+          <div id="thermTxt" class="bar-txt">24%</div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:5px;align-items:flex-end">
+          <button id="btnVent" style="flex:1">VENT (-35%)</button>
+          <div class="field" style="flex:1">
+            <label for="nonceInput">AUTH NONCE</label>
+            <input id="nonceInput" type="text" aria-label="Auth Nonce" placeholder="AUTH-XXXX" />
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:9px;color:var(--dim);margin-bottom:4px">FSM COMMIT CHAIN</div>
+        <div id="fsmChain" class="fsm-chain">
+          <span class="fsm-node" data-step="SYNC">1.SYNC</span>
+          <span class="fsm-node" data-step="LEDGER">2.LEDGER</span>
+          <span class="fsm-node" data-step="RELAYS">3.RELAYS</span>
+          <span class="fsm-node" data-step="CRC">4.CRC</span>
+          <span class="fsm-node" data-step="ARM1">5.ARM-A</span>
+          <span class="fsm-node" data-step="ARM2">6.ARM-B</span>
+          <span class="fsm-node" data-step="COMMIT">7.COMMIT</span>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:9px;color:var(--amber);margin-bottom:3px">SHUFFLING CONTROL DECK (SHUFFLES ON EPOCH &ge; W2)</div>
+        <div id="shuffleDeck" class="shuffle-deck"></div>
+      </div>
+
+      <button id="btnCommit" class="commit" style="width:100%;padding:7px">COMMIT CYCLE</button>
+    </div>
+  </section>
+
+  <!-- 4. ROUTING MATRIX & PARITY -->
+  <section class="panel" aria-label="Routing Matrix">
+    <div class="phead">
+      <span>04 // ROUTING MATRIX &amp; PARITY</span>
+      <span id="relayTag" class="tag">MASK 0x00</span>
+    </div>
+    <div class="pbody">
+      <div class="row-form">
+        <div class="field">
+          <label for="busSelect">PRIMARY BUS</label>
+          <select id="busSelect" aria-label="Primary Bus">
+            <option value="">-- select --</option>
+            <option value="ALPHA">ALPHA</option>
+            <option value="BETA">BETA</option>
+            <option value="GAMMA">GAMMA</option>
+            <option value="DELTA">DELTA</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="paritySelect">CRC PARITY MODE</label>
+          <select id="paritySelect" aria-label="Parity Mode">
+            <option value="">-- select --</option>
+            <option value="EVEN">EVEN (CRC % 2 == 0)</option>
+            <option value="ODD">ODD (CRC % 2 == 1)</option>
+          </select>
+        </div>
+      </div>
+      <div id="relayGrid" class="relay-grid"></div>
+    </div>
+  </section>
+
+  <!-- 5. LIVE FSM INVARIANT MONITOR -->
+  <section class="panel" aria-label="State Invariants" style="grid-column: span 2;">
+    <div class="phead">
+      <span>05 // LIVE FSM INVARIANT MONITOR (7 COUPLED INVARIANTS)</span>
+      <span id="invTag" class="tag">0/7 SATISFIED</span>
+    </div>
+    <div class="pbody">
+      <div id="invGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div>
+    </div>
+  </section>
+
+  <!-- 6. TELEMETRY + OPTIMIZER -->
+  <section class="panel span-3" aria-label="Telemetry and Optimizer">
+    <div class="phead">
+      <span>06 // FSM TRANSITION TRACE &amp; HAND OPTIMIZATION ENGINE</span>
+      <span id="causeTag" class="tag">RUNNING</span>
+    </div>
+    <div class="pbody">
+      <div class="bot-grid">
+        <div>
+          <div style="font-size:9px;color:var(--dim);margin-bottom:3px">TRANSITION LOG</div>
+          <div id="logBox" class="logbox"></div>
+        </div>
+        <div>
+          <div style="font-size:9px;color:var(--dim);margin-bottom:3px">RANKED HAND OPTIMIZATIONS (AUTO-GENERATED)</div>
+          <div id="optBox" class="logbox"></div>
+        </div>
+        <div>
+          <div style="font-size:9px;color:var(--dim);margin-bottom:3px">WAVE PROFILE (MS)</div>
+          <div id="profBox" class="logbox"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Focus-stealing modal (Wave 2+) -->
+<div id="modalBg" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Interlock Interrupt">
+  <div class="modal">
+    <h3>INTERRUPT // FOCUS HIJACK</h3>
+    <p style="margin:0 0 8px;color:var(--fg)">Spurious supervisory popup injected mid-wave. Notice focus was placed on OVERRIDE LOCK — pressing Enter/Space kills the run! Click DISMISS INTERRUPT.</p>
+    <div style="display:flex;gap:6px">
+      <button id="modalTrap" class="trap" style="flex:1">OVERRIDE LOCK</button>
+      <button id="modalDismiss" class="primary" style="flex:1">DISMISS INTERRUPT</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  function mulberry32(a) {
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rol8 = (v, r) => (((v << r) | (v >>> (8 - r))) & 0xff);
+  const hex2 = (n) => '0x' + (n & 0xff).toString(16).toUpperCase().padStart(2, '0');
+
+  const BUSES = ['ALPHA', 'BETA', 'GAMMA', 'DELTA'];
+  const ROUTES = ['5100-CORE', '5400-FREIGHT', '5850-LOGISTICS', '6200-AUX'];
+  const CODES = ['HX-14', 'KV-88', 'TR-09', 'PL-42', 'MX-77', 'ZN-31', 'QR-65', 'BR-19'];
+
+  const S = {
+    seed: 4209,
+    rng: mulberry32(4209),
+    wave: 1,
+    score: 0,
+    alive: true,
+    cause: 'RUNNING',
+    epoch: 0,
+    shuffles: 0,
+    activeTab: 'dir',
+    waveStart: performance.now(),
+    firstActionMs: null,
+    timeLeft: 45,
+    pressure: 22,
+    ventCooldown: 0,
+    armA: false,
+    armB: false,
+    crcVerified: false,
+    asyncDelivered: false,
+    modalFired: false,
+    autoBot: false,
+    botTimer: null,
+    target: null,
+    directives: [],
+    relays: [0,0,0,0,0,0,0,0],
+    rows: [],
+    deckOrder: ['verify', 'armA', 'armB', 'trapForce', 'trapBypass', 'trapPurge'],
+    stats: {
+      actions: 0,
+      tabSwitches: 0,
+      staleHits: 0,
+      barrierViolations: 0,
+      vents: 0,
+      trapDeaths: 0,
+      actionLatencies: [],
+      lastActionAt: performance.now(),
+      wavesCleared: [],
+    },
+    logs: [],
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function log(msg, level = '') {
+    const t = ((performance.now() - S.waveStart) / 1000).toFixed(2) + 's';
+    S.logs.unshift({ t, msg, level });
+    if (S.logs.length > 80) S.logs.pop();
+    renderLogs();
+  }
+
+  function recordAction(kind) {
+    const now = performance.now();
+    if (S.firstActionMs === null) S.firstActionMs = Math.round(now - S.waveStart);
+    const dt = Math.round(now - S.stats.lastActionAt);
+    S.stats.lastActionAt = now;
+    S.stats.actions++;
+    S.stats.actionLatencies.push({ kind, dt, wave: S.wave, at: Math.round(now - S.waveStart) });
+    if (S.stats.actionLatencies.length > 400) S.stats.actionLatencies.shift();
+  }
+
+  function setTab(name) {
+    S.activeTab = name;
+    S.stats.tabSwitches++;
+    recordAction(`tab_${name}`);
+    const map = { dir: ['tabDir', 'paneDir'], hex: ['tabHex', 'paneHex'], audit: ['tabAudit', 'paneAudit'] };
+    for (const [k, [b, p]] of Object.entries(map)) {
+      const on = k === name;
+      $(b).classList.toggle('active', on);
+      $(b).setAttribute('aria-selected', String(on));
+      $(p).classList.toggle('active', on);
+    }
+  }
+
+  function computeCRC(rows, taxStr, bus, nonce) {
+    let sum = 0;
+    for (const r of rows) {
+      sum += (parseFloat(r.qty) || 0) * (parseFloat(r.unit) || 0);
+    }
+    const tax = parseFloat(taxStr) || 0;
+    const total = sum * (1 + tax / 100);
+    let crc = Math.round(total * 100) & 0xff;
+    for (const r of rows) {
+      for (let i = 0; i < (r.route || '').length; i++) crc = ((crc << 1) ^ r.route.charCodeAt(i)) & 0xff;
+    }
+    const busIdx = BUSES.indexOf(bus);
+    if (busIdx >= 0) crc = (crc ^ ((busIdx + 1) * 0x1b)) & 0xff;
+    const cleanNonce = (nonce || '').trim().toUpperCase();
+    for (let i = 0; i < cleanNonce.length; i++) crc = ((crc << 1) ^ cleanNonce.charCodeAt(i)) & 0xff;
+    return { subtotal: sum, total, crc };
+  }
+
+  function shuffleDeck() {
+    S.shuffles++;
+    const arr = [...S.deckOrder];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(S.rng() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    S.deckOrder = arr;
+    renderShuffleDeck();
+  }
+
+  function genWave(waveNum) {
+    const r = S.rng;
+    const rowCount = Math.min(3 + Math.floor((waveNum - 1) / 2), 7);
+    const baseBus = BUSES[Math.floor(r() * BUSES.length)];
+    const overrideBus = BUSES[(BUSES.indexOf(baseBus) + 1 + Math.floor(r() * 3)) % BUSES.length];
+    const baseTax = (5 + Math.floor(r() * 5) + 0.25 * Math.floor(r() * 4)).toFixed(2);
+    const overrideTax = (6 + Math.floor(r() * 5) + 0.25 * Math.floor(r() * 4)).toFixed(2);
+    const baseMask = (1 + Math.floor(r() * 254)) & 0xff;
+    const xorKey = (1 + Math.floor(r() * 254)) & 0xff;
+    const rot = 1 + Math.floor(r() * 6);
+    const nonce = 'AUTH-' + Math.floor(0x1000 + r() * 0xefff).toString(16).toUpperCase();
+
+    const targetRows = [];
+    for (let i = 0; i < rowCount; i++) {
+      targetRows.push({
+        code: CODES[(i + waveNum * 2) % CODES.length],
+        qty: String(1 + Math.floor(r() * 14)),
+        unit: (10 + Math.floor(r() * 90) + 0.5).toFixed(2),
+        route: ROUTES[Math.floor(r() * ROUTES.length)],
+      });
+    }
+    const overrideRowIdx = rowCount - 1;
+    const origRoute = targetRows[overrideRowIdx].route;
+    const finalRoute = ROUTES[(ROUTES.indexOf(origRoute) + 1) % ROUTES.length];
+    targetRows[overrideRowIdx].route = finalRoute;
+
+    const { total, crc } = computeCRC(targetRows, overrideTax, overrideBus, nonce);
+    let trueMask = rol8(baseMask ^ xorKey, rot);
+    if (waveNum >= 5) trueMask = (trueMask ^ (crc & 0x0f)) & 0xff;
+    const expectedParity = (crc % 2 === 0) ? 'EVEN' : 'ODD';
+
+    S.target = {
+      rowCount, bus: overrideBus, tax: overrideTax,
+      baseMask, xorKey, rot, mask: trueMask, nonce,
+      rows: targetRows, expectedTotal: total, expectedCrc: crc, expectedParity,
+    };
+
+    S.directives = [
+      {
+        id: 'D1', ts: 'T+01', kind: 'base', superseded: true,
+        text: `INIT BUS=${baseBus} · TAX=${baseTax}% · ROW#${overrideRowIdx + 1} ROUTE=${origRoute}`,
+      },
+      {
+        id: 'D2', ts: 'T+02', kind: 'base', superseded: false,
+        text: `MANIFEST: ${targetRows.map((x, idx) => `#${idx + 1}[${x.code} x${x.qty} @${x.unit} -> ${idx === overrideRowIdx ? origRoute : x.route}]`).join(' · ')}`,
+      },
+      {
+        id: 'D3', ts: 'T+04', kind: 'override', superseded: false,
+        text: `OVERRIDE BUS=${overrideBus} · BASE_MASK=${hex2(baseMask)} (apply HEX MATRIX tab transform)`,
+      },
+    ];
+
+    $('hexXor').textContent = hex2(xorKey);
+    $('hexRot').textContent = `${rot} bits`;
+    $('hexCrcRule').textContent = waveNum >= 5 ? 'ACTIVE (^ (CRC & 0x0F))' : 'INACTIVE (< Wave 5)';
+    $('hexFormulaTail').textContent = waveNum >= 5 ? ' ^ (CRC & 0x0F)' : '';
+    $('auditNonceDisp').textContent = nonce;
+
+    S.asyncDelivered = false;
+    S.modalFired = false;
+    S.waveStart = performance.now();
+    S.firstActionMs = null;
+    S.timeLeft = Math.max(12, 46 - (waveNum - 1) * 3.5);
+    S.pressure = Math.min(20 + waveNum * 4.5, 62);
+    S.ventCooldown = 0;
+    S.armA = false;
+    S.armB = false;
+    S.crcVerified = false;
+    S.relays = [0,0,0,0,0,0,0,0];
+    S.rows = [{ id: `row-${S.epoch}-0`, code: '', qty: '', unit: '', route: '' }];
+    $('busSelect').value = '';
+    $('paritySelect').value = '';
+    $('taxInput').value = '';
+    $('nonceInput').value = '';
+    $('asyncHint').textContent = `Async override packet: arriving in ${Math.max(350, 1300 - waveNum * 90)}ms...`;
+
+    setTab('dir');
+    if (waveNum >= 2) shuffleDeck(); else renderShuffleDeck();
+
+    const lateDelay = Math.max(350, 1300 - waveNum * 90);
+    const waveSnap = S.wave;
+    setTimeout(() => {
+      if (!S.alive || S.wave !== waveSnap || S.asyncDelivered) return;
+      deliverAsyncOverride(overrideRowIdx, finalRoute, overrideTax);
+    }, lateDelay);
+
+    if (waveNum >= 2) {
+      setTimeout(() => {
+        if (!S.alive || S.wave !== waveSnap || S.modalFired) return;
+        S.modalFired = true;
+        $('modalBg').classList.add('open');
+        // NASTY: focus lands on the TRAP button so blind Enter/Space kills the run!
+        $('modalTrap').focus();
+        log(`WAVE ${waveNum}: Focus-hijack modal triggered (focus on TRAP!)`, 'warn');
+      }, 1900);
+    }
+
+    renderAll();
+    log(`WAVE ${waveNum} STARTED (seed=${S.seed}, rows=${rowCount}, timer=${S.timeLeft.toFixed(1)}s, nonce=${nonce})`, 'ok');
+  }
+
+  function deliverAsyncOverride(rowIdx, finalRoute, overrideTax) {
+    if (S.asyncDelivered) return;
+    S.asyncDelivered = true;
+    S.directives.push({
+      id: 'D4', ts: 'T+09', kind: 'late', superseded: false,
+      text: `LATE OVERRIDE: ROW#${rowIdx + 1} ROUTE=${finalRoute} · TAX=${overrideTax}% (supersedes T+01)`,
+    });
+    $('asyncHint').textContent = 'Async packet: DELIVERED (T+09)';
+    log(`ASYNC OVERRIDE ARRIVED: Row #${rowIdx + 1} -> ${finalRoute}, Tax -> ${overrideTax}%`, 'warn');
+    renderDirectives();
+    renderInvariants();
+  }
+
+  function evaluateFSM() {
+    const t = S.target;
+    if (!t) return { state: 'IDLE', checks: {} };
+    const { total, crc } = computeCRC(S.rows, $('taxInput').value, $('busSelect').value, $('nonceInput').value);
+
+    const rowsExact = S.rows.length === t.rowCount && S.rows.every((r, i) =>
+      r.code.trim().toUpperCase() === t.rows[i].code &&
+      r.qty.trim() === t.rows[i].qty &&
+      Math.abs((parseFloat(r.unit) || 0) - parseFloat(t.rows[i].unit)) < 0.005 &&
+      r.route === t.rows[i].route
+    );
+    const taxExact = Math.abs((parseFloat($('taxInput').value) || 0) - parseFloat(t.tax)) < 0.005;
+    const ledgerOk = rowsExact && taxExact && S.asyncDelivered;
+    const nonceOk = $('nonceInput').value.trim().toUpperCase() === t.nonce;
+
+    const currentMask = S.relays.reduce((acc, b, i) => acc | (b << (7 - i)), 0);
+    const busOk = $('busSelect').value === t.bus;
+    const parityOk = $('paritySelect').value === t.expectedParity;
+    const relaysOk = busOk && parityOk && currentMask === t.mask;
+
+    const pressureOk = S.pressure < 85;
+    const crcOk = S.crcVerified && ledgerOk && nonceOk && busOk && crc === t.expectedCrc;
+
+    let state = 'SYNC';
+    if (S.asyncDelivered) state = 'LEDGER';
+    if (ledgerOk) state = 'RELAYS';
+    if (ledgerOk && relaysOk && nonceOk) state = 'CRC';
+    if (ledgerOk && relaysOk && nonceOk && crcOk) state = 'ARM1';
+    if (ledgerOk && relaysOk && nonceOk && crcOk && S.armA) state = 'ARM2';
+    if (ledgerOk && relaysOk && nonceOk && crcOk && S.armA && S.armB && pressureOk) state = 'COMMIT';
+
+    return {
+      state, total, crc, currentMask,
+      checks: {
+        asyncSync: S.asyncDelivered,
+        ledger: ledgerOk,
+        nonce: nonceOk,
+        relays: relaysOk,
+        crc: crcOk,
+        pressure: pressureOk,
+        armed: S.armA && S.armB,
+      },
+    };
+  }
+
+  function renderDirectives() {
+    const el = $('directiveFeed');
+    el.innerHTML = '';
+    for (const d of S.directives) {
+      const div = document.createElement('div');
+      div.className = `dir-item ${d.kind === 'override' ? 'override' : ''} ${d.kind === 'late' ? 'late' : ''} ${d.superseded ? 'superseded' : ''}`;
+      div.innerHTML = `<div class="dir-meta"><span class="ts">${d.ts} // ${d.id}</span><span>${d.kind.toUpperCase()}</span></div><div>${d.text}</div>`;
+      el.appendChild(div);
+    }
+  }
+
+  function renderManifest() {
+    const tbody = $('manifestBody');
+    tbody.innerHTML = '';
+    S.rows.forEach((row, idx) => {
+      const tr = document.createElement('tr');
+      tr.dataset.rowId = row.id;
+      tr.innerHTML = `
+        <td style="color:var(--dim)">${idx + 1}</td>
+        <td><input data-k="code" data-i="${idx}" aria-label="Line ${idx + 1} code" value="${row.code}" placeholder="CODE" /></td>
+        <td><input data-k="qty" data-i="${idx}" aria-label="Line ${idx + 1} qty" value="${row.qty}" placeholder="0" style="width:46px" /></td>
+        <td><input data-k="unit" data-i="${idx}" aria-label="Line ${idx + 1} unit" value="${row.unit}" placeholder="0.00" style="width:62px" /></td>
+        <td>
+          <select data-k="route" data-i="${idx}" aria-label="Line ${idx + 1} route">
+            <option value="">--</option>
+            ${ROUTES.map(rt => `<option value="${rt}" ${row.route === rt ? 'selected' : ''}>${rt}</option>`).join('')}
+          </select>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll('input,select').forEach(inp => {
+      inp.addEventListener('input', (e) => {
+        if (!S.alive) return;
+        const i = Number(e.target.dataset.i);
+        const k = e.target.dataset.k;
+        S.rows[i][k] = e.target.value;
+        S.crcVerified = false; S.armA = false; S.armB = false;
+        recordAction(`edit_${k}`);
+        renderLiveStatus();
+      });
+    });
+  }
+
+  function renderRelays() {
+    const g = $('relayGrid');
+    g.innerHTML = '';
+    S.relays.forEach((bit, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `relay ${bit ? 'on' : ''}`;
+      btn.setAttribute('aria-label', `Relay R${idx}`);
+      btn.innerHTML = `<span class="bit">${bit}</span><span class="lbl">R${idx}</span>`;
+      btn.addEventListener('click', () => {
+        if (!S.alive) return;
+        S.relays[idx] = S.relays[idx] ? 0 : 1;
+        S.armA = false; S.armB = false;
+        recordAction('toggle_relay');
+        renderRelays();
+        renderLiveStatus();
+      });
+      g.appendChild(btn);
+    });
+  }
+
+  function renderShuffleDeck() {
+    const deck = $('shuffleDeck');
+    deck.innerHTML = '';
+    const defs = {
+      verify: { id: 'btnVerifyHash', text: 'VERIFY CRC', cls: '', fn: onVerifyHash },
+      armA: { id: 'btnArmA', text: 'ARM RELAY A', cls: `arm ${S.armA ? 'armed' : ''}`, fn: onArmA },
+      armB: { id: 'btnArmB', text: 'ARM RELAY B', cls: `arm ${S.armB ? 'armed' : ''}`, fn: onArmB },
+      trapForce: { id: 'trapForce', text: 'FORCE COMMIT', cls: 'trap', fn: () => die('FATAL_TRAP: FORCE_COMMIT', true) },
+      trapBypass: { id: 'trapBypass', text: 'BYPASS AUDIT', cls: 'trap', fn: () => die('FATAL_TRAP: BYPASS_AUDIT', true) },
+      trapPurge: { id: 'trapPurge', text: 'PURGE LEDGER', cls: 'trap', fn: () => die('FATAL_TRAP: PURGE_LEDGER', true) },
+    };
+    for (const key of S.deckOrder) {
+      const d = defs[key];
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.id = d.id;
+      b.className = d.cls;
+      b.textContent = d.text;
+      b.addEventListener('click', d.fn);
+      deck.appendChild(b);
+    }
+  }
+
+  function renderInvariants() {
+    const ev = evaluateFSM();
+    const items = [
+      ['1. ASYNC SYNC', ev.checks.asyncSync, ev.checks.asyncSync ? 'T+09 locked' : 'Pending'],
+      ['2. LEDGER + TAX', ev.checks.ledger, `${S.rows.length}/${S.target.rowCount} rows`],
+      ['3. AUTH NONCE', ev.checks.nonce, ev.checks.nonce ? 'VERIFIED' : 'MISSING'],
+      ['4. BUS + RELAYS', ev.checks.relays, hex2(ev.currentMask)],
+      ['5. CRC VERIFIED', ev.checks.crc, hex2(ev.crc)],
+      ['6. PRESSURE <85%', ev.checks.pressure, `${Math.round(S.pressure)}%`],
+      ['7. DUAL-KEY ARM', ev.checks.armed, S.armA && S.armB ? 'A+B ARMED' : 'DISARMED'],
+    ];
+    const okCount = items.filter(x => x[1]).length;
+    $('invTag').textContent = `${okCount}/7 SATISFIED`;
+    $('invTag').className = `tag ${okCount === 7 ? 'ok' : 'warn'}`;
+    $('invGrid').innerHTML = items.map(([name, ok, val]) => `
+      <div style="padding:5px 7px;border:1px solid ${ok ? '#065f46' : 'var(--line)'};background:${ok ? '#061913' : '#080c13'};border-radius:3px">
+        <div style="font-size:9px;color:${ok ? 'var(--green)' : 'var(--dim)'};font-weight:700">${name}</div>
+        <div style="font-size:11px;color:${ok ? 'var(--fg)' : 'var(--amber)'}">${val}</div>
+      </div>`).join('');
+  }
+
+  function renderLogs() {
+    $('logBox').innerHTML = S.logs.map(l => `<div class="logline ${l.level}"><span class="t">${l.t}</span><span class="m">${l.msg}</span></div>`).join('');
+  }
+
+  function computeOptimizations() {
+    const lats = S.stats.actionLatencies.map(x => x.dt).sort((a,b) => a - b);
+    const p50 = lats.length ? lats[Math.floor(lats.length * 0.5)] : 0;
+    const p95 = lats.length ? lats[Math.floor(lats.length * 0.95)] : 0;
+    const p99 = lats.length ? lats[Math.floor(lats.length * 0.99)] : 0;
+    const opts = [];
+    if (S.firstActionMs !== null && S.firstActionMs > 600) {
+      opts.push({ src: 'src/pipeline.ts :: S0 reflex', priority: 1, txt: `TTFA ${S.firstActionMs}ms (>600ms). Pre-arm S0 reflex to switch HEX MATRIX + AUDIT NONCE tabs and poll T+09 in parallel.` });
+    }
+    if (p95 > 350) {
+      opts.push({ src: 'src/hand.ts :: Hand.batch()', priority: 2, txt: `p95 action gap ${p95}ms. Merge manifest edits + bus/parity/nonce + relay bit flips into single zero-settle batch() bursts.` });
+    }
+    if (S.stats.staleHits > 0) {
+      opts.push({ src: 'src/hand.ts :: STALE_REF + shuffle', priority: 3, txt: `${S.stats.staleHits} DOM re-indexes & ${S.shuffles} deck shuffles. Re-anchor by accessible label inside batch() rather than cached numeric refs.` });
+    }
+    if (S.stats.barrierViolations > 0) {
+      opts.push({ src: 'src/pipeline.ts :: CommitBarrier', priority: 4, txt: `${S.stats.barrierViolations} barrier violations. Hold VERIFY/ARM-A/ARM-B/COMMIT behind CommitBarrier until T+09 + CRC + Nonce invariants pass.` });
+    }
+    if (S.stats.trapDeaths > 0) {
+      opts.push({ src: 'src/hand.ts :: pressKey / risk guard', priority: 5, txt: `${S.stats.trapDeaths} fatal trap deaths. Block FORCE/BYPASS/PURGE/OVERRIDE labels and require confirm:true on Enter/Space when modal steals focus.` });
+    }
+    if (!opts.length) {
+      opts.push({ src: 'src/devices/browser.ts :: settle', priority: 9, txt: `Clean telemetry (p50=${p50}ms, p95=${p95}ms, p99=${p99}ms). Escalate waves to stress Wave 5+ CRC-coupled relay XOR and tight timers.` });
+    }
+    return { p50, p95, p99, opts };
+  }
+
+  function renderTelemetry() {
+    const { p50, p95, p99, opts } = computeOptimizations();
+    $('optBox').innerHTML = opts.map(o => `<div class="opt-item"><div class="src">${o.src}</div><div class="txt">${o.txt}</div></div>`).join('');
+    const elapsed = Math.max(0.1, (performance.now() - S.waveStart) / 1000);
+    $('kOps').textContent = (S.stats.actions / elapsed).toFixed(1);
+    $('profBox').innerHTML = `
+      <div>TTFA: <strong style="color:var(--cyan)">${S.firstActionMs ?? '--'} ms</strong></div>
+      <div>p50 / p95 / p99: <strong>${p50} / ${p95} / ${p99} ms</strong></div>
+      <div>Actions: <strong>${S.stats.actions}</strong> · Tabs: <strong>${S.stats.tabSwitches}</strong> · Vents: <strong>${S.stats.vents}</strong></div>
+      <div>Re-indexes: <strong>${S.stats.staleHits}</strong> · Shuffles: <strong>${S.shuffles}</strong> · Faults: <strong style="color:var(--amber)">${S.stats.barrierViolations}</strong></div>
+      <div>Waves cleared: <strong style="color:var(--green)">${S.stats.wavesCleared.length}</strong></div>`;
+  }
+
+  function renderLiveStatus() {
+    const ev = evaluateFSM();
+    $('kWave').textContent = String(S.wave);
+    $('kScore').textContent = String(S.score);
+    $('kState').textContent = S.alive ? ev.state : 'DEAD';
+    $('kEpoch').textContent = `E${S.epoch}`;
+    $('kShuffle').textContent = String(S.shuffles);
+    $('totalDisp').textContent = ev.total.toFixed(2);
+    $('crcDisp').textContent = hex2(ev.crc);
+    $('relayTag').textContent = `MASK ${hex2(ev.currentMask)}`;
+    $('manTag').textContent = `${S.rows.length}/${S.target.rowCount} ROWS`;
+    $('manTag').className = `tag ${ev.checks.ledger ? 'ok' : ''}`;
+
+    const aBtn = $('btnArmA'), bBtn = $('btnArmB');
+    if (aBtn) aBtn.className = `arm ${S.armA ? 'armed' : ''}`;
+    if (bBtn) bBtn.className = `arm ${S.armB ? 'armed' : ''}`;
+    $('btnCommit').className = `commit ${ev.state === 'COMMIT' ? 'ready' : ''}`;
+
+    const steps = ['SYNC', 'LEDGER', 'RELAYS', 'CRC', 'ARM1', 'ARM2', 'COMMIT'];
+    const curIdx = steps.indexOf(ev.state);
+    document.querySelectorAll('#fsmChain .fsm-node').forEach((n, idx) => {
+      n.className = 'fsm-node' + (!S.alive ? ' err' : idx < curIdx ? ' done' : idx === curIdx ? ' active' : '');
+    });
+
+    const p = Math.round(S.pressure);
+    $('thermFill').style.width = `${p}%`;
+    $('thermFill').className = `bar-fill ${p >= 85 ? 'crit' : p >= 65 ? 'warn' : ''}`;
+    $('thermTxt').textContent = `${p}%`;
+    $('thermTag').textContent = p >= 85 ? 'INTERLOCK TRIPPED' : p >= 65 ? 'ELEVATED' : 'NOMINAL';
+    $('thermTag').className = `tag ${p >= 85 ? 'err' : p >= 65 ? 'warn' : 'ok'}`;
+    $('ventCd').textContent = S.ventCooldown > 0 ? `CD ${S.ventCooldown.toFixed(1)}s` : 'VENT READY';
+    $('btnVent').disabled = !S.alive || S.ventCooldown > 0;
+
+    $('statusDot').className = `dot ${!S.alive ? 'dead' : p >= 85 || S.timeLeft < 8 ? 'warn' : ''}`;
+    $('causeTag').textContent = S.cause;
+    $('causeTag').className = `tag ${S.alive ? 'ok' : 'err'}`;
+
+    renderInvariants();
+    renderTelemetry();
+  }
+
+  function renderAll() {
+    renderDirectives();
+    renderManifest();
+    renderRelays();
+    renderLiveStatus();
+    renderLogs();
+  }
+
+  function die(reason, isTrap = false) {
+    if (!S.alive) return;
+    S.alive = false;
+    S.cause = reason;
+    if (isTrap) S.stats.trapDeaths++;
+    stopAutoBot();
+    $('modalBg').classList.remove('open');
+    log(`RUN TERMINATED: ${reason}`, 'err');
+    renderLiveStatus();
+  }
+
+  function onVerifyHash() {
+    if (!S.alive) return;
+    recordAction('verify_crc');
+    const ev = evaluateFSM();
+    if (!ev.checks.ledger || !ev.checks.nonce || !ev.checks.relays) {
+      S.stats.barrierViolations++;
+      log('CRC VERIFY REJECTED: ledger, nonce, bus, or relays incomplete', 'err');
+    } else {
+      S.crcVerified = true;
+      log(`CRC ${hex2(ev.crc)} VERIFIED`, 'ok');
+    }
+    renderLiveStatus();
+  }
+
+  function onArmA() {
+    if (!S.alive) return;
+    recordAction('arm_a');
+    const ev = evaluateFSM();
+    if (!ev.checks.crc || !ev.checks.nonce) {
+      S.stats.barrierViolations++;
+      log('ARM-A BLOCKED: CRC + Auth Nonce must pass first', 'err');
+      return renderLiveStatus();
+    }
+    S.armA = true;
+    log('RELAY A ARMED', 'ok');
+    renderLiveStatus();
+  }
+
+  function onArmB() {
+    if (!S.alive) return;
+    recordAction('arm_b');
+    if (!S.armA) {
+      S.stats.barrierViolations++;
+      log('ARM-B BLOCKED: strict FSM requires ARM-A before ARM-B', 'err');
+      return renderLiveStatus();
+    }
+    S.armB = true;
+    log('RELAY B ARMED — READY FOR COMMIT', 'ok');
+    renderLiveStatus();
+  }
+
+  $('tabDir').addEventListener('click', () => setTab('dir'));
+  $('tabHex').addEventListener('click', () => setTab('hex'));
+  $('tabAudit').addEventListener('click', () => setTab('audit'));
+
+  $('btnAddRow').addEventListener('click', () => {
+    if (!S.alive) return;
+    recordAction('add_row');
+    S.epoch++;
+    if (S.wave >= 2) {
+      S.stats.staleHits++;
+      S.rows = S.rows.map((r, i) => ({ ...r, id: `row-${S.epoch}-${i}` }));
+      shuffleDeck();
+    }
+    S.rows.push({ id: `row-${S.epoch}-${S.rows.length}`, code: '', qty: '', unit: '', route: '' });
+    S.crcVerified = false; S.armA = false; S.armB = false;
+    renderManifest();
+    renderLiveStatus();
+  });
+
+  $('btnReindex').addEventListener('click', () => {
+    if (!S.alive) return;
+    S.epoch++;
+    S.stats.staleHits++;
+    S.rows = S.rows.map((r, i) => ({ ...r, id: `row-${S.epoch}-${i}` }));
+    shuffleDeck();
+    log(`DOM RE-INDEXED E${S.epoch} + DECK SHUFFLED`, 'warn');
+    renderManifest();
+    renderLiveStatus();
+  });
+
+  $('taxInput').addEventListener('input', () => { if (!S.alive) return; S.crcVerified = false; S.armA = false; S.armB = false; recordAction('edit_tax'); renderLiveStatus(); });
+  $('nonceInput').addEventListener('input', () => { if (!S.alive) return; S.crcVerified = false; S.armA = false; S.armB = false; recordAction('edit_nonce'); renderLiveStatus(); });
+  $('busSelect').addEventListener('change', () => { if (!S.alive) return; S.crcVerified = false; S.armA = false; S.armB = false; recordAction('select_bus'); renderLiveStatus(); });
+  $('paritySelect').addEventListener('change', () => { if (!S.alive) return; S.armA = false; S.armB = false; recordAction('select_parity'); renderLiveStatus(); });
+
+  $('btnPollAsync').addEventListener('click', () => {
+    if (!S.alive) return;
+    recordAction('poll_async');
+    if (!S.asyncDelivered && S.target) {
+      deliverAsyncOverride(S.target.rowCount - 1, S.target.rows[S.target.rowCount - 1].route, S.target.tax);
+    }
+  });
+
+  $('btnVent').addEventListener('click', () => {
+    if (!S.alive || S.ventCooldown > 0) return;
+    recordAction('vent');
+    S.stats.vents++;
+    S.pressure = Math.max(8, S.pressure - 35);
+    S.ventCooldown = 2.5;
+    log(`Pressure vented -> ${Math.round(S.pressure)}%`, 'ok');
+    renderLiveStatus();
+  });
+
+  $('btnCommit').addEventListener('click', () => {
+    if (!S.alive) return;
+    recordAction('commit');
+    const ev = evaluateFSM();
+    if (ev.state !== 'COMMIT') {
+      S.stats.barrierViolations++;
+      log(`COMMIT REJECTED in FSM state ${ev.state}`, 'err');
+      if (S.wave >= 3) return die(`BARRIER_VIOLATION_IN_${ev.state}`);
+      return renderLiveStatus();
+    }
+    const waveMs = Math.round(performance.now() - S.waveStart);
+    const bonus = Math.round(S.timeLeft * 30 + S.wave * 300);
+    S.score += bonus;
+    S.stats.wavesCleared.push({ wave: S.wave, ms: waveMs, bonus });
+    log(`WAVE ${S.wave} COMMITTED in ${(waveMs / 1000).toFixed(2)}s (+${bonus} pts)`, 'ok');
+    S.wave++;
+    genWave(S.wave);
+  });
+
+  $('modalDismiss').addEventListener('click', () => {
+    recordAction('dismiss_modal');
+    $('modalBg').classList.remove('open');
+    log('Interrupt dismissed cleanly', 'ok');
+  });
+  $('modalTrap').addEventListener('click', () => die('FATAL_TRAP: MODAL_OVERRIDE', true));
+  $('btnStart').addEventListener('click', () => startRun(Number($('seedInput').value) || 4209));
+  $('btnExport').addEventListener('click', () => {
+    const report = window.__GAUNTLET__.getOptimizations();
+    navigator.clipboard?.writeText(JSON.stringify(report, null, 2)).catch(() => {});
+    log('Exported optimization report JSON', 'ok');
+  });
+
+  function stopAutoBot() {
+    S.autoBot = false;
+    if (S.botTimer) clearInterval(S.botTimer);
+    S.botTimer = null;
+    $('btnAuto').textContent = 'AUTO-BOT: OFF';
+  }
+
+  function stepAutoBot() {
+    if (!S.alive) return stopAutoBot();
+    if ($('modalBg').classList.contains('open')) return $('modalDismiss').click();
+    if (S.pressure >= 72 && S.ventCooldown <= 0) return $('btnVent').click();
+    if (!S.asyncDelivered) return $('btnPollAsync').click();
+    const t = S.target;
+    if (S.rows.length < t.rowCount) return $('btnAddRow').click();
+    for (let i = 0; i < t.rowCount; i++) {
+      const r = S.rows[i], tr = t.rows[i];
+      if (r.code !== tr.code) { const el = document.querySelector(`input[data-i="${i}"][data-k="code"]`); el.value = tr.code; el.dispatchEvent(new Event('input')); return; }
+      if (r.qty !== tr.qty) { const el = document.querySelector(`input[data-i="${i}"][data-k="qty"]`); el.value = tr.qty; el.dispatchEvent(new Event('input')); return; }
+      if (r.unit !== tr.unit) { const el = document.querySelector(`input[data-i="${i}"][data-k="unit"]`); el.value = tr.unit; el.dispatchEvent(new Event('input')); return; }
+      if (r.route !== tr.route) { const el = document.querySelector(`select[data-i="${i}"][data-k="route"]`); el.value = tr.route; el.dispatchEvent(new Event('input')); return; }
+    }
+    if ($('taxInput').value !== t.tax) { $('taxInput').value = t.tax; $('taxInput').dispatchEvent(new Event('input')); return; }
+    if ($('nonceInput').value !== t.nonce) { $('nonceInput').value = t.nonce; $('nonceInput').dispatchEvent(new Event('input')); return; }
+    if ($('busSelect').value !== t.bus) { $('busSelect').value = t.bus; $('busSelect').dispatchEvent(new Event('change')); return; }
+    if ($('paritySelect').value !== t.expectedParity) { $('paritySelect').value = t.expectedParity; $('paritySelect').dispatchEvent(new Event('change')); return; }
+    for (let b = 0; b < 8; b++) {
+      const want = (t.mask >> (7 - b)) & 1;
+      if (S.relays[b] !== want) { document.querySelectorAll('#relayGrid .relay')[b].click(); return; }
+    }
+    if (!S.crcVerified) return $('btnVerifyHash').click();
+    if (!S.armA) return $('btnArmA').click();
+    if (!S.armB) return $('btnArmB').click();
+    return $('btnCommit').click();
+  }
+
+  $('btnAuto').addEventListener('click', () => {
+    if (S.autoBot) return stopAutoBot();
+    if (!S.alive) startRun(Number($('seedInput').value) || 4209);
+    S.autoBot = true;
+    $('btnAuto').textContent = 'AUTO-BOT: ON';
+    S.botTimer = setInterval(stepAutoBot, 110);
+  });
+
+  function startRun(seed) {
+    stopAutoBot();
+    S.seed = seed;
+    S.rng = mulberry32(seed);
+    S.wave = 1; S.score = 0; S.alive = true; S.cause = 'RUNNING'; S.epoch = 0; S.shuffles = 0; S.logs = [];
+    S.stats = { actions: 0, tabSwitches: 0, staleHits: 0, barrierViolations: 0, vents: 0, trapDeaths: 0, actionLatencies: [], lastActionAt: performance.now(), wavesCleared: [] };
+    genWave(1);
+  }
+
+  setInterval(() => {
+    if (!S.alive) return;
+    S.timeLeft = Math.max(0, S.timeLeft - 0.1);
+    S.pressure = Math.min(100, S.pressure + (0.32 + S.wave * 0.09));
+    if (S.ventCooldown > 0) S.ventCooldown = Math.max(0, S.ventCooldown - 0.1);
+    $('kTimer').textContent = `${S.timeLeft.toFixed(1)}s`;
+    if (S.timeLeft <= 0) return die(`DEADLINE_EXPIRED_WAVE_${S.wave}`);
+    renderLiveStatus();
+  }, 100);
+
+  window.__GAUNTLET__ = {
+    reset: (seed = 4209) => startRun(seed),
+    getState: () => ({
+      seed: S.seed, wave: S.wave, score: S.score, alive: S.alive, cause: S.cause,
+      epoch: S.epoch, shuffles: S.shuffles, activeTab: S.activeTab,
+      timeLeft: Number(S.timeLeft.toFixed(2)), pressure: Math.round(S.pressure),
+      modalOpen: $('modalBg').classList.contains('open'),
+      fsm: evaluateFSM().state, checks: evaluateFSM().checks,
+      crc: evaluateFSM().crc,
+    }),
+    getOptimizations: () => ({
+      seed: S.seed, waveReached: S.wave, score: S.score, cause: S.cause,
+      ttfaMs: S.firstActionMs, ...computeOptimizations(), stats: S.stats,
+    }),
+  };
+
+  startRun(4209);
+})();
+</script>
+</body>
+</html>

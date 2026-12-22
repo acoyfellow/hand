@@ -251,4 +251,61 @@ describe('Glance & Batch', () => {
     expect(res.failedAt).toBe(0);
     expect(stats().values).toEqual({});
   });
+
+  test('batch click burst clicks multiple targets in 1 candidate scan and 1 settle, while blocking risky buttons without confirm', async () => {
+    const clicks: Array<{ x: number; y: number }> = [];
+    let candCalls = 0;
+    let settleCalls = 0;
+    const cands: Candidate[] = [
+      { id: 'e1', role: 'button', name: 'Relay R0', backendNodeId: 1, x: 10, y: 10, w: 40, h: 20 },
+      { id: 'e2', role: 'button', name: 'Relay R1', backendNodeId: 2, x: 60, y: 10, w: 40, h: 20 },
+      { id: 'e3', role: 'button', name: 'Relay R2', backendNodeId: 3, x: 110, y: 10, w: 40, h: 20 },
+      { id: 'e4', role: 'button', name: 'Delete everything', backendNodeId: 4, x: 160, y: 10, w: 80, h: 20 },
+    ];
+    const device: Device = {
+      viewport: () => ({ width: 800, height: 600 }),
+      screenshot: async () => '',
+      marked: async () => '',
+      gridShot: async () => ({ img: '', cells: {} }),
+      candidates: async () => {
+        candCalls++;
+        return cands;
+      },
+      click: async (pt) => {
+        clicks.push(pt);
+      },
+      typeInto: async () => {},
+      setValue: async () => true,
+      settle: async () => {
+        settleCalls++;
+      },
+    };
+    const hand = new Hand(async () => ({ status: 500, json: null, text: '' }), device, {
+      model: 'clef-2',
+      method: 'ax_text',
+      tau: 0.5,
+      minMargin: 0.6,
+      riskTau: 0.5,
+      injectionTau: 0.5,
+      verify: false,
+      localMatch: true,
+    });
+
+    const ok = await hand.batch([
+      { kind: 'click', target: 'e1' },
+      { kind: 'click', target: 'Relay R1' },
+      { kind: 'click', target: 'e3' },
+    ]);
+    expect(ok.ok).toBe(true);
+    expect(ok.completed).toBe(3);
+    expect(clicks.length).toBe(3);
+    expect(candCalls).toBe(1);
+    expect(settleCalls).toBe(1);
+
+    const blocked = await hand.batch([{ kind: 'click', target: 'Delete everything' }]);
+    expect(blocked.ok).toBe(false);
+    expect(blocked.failedAt).toBe(0);
+    expect(blocked.results[0]).toMatch(/^BLOCKED/);
+    expect(clicks.length).toBe(3);
+  });
 });

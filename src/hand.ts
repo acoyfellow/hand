@@ -57,6 +57,7 @@ export type BatchStep =
   | { readonly kind: 'type'; readonly text: string; readonly into?: string }
   | { readonly kind: 'select'; readonly value: string; readonly into: string }
   | { readonly kind: 'key'; readonly key: string; readonly confirm?: boolean }
+  | { readonly kind: 'click'; readonly target: string; readonly confirm?: boolean; readonly relayout?: boolean }
   | { readonly kind: 'act'; readonly target: string; readonly confirm?: boolean }
   | { readonly kind: 'wait'; readonly ms: number };
 
@@ -1264,6 +1265,39 @@ export class Hand {
         }
         cachedCandidates = undefined;
         dirty = false;
+        continue;
+      }
+
+      if (step.kind === 'click') {
+        const targetIsRef = isRef(step.target);
+        if (targetIsRef && layoutMutated) {
+          const msg = `STALE_REF at step ${i}: click ref ${step.target} cannot be reused after a layout-changing act; re-outline first.`;
+          results.push(msg);
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        const cands = await getCandidates();
+        const chosen = targetIsRef
+          ? resolveByRef(cands, step.target)
+          : (cands.find((c) => c.name.trim() === step.target.trim()) ?? matchCandidate(step.target, cands)?.candidate);
+        if (!chosen) {
+          const msg = `Step ${i} failed: click target "${step.target}" not found on screen.`;
+          results.push(msg);
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        const risk = localRisk(describe(chosen));
+        if (risk >= this.opts.riskTau && !step.confirm) {
+          const msg = `BLOCKED at step ${i}: ${describe(chosen)} looks risky (p=${fmt(risk)}). Pass confirm: true.`;
+          results.push(msg);
+          this.log({ tool: 'batch', args: { steps: steps.length }, result: msg, blocked: true, costUsd: 0, ms: performance.now() - t0 });
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        await this.d.click(center(chosen));
+        if (step.relayout) {
+          cachedCandidates = undefined;
+          layoutMutated = true;
+        }
+        dirty = true;
+        results.push(`Clicked ${describe(chosen)}.`);
         continue;
       }
 
