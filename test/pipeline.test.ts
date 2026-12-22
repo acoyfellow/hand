@@ -132,4 +132,75 @@ describe('Speculative S0/S1/S2 Pipeline', () => {
     // Post bill MUST NOT have executed
     expect(clicks).toEqual([]);
   });
+
+  test('classifyStep fails closed on unlabeled bare ref acts (e.g. e15 could be Post bill)', () => {
+    expect(classifyStep({ kind: 'act', target: 'e15' })).toBe('commit_barrier');
+    expect(classifyStep({ kind: 'act', target: 'e15', reversible: true })).toBe('reversible');
+    expect(classifyStep({ kind: 'act', target: 'e15', label: 'Vendor notices' })).toBe('reversible');
+  });
+
+  test('failed S1 batch marks unrun steps as failed/skipped and refuses to click Post bill', async () => {
+    const { hand, clicks } = makeDevice();
+    const res = await runSpeculativePipeline({
+      hand,
+      s0: async function* () {
+        yield { kind: 'type', text: 'Apex', into: 'e1' };
+      },
+      s1: async function* () {
+        yield { kind: 'type', text: 'INV-1', into: 'e99' }; // missing ref -> batch fails
+        yield { kind: 'type', text: 'Never runs', into: 'e2' };
+        yield { kind: 'act', target: 'e4', label: 'Post bill' };
+      },
+      s2: async () => ({ approved: true }),
+    });
+    expect(res.ok).toBe(false);
+    expect(res.barrierReleased).toBe(false);
+    expect(res.blackboard.failedSteps.length).toBeGreaterThanOrEqual(2);
+    expect(res.blackboard.applied.some((e) => e.result === 'SKIPPED_AFTER_BATCH_FAILURE')).toBe(true);
+    expect(clicks).toEqual([]);
+  });
+
+  test('failed S2 patch halts before Commit Barrier and never clicks Post bill', async () => {
+    const { hand, clicks } = makeDevice();
+    const res = await runSpeculativePipeline({
+      hand,
+      s0: async function* () {
+        yield { kind: 'type', text: 'Apex', into: 'e1' };
+      },
+      s1: async function* () {
+        yield { kind: 'act', target: 'e4', label: 'Post bill' };
+      },
+      s2: async () => ({
+        approved: true,
+        patches: [{ kind: 'select', value: '5850 Site Logistics', into: 'e99' }], // missing ref
+      }),
+    });
+    expect(res.ok).toBe(false);
+    expect(res.barrierReleased).toBe(false);
+    expect(res.failureReason).toContain('S2 patch failed');
+    expect(clicks).toEqual([]);
+  });
+
+  test('failed First approval stops commit sequence before Post bill', async () => {
+    const { hand, clicks } = makeDevice();
+    hand.act = async (target: string) => {
+      clicks.push(target);
+      if (target === 'First approval') return 'BLOCKED: First approval failed';
+      return `Clicked ${target}`;
+    };
+    const res = await runSpeculativePipeline({
+      hand,
+      s0: async function* () {
+        yield { kind: 'type', text: 'Apex', into: 'e1' };
+      },
+      s1: async function* () {
+        yield { kind: 'act', target: 'First approval', label: 'First approval' };
+        yield { kind: 'act', target: 'e4', label: 'Post bill' };
+      },
+      s2: async () => ({ approved: true }),
+    });
+    expect(res.ok).toBe(false);
+    expect(res.failureReason).toContain('Commit step failed');
+    expect(clicks).toEqual(['First approval']);
+  });
 });
