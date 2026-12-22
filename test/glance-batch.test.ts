@@ -224,7 +224,8 @@ describe('Glance & Batch', () => {
   test('batch rejects ref-addressed type/select after a layout-mutating act (prevents stale id mis-writes)', async () => {
     const cands: Candidate[] = [...makeFormCandidates(2), { id: 'e3', backendNodeId: 3, role: 'button', name: 'Add line', x: 40, y: 180, w: 120, h: 32 }];
     const { device, stats } = fakeDevice(cands);
-    const hand = new Hand(dummyTransport, device, { model: 'clef', method: 'ax_text', tau: 0.5, riskTau: 1.01, injectionTau: 1.01, verify: false });
+    const hand = handOn(device);
+    hand.act = async () => 'Clicked button "Add line" (p=1.00).';
 
     const res = await hand.batch([
       { kind: 'act', target: 'e3', confirm: true },
