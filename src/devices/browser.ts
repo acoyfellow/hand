@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { Device } from '../hand.ts';
+import type { Device, DragOptions } from '../hand.ts';
 import { type Box, type Candidate, center } from '../perceive.ts';
 import { candidateFingerprint, waitUntilSettled } from '../settle.ts';
 
@@ -328,6 +328,23 @@ export async function browserClick(cdp: Cdp, point: { x: number; y: number }): P
   await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...base });
 }
 
+export async function browserDrag(cdp: Cdp, from: { x: number; y: number }, to: { x: number; y: number }, opts: DragOptions = {}): Promise<void> {
+  const button = opts.button ?? 'left';
+  const buttons = button === 'right' ? 2 : button === 'middle' ? 4 : 1;
+  const modifiers = opts.modifiers ?? 0;
+  const steps = Math.max(2, Math.min(60, Math.round(opts.steps ?? 10)));
+  const stepDelay = opts.durationMs && opts.durationMs > 0 ? Math.max(1, Math.round(opts.durationMs / steps)) : 12;
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: from.x, y: from.y, modifiers });
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: from.x, y: from.y, button, buttons, clickCount: 1, modifiers });
+  for (let i = 1; i <= steps; i++) {
+    const x = from.x + ((to.x - from.x) * i) / steps;
+    const y = from.y + ((to.y - from.y) * i) / steps;
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button, buttons, modifiers });
+    await wait(stepDelay);
+  }
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: to.x, y: to.y, button, buttons: 0, clickCount: 1, modifiers });
+}
+
 export async function browserType(cdp: Cdp, c: Candidate, text: string): Promise<void> {
   const focused = await callOn(cdp, c.backendNodeId, FOCUS_AND_SELECT);
   if (focused !== true) await browserClick(cdp, center(c));
@@ -429,6 +446,7 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
     },
     candidates: readCandidates,
     click: (point) => browserClick(cdp, point),
+    drag: (from, to, dragOpts) => browserDrag(cdp, from, to, dragOpts),
     typeInto: (c, text) => browserType(cdp, c, text),
     typeFocused: (text) => browserTypeFocused(cdp, text),
     pressKey: (key) => browserPressKey(cdp, key),

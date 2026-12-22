@@ -21,10 +21,18 @@ import {
   verify,
 } from './steer.ts';
 
+export interface DragOptions {
+  readonly steps?: number;
+  readonly durationMs?: number;
+  readonly button?: 'left' | 'right' | 'middle';
+  readonly modifiers?: number;
+}
+
 /** A screen baton can also act on. */
 export interface Device extends Screen {
   candidates(): Promise<Candidate[]>;
   click(p: { x: number; y: number }): Promise<void>;
+  drag?(from: { x: number; y: number }, to: { x: number; y: number }, opts?: DragOptions): Promise<void>;
   press?(c: Candidate): Promise<void>;
   pointerClick?(c: Candidate): Promise<boolean>;
   typeInto(c: Candidate, text: string): Promise<void>;
@@ -58,6 +66,15 @@ export type BatchStep =
   | { readonly kind: 'select'; readonly value: string; readonly into: string }
   | { readonly kind: 'key'; readonly key: string; readonly confirm?: boolean }
   | { readonly kind: 'click'; readonly target: string; readonly confirm?: boolean; readonly relayout?: boolean }
+  | {
+      readonly kind: 'drag';
+      readonly from: { readonly x: number; readonly y: number };
+      readonly to: { readonly x: number; readonly y: number };
+      readonly steps?: number;
+      readonly durationMs?: number;
+      readonly button?: 'left' | 'right' | 'middle';
+      readonly modifiers?: number;
+    }
   | { readonly kind: 'act'; readonly target: string; readonly confirm?: boolean }
   | { readonly kind: 'wait'; readonly ms: number };
 
@@ -1128,6 +1145,13 @@ export class Hand {
    * with upfront safety checks, a single cached candidate scan across ref-targeted fields,
    * and one settle at the end (or around layout-mutating acts).
    */
+  /** Drag smoothly from one screen point to another (3D camera orbit, canvas pan, sliders). */
+  async drag(from: { readonly x: number; readonly y: number }, to: { readonly x: number; readonly y: number }, opts?: DragOptions): Promise<string> {
+    if (!this.d.drag) return 'FAILED (UNSUPPORTED): this device does not support coordinate drag.';
+    await this.d.drag(from, to, opts);
+    return `Dragged (${Math.round(from.x)},${Math.round(from.y)}) -> (${Math.round(to.x)},${Math.round(to.y)}).`;
+  }
+
   async batch(steps: readonly BatchStep[]): Promise<BatchResult> {
     const t0 = performance.now();
     if (!steps.length) return { ok: true, completed: 0, total: 0, results: [], ms: 0 };
@@ -1265,6 +1289,23 @@ export class Hand {
         }
         cachedCandidates = undefined;
         dirty = false;
+        continue;
+      }
+
+      if (step.kind === 'drag') {
+        if (!this.d.drag) {
+          results.push('FAILED (UNSUPPORTED): device does not support drag.');
+          return { ok: false, completed: i, total: steps.length, failedAt: i, results, ms: Math.round(performance.now() - t0) };
+        }
+        await this.d.drag(step.from, step.to, {
+          steps: step.steps,
+          durationMs: step.durationMs,
+          button: step.button,
+          modifiers: step.modifiers,
+        });
+        cachedCandidates = undefined;
+        dirty = true;
+        results.push(`Dragged (${Math.round(step.from.x)},${Math.round(step.from.y)}) -> (${Math.round(step.to.x)},${Math.round(step.to.y)}).`);
         continue;
       }
 

@@ -92,6 +92,7 @@ export const MEMBER_NOTES: Record<string, string> = {
   verifyCompletion: 'Check completion requirements against the EvidenceLedger. Needs security.evidence.',
   pressKey: 'Send a key press to the active element. Activation keys (Enter, Space) are blocked unless confirm is true.',
   typeFocused: 'Type directly into the currently focused field without resolving a target.',
+  drag: 'Smooth interpolated pointer drag between two screen coordinates (3D camera orbit, canvas panning, sliders).',
   batch: 'Execute a burst of type, select, key, act, and wait steps in order; stops on STALE_REF, BLOCKED, or errors.',
 };
 
@@ -183,6 +184,7 @@ export const FIELD_NOTES: Record<string, Record<string, string>> = {
     stateId: 'Target state id the step ran against.',
   },
   'Device extends Screen': {
+    drag: 'Smooth interpolated pointer drag between two screen points (3D orbit, canvas pan, sliders).',
     candidates: 'Everything on screen that can be acted on.',
     click: 'Click a point. Only used in headed mode.',
     press: 'Press a control through accessibility.',

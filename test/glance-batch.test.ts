@@ -308,4 +308,38 @@ describe('Glance & Batch', () => {
     expect(blocked.results[0]).toMatch(/^BLOCKED/);
     expect(clicks.length).toBe(3);
   });
+
+  test('Hand.drag and batch drag step invoke device.drag smoothly', async () => {
+    const drags: Array<{ from: { x: number; y: number }; to: { x: number; y: number }; opts?: unknown }> = [];
+    const dev: Device = {
+      viewport: () => ({ width: 1920, height: 1080 }),
+      screenshot: async () => '',
+      marked: async () => '',
+      gridShot: async () => ({ img: '', cells: {} }),
+      candidates: async () => [],
+      click: async () => {},
+      drag: async (from, to, opts) => {
+        drags.push({ from, to, opts });
+      },
+      typeInto: async () => {},
+      setValue: async () => true,
+      settle: async () => {},
+    };
+    const hand = new Hand(async () => ({ status: 500, json: null, text: '' }), dev, {
+      model: 'clef-2',
+      method: 'ax_text',
+      tau: 0.5,
+      minMargin: 0.6,
+      riskTau: 0.5,
+      injectionTau: 0.5,
+      verify: false,
+      localMatch: true,
+    });
+    const msg = await hand.drag({ x: 960, y: 540 }, { x: 1150, y: 515 }, { steps: 10, button: 'left' });
+    expect(msg).toContain('Dragged (960,540) -> (1150,515)');
+    const burst = await hand.batch([{ kind: 'drag', from: { x: 100, y: 200 }, to: { x: 300, y: 220 }, steps: 8, button: 'right' }]);
+    expect(burst.ok).toBe(true);
+    expect(drags.length).toBe(2);
+    expect(drags[1]?.to).toEqual({ x: 300, y: 220 });
+  });
 });
