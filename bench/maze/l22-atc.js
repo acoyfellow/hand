@@ -69,7 +69,8 @@ const runways = () => [
   { id: '27R', x: W * 0.76, y: H * 0.50, color: '#10b981', r: 30 },
 ];
 
-let wave = 1, landed = 0, score = 0, lives = 3, collisions = 0, gameOver = false;
+const UPPER_BOUND = new URLSearchParams(location.search).get('mode') === 'upperbound';
+let wave = 1, landed = 0, score = 0, lives = 3, collisions = 0, peak = 0, gameOver = false;
 let nextId = 101, tick = 0, dragging = null, dragCursor = null;
 let planes = [];
 let bursts = [];
@@ -121,14 +122,14 @@ function renderStrips() {
     const cls = p.inStorm ? 'strip storm' : p.warn ? 'strip warn' : 'strip';
     return '<div class="'+cls+'" data-plane="'+p.id+'" data-x="'+Math.round(p.x)+'" data-y="'+Math.round(p.y)+'" data-rwy="'+p.rwy+'">' +
       '<b style="color:'+p.color+'">'+p.id+'</b>' +
-      '<span>('+Math.round(p.x)+','+Math.round(p.y)+') '+(p.path.length?'[ROUTED]':'[FREE]')+'</span>' +
+      '<span>('+Math.round(p.x)+','+Math.round(p.y)+') '+(p.warn?'[WARN]':p.path.length?'[ROUTED]':'[FREE]')+'</span>' +
       '<span style="color:'+p.color+'">→ '+p.rwy+'</span>' +
     '</div>';
   }).join('');
 }
 
 function resetGame() {
-  wave = 1; landed = 0; score = 0; lives = 3; collisions = 0; gameOver = false;
+  wave = 1; landed = 0; score = 0; lives = 3; collisions = 0; peak = 0; gameOver = false;
   planes = []; bursts = []; dragging = null;
   document.getElementById('over').classList.remove('show');
   spawnWave(1);
@@ -297,7 +298,7 @@ function frame() {
   }
   bursts = bursts.filter((b) => b.alpha > 0.05);
 
-  if (tick % 4 === 0) renderStrips();
+  if (tick % 4 === 0) { renderStrips(); syncHud(); }
   requestAnimationFrame(frame);
 }
 
