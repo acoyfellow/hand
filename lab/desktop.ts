@@ -1,3 +1,4 @@
+import { resolvePlannerModel } from '../src/llm.ts';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { Effect } from 'effect';
@@ -10,7 +11,7 @@ import { DESKTOP_TASKS, type DesktopTask } from './desktop-tasks.ts';
 
 const run = promisify(execFile);
 const ENTRANT_IDS = (process.env.LAB_ENTRANTS ?? 'hand,agent-desktop').split(',');
-const PLANNER = (process.env.LAB_PLANNER ?? 'kimi-k2.6') as LlmModel;
+const PLANNER: LlmModel = resolvePlannerModel();
 const REPEATS = Number(process.env.LAB_REPEATS ?? 1);
 const ONLY = process.env.LAB_TASKS?.split(',');
 const MAX_TURNS = 20;

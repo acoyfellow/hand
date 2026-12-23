@@ -108,6 +108,21 @@ export const LLM_MODELS = {
 } as const;
 export const ANTHROPIC_EFFORT = (process.env.HAND_EFFORT ?? 'low') as 'low' | 'medium' | 'high';
 export type LlmModel = keyof typeof LLM_MODELS;
+
+export const DEFAULT_PLANNER_MODEL: LlmModel = 'deepseek-v4.1-flash';
+
+export function listPlannerModels(): LlmModel[] {
+  return Object.keys(LLM_MODELS) as LlmModel[];
+}
+
+export function resolvePlannerModel(
+  override?: string,
+  env: NodeJS.ProcessEnv = process.env,
+): LlmModel {
+  const raw = (override ?? env.HAND_PLANNER ?? env.LAB_PLANNER ?? DEFAULT_PLANNER_MODEL).trim();
+  if (raw in LLM_MODELS) return raw as LlmModel;
+  throw new Error(`Unknown planner model "${raw}". Valid models: ${listPlannerModels().join(', ')}`);
+}
 export type CoordinateSystem = 'pixels' | 'normalized1000';
 
 export interface Viewport {

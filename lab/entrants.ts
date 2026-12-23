@@ -1,3 +1,4 @@
+import { resolvePlannerModel } from '../src/llm.ts';
 import { execFile, spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -305,7 +306,7 @@ function stagehandModel(t: Parameters<Entrant['start']>[0]['t'], spend: { usd: n
   };
 }
 
-const STAGEHAND_MODEL: LlmModel = 'kimi-k2.6';
+const STAGEHAND_MODEL: LlmModel = resolvePlannerModel();
 const SYSTEM_CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 export const stagehand: Entrant = {
