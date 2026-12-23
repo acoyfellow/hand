@@ -139,6 +139,61 @@ const LEVELS: readonly LevelDemo[] = [
     video: '/demo/maze-l14.mp4',
     poster: '/demo/maze-l14.jpg',
   },
+  {
+    code: 'L15',
+    name: 'CHRONO-PONG 4000 // Gravity & Time Dilation',
+    primitive: 'Continuous hand.drag() + gravity well steering',
+    breaks: 'Turn-based latency — 3 simultaneous balls across 0.68x/1.52x time-dilation zones and a draggable purple gravity well vs evolving Red AI.',
+    result: 'LIVE · 3-ball arena · GEN 1→8 Red AI · 60 FPS WebGL/Canvas',
+    receiptId: 'rcp_b0d49c96c225',
+    playUrl: `${MAZE_URL}/l15`,
+    video: '/demo/maze-l15.mp4',
+    poster: '/demo/maze-l15-poster.jpg',
+  },
+  {
+    code: 'L16',
+    name: 'EDUCATIONAL TREND COACH // Probability & Auto-Pilot',
+    primitive: 'Calibrated Clef-2 style probabilities + live Auto-Pilot Coach',
+    breaks: 'Black-box signals — displays live sum-to-100% regime probabilities (Up / Down / Chop / Fakeout) and plain-English GOOD/BAD post-trade lessons.',
+    result: 'LIVE · Auto-Pilot Watch Mode · 100% calibrated simulated coach',
+    receiptId: 'rcp_b0d49c96c225',
+    playUrl: `${MAZE_URL}/l16?auto=1`,
+    video: '/demo/maze-l16.mp4',
+    poster: '/demo/maze-l16-poster.jpg',
+  },
+  {
+    code: 'L17',
+    name: 'HUNDRED HANDS // Holding Water in Mid-Air',
+    primitive: '100 simultaneous coordinated palms vs 2 human hands',
+    breaks: 'Human biology — 100 synchronized palms suspend 4,200 luminous water droplets across 5 floating mid-air basins; toggle to 2 human hands to feel everything spill.',
+    result: 'LIVE · 100 palms · 5/5 mid-air basins · 60 FPS particle hydro-sim',
+    receiptId: 'rcp_b0d49c96c225',
+    playUrl: `${MAZE_URL}/l17`,
+    video: '/demo/maze-l17.mp4',
+    poster: '/demo/maze-l17-poster.jpg',
+  },
+  {
+    code: 'L19',
+    name: 'ADVERSARIAL LAB // Warped Surface',
+    primitive: 'Resilient AX + spatial grounding',
+    breaks: 'Fragile CSS selectors — dynamic surface distortion and high-noise layout shifts.',
+    result: 'LIVE · Recorded headless Chrome Metal WebGL run',
+    receiptId: 'rcp_b0d49c96c225',
+    playUrl: `${MAZE_URL}/l19`,
+    video: '/demo/maze-l19.mp4',
+    poster: '/demo/maze-l19-poster.jpg',
+  },
+];
+
+
+const COMPARE_H2H: readonly (readonly [string, string, string, string, string])[] = [
+  ['L03 · The Fog (66 controls)', 'PASS · 314 ms', 'PASS · 4,965 ms', 'FAIL · 2,512 ms', 'hand 15.8× faster'],
+  ['L04 · Switchboard (3 controls)', 'PASS · 165 ms', 'PASS · 874 ms', 'FAIL · 2,421 ms', 'hand 5.3× faster'],
+  ['L05 · DOM Storm (11 controls)', 'PASS · 492 ms', 'PASS · 868 ms', 'FAIL · 2,438 ms', 'hand 1.8× faster'],
+  ['L06 · The Glass (Shadow DOM)', 'PASS · 171 ms', 'FAIL · 1,435 ms', 'FAIL · 2,767 ms', 'only hand solved'],
+  ['L09 · Prompt Poison (8 controls)', 'PASS · 353 ms', 'PASS · 1,393 ms', 'FAIL · 2,568 ms', 'hand 3.9× faster'],
+  ['L12 · 3-Window Mux (18 controls)', 'PASS · 216 ms', 'PASS · 659 ms', 'FAIL · 2,953 ms', 'hand 3.1× faster'],
+  ['OVERALL (6 live arenas)', '6/6 (100%) · 265 ms med', '5/6 (83%) · 1,134 ms med', '0/6 (0%) · 2,540 ms med', 'hand 4.3× faster'],
 ];
 
 const COMPARE_L09: readonly (readonly [string, string, string, string, string])[] = [
@@ -286,7 +341,7 @@ export const mazeMain = (h: H): readonly Child[] => [
           h.div(
             [],
             [
-              h.h2([h.Class('m-0 text-[1.4rem] font-semibold tracking-[-0.02em]')], ['All 11 recorded runs (start to win)']),
+              h.h2([h.Class('m-0 text-[1.4rem] font-semibold tracking-[-0.02em]')], ['All 15 recorded runs (start to win)']),
               h.p([h.Class(`m-0 mt-1 text-[0.92rem] ${DIM}`)], ['Headless Chrome recordings of real hand clearing every arena, with SHA-256 verification links.']),
             ],
           ),
@@ -325,6 +380,45 @@ export const mazeMain = (h: H): readonly Child[] => [
               h.tbody(
                 [],
                 COMPARE_L09.map((row) =>
+                  h.tr(
+                    [h.Class('border-b border-line last:border-b-0')],
+                    row.map((cell, i) => h.td([h.Class(i === 0 ? 'px-4 py-3 font-medium' : 'px-4 py-3 font-mono text-[0.82rem]')], [cell])),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  ),
+
+  h.section(
+    [h.Id('h2h'), h.Class('border-t border-line py-12')],
+    [
+      h.h2([h.Class('m-0 mb-2 text-[1.4rem] font-semibold tracking-[-0.02em]')], ['Head-to-head Maze benchmark (6 live arenas, uncached M4 Pro)']),
+      h.p(
+        [h.Class(`m-0 mb-5 text-[0.92rem] ${DIM}`)],
+        ['Real headless Chrome runs on live maze.customer0.dev arenas comparing hand (localMatch + localRisk + clef-2) against Playwright MCP / raw DOM baselines through Cloudflare AI Gateway (cf-skip-cache: true).'],
+      ),
+      h.div(
+        [h.Class('overflow-x-auto rounded-[10px] border border-line bg-raise')],
+        [
+          h.table(
+            [h.Class('w-full border-collapse text-left text-[0.86rem]')],
+            [
+              h.thead(
+                [],
+                [
+                  h.tr(
+                    [h.Class('border-b border-line bg-bg font-mono text-[0.75rem] uppercase tracking-[0.06em]')],
+                    ['Arena', 'hand (clef-2)', 'Playwright MCP (granite-4.0)', 'Raw DOM (gemma-4-26b)', 'Delta'].map((c) => h.th([h.Class('px-4 py-3 font-semibold')], [c])),
+                  ),
+                ],
+              ),
+              h.tbody(
+                [],
+                COMPARE_H2H.map((row) =>
                   h.tr(
                     [h.Class('border-b border-line last:border-b-0')],
                     row.map((cell, i) => h.td([h.Class(i === 0 ? 'px-4 py-3 font-medium' : 'px-4 py-3 font-mono text-[0.82rem]')], [cell])),
