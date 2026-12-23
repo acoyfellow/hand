@@ -380,8 +380,8 @@
       "repo": "PycKamil/skyfall",
       "url": "https://github.com/PycKamil/skyfall",
       "layer": "desktop",
-      "sees": "AX + vision",
-      "brain": "rule cascade + local Gemma 4 E2B (ANE)",
+      "sees": "mixed",
+      "brain": "small model picks",
       "platforms": [
         "macOS"
       ],

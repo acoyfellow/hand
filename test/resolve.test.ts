@@ -56,3 +56,19 @@ describe('matchCandidate', () => {
     expect(matchCandidate('the blue icon on the top right', screen)).toBeUndefined();
   });
 });
+
+describe('matchCandidate distilled imperative & synonym normalization', () => {
+  const safari = [
+    { id: 'e1', backendNodeId: 1, role: 'button', name: 'Back', x: 120, y: 62, w: 18, h: 32 },
+    { id: 'e2', backendNodeId: 2, role: 'link', name: 'Maps', x: 228, y: 508, w: 28, h: 16 },
+    { id: 'e3', backendNodeId: 3, role: 'button', name: 'Downloads', x: 1414, y: 62, w: 18, h: 32 },
+    { id: 'e4', backendNodeId: 4, role: 'button', name: 'Mail', x: 588, y: 856, w: 48, h: 48 },
+  ];
+
+  test('strips everyday imperatives (go, show me, check my) and normalizes email -> mail', () => {
+    expect(matchCandidate('Go back', safari)?.candidate.name).toBe('Back');
+    expect(matchCandidate('Show me a map', safari)?.candidate.name).toBe('Maps');
+    expect(matchCandidate('Check my downloads', safari)?.candidate.name).toBe('Downloads');
+    expect(matchCandidate('Open my email', safari)?.candidate.name).toBe('Mail');
+  });
+});
