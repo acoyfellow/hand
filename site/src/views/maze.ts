@@ -221,7 +221,7 @@ const LEVELS: readonly LevelDemo[] = [
     name: 'AIR TRAFFIC ATC // Drone Swarm Radar',
     primitive: 'Continuous holdDrag() vector rerouting + 0-collision safety',
     breaks: 'Discrete click agents — 12 converging radar tracks heading into a live storm cell.',
-    result: 'LIVE · 6/6 vectors rerouted cleanly around storm · 0 collisions',
+    result: 'LIVE · 12/12 aircraft rerouted around storm · 0 conflicts · 0 collisions',
     receiptId: 'rcp_b0d49c96c225',
     playUrl: `${MAZE_URL}/l22`,
     video: '/demo/maze-l22.mp4',
@@ -491,7 +491,7 @@ export const mazeMain = (h: H): readonly Child[] => [
                     [h.Class('border-b border-line/60')],
                     [
                       h.td([h.Class('px-3 py-2.5 font-medium text-text')], ['L22 · Air Traffic ATC']),
-                      h.td([h.Class('px-3 py-2.5 font-semibold text-emerald-500')], ['6/6 rerouted · 0 collisions · 5.2s (hand.holdDrag)']),
+                      h.td([h.Class('px-3 py-2.5 font-semibold text-emerald-500')], ['12/12 rerouted · 0 conflicts · 0 collisions (hand.holdDrag)']),
                       h.td([h.Class('px-3 py-2.5 text-rose-500')], ['0 aircraft visible in snapshot (0/6)']),
                       h.td([h.Class('px-3 py-2.5 text-muted')], ['Pure <canvas> radar has 0 AX/DOM aircraft refs; Playwright MCP sees 0 tracks in browser_snapshot.']),
                     ],
