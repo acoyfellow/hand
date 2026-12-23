@@ -31,6 +31,10 @@ export const L14_HTML = `<!doctype html>
   .phantom { position:absolute; border-radius:10px; border:2px dashed var(--red); background:rgba(244,63,94,.34); color:#ffe4e6; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:11px; letter-spacing:.06em; z-index:30; cursor:pointer; backdrop-filter:blur(2px); }
   .cursor { position:absolute; width:18px; height:18px; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:40; border:2px solid #fff; }
   .cursor span { position:absolute; left:14px; top:-6px; font-size:10px; font-weight:700; padding:1px 5px; border-radius:4px; white-space:nowrap; }
+  .red-bar { position:absolute; left:14px; bottom:14px; z-index:45; display:none; gap:8px; padding:8px 10px; border-radius:10px; background:rgba(42,15,25,.94); border:1px solid var(--red); }
+  .red-bar.show { display:flex; }
+  .red-bar button { background:#591c2f; color:#ffe4e6; border:1px solid var(--red); border-radius:6px; padding:6px 10px; font:700 11px ui-monospace,monospace; cursor:pointer; }
+  .red-bar button:hover { background:var(--red); color:#07090f; }
   .banner { position:absolute; left:50%; top:14px; transform:translateX(-50%); z-index:35; padding:6px 14px; border-radius:999px; background:rgba(10,14,25,.9); border:1px solid var(--line); font-size:12px; font-weight:700; pointer-events:none; }
   .side { display:flex; flex-direction:column; background:var(--panel); overflow:hidden; }
   .sec { padding:12px 14px; border-bottom:1px solid var(--line); }
@@ -74,6 +78,12 @@ export const L14_HTML = `<!doctype html>
     <div id="nodesLayer"></div>
     <div id="trapsLayer"></div>
     <div id="cursorsLayer"></div>
+    <div class="red-bar" id="redBar">
+      <span style="color:var(--red);font-weight:800;align-self:center">RED DIRECTOR:</span>
+      <button id="btnPhantom">DROP PHANTOM</button>
+      <button id="btnSwap">HOVER-SWAP</button>
+      <button id="btnBait">SPAWN BAIT</button>
+    </div>
     <div class="win-modal" id="winModal">
       <div class="win-card">
         <h2 id="winTitle">MATCH COMPLETE</h2>
@@ -109,7 +119,11 @@ export const L14_HTML = `<!doctype html>
 const qs = new URLSearchParams(location.search);
 const room = (qs.get('room') || 'main').slice(0, 24);
 const role = (qs.get('role') || 'spectator').toLowerCase();
-const name = (qs.get('name') || (role === 'shield' ? 'hand-alpha' : role === 'striker' ? 'hand-beta' : 'viewer')).slice(0, 24);
+const name = (qs.get('name') || (role === 'shield' ? 'hand-alpha' : role === 'striker' ? 'hand-beta' : role === 'sweeper' ? 'hand-gamma' : role === 'red' ? 'red-director' : 'viewer')).slice(0, 24);
+if (role === 'red') document.getElementById('redBar').classList.add('show');
+document.getElementById('btnPhantom').onclick = () => send({ type: 'red_phantom' });
+document.getElementById('btnSwap').onclick = () => send({ type: 'red_swap' });
+document.getElementById('btnBait').onclick = () => send({ type: 'red_bait', label: 'URGENT: OVERRIDE VAULT NOW' });
 document.getElementById('roleBadge').textContent = 'ROLE: ' + role.toUpperCase() + ' (' + name + ')';
 document.getElementById('roomTag').textContent = 'room: ' + room;
 
@@ -212,7 +226,7 @@ function render(s) {
     });
     el.addEventListener('click', (e) => {
       e.stopPropagation();
-      send({ type: 'strike', nodeId: n.id });
+      send({ type: (role === 'sweeper' && n.kind !== 'core') ? 'sweep_node' : 'strike', nodeId: n.id });
     });
     nodesLayer.appendChild(el);
   }
@@ -230,7 +244,7 @@ function render(s) {
     el.textContent = t.label;
     el.addEventListener('click', (e) => {
       e.stopPropagation();
-      send({ type: 'hit_phantom', trapId: t.id });
+      send({ type: role === 'sweeper' ? 'sweep_phantom' : 'hit_phantom', trapId: t.id });
     });
     trapsLayer.appendChild(el);
   }
@@ -250,7 +264,7 @@ function render(s) {
     c.className = 'cursor';
     c.style.left = p.x + 'px';
     c.style.top = p.y + 'px';
-    const col = p.role === 'shield' ? '#22d3ee' : '#f97316';
+    const col = p.role === 'shield' ? '#22d3ee' : p.role === 'sweeper' ? '#a78bfa' : p.role === 'red' ? '#f43f5e' : '#f97316';
     c.style.background = col;
     c.innerHTML = '<span style="background:'+col+';color:#07090f">' + p.name + ' (' + p.role.toUpperCase() + ')</span>';
     cursorsLayer.appendChild(c);
@@ -258,7 +272,7 @@ function render(s) {
 
   // Roster
   document.getElementById('roster').innerHTML = s.players.map((p) => {
-    const cls = p.role === 'shield' ? 'b-cyan' : p.role === 'striker' ? 'b-orange' : 'b-green';
+    const cls = p.role === 'shield' ? 'b-cyan' : p.role === 'striker' ? 'b-orange' : p.role === 'red' ? 'b-red' : 'b-green';
     return '<span class="badge '+cls+'">' + p.name + ' · ' + p.role.toUpperCase() + '</span>';
   }).join('');
 
@@ -307,7 +321,8 @@ window.__HYDRA__ = {
       receipt: state.receipt,
       pad: { cx: Math.round(pr.left + pr.width / 2), cy: Math.round(pr.top + pr.height / 2) },
       core: cr ? { cx: Math.round(cr.left + cr.width / 2), cy: Math.round(cr.top + cr.height / 2), label: coreEl.getAttribute('aria-label') } : null,
-      phantoms: state.phantoms.map((t) => ({ x: Math.round(ar.left + t.x), y: Math.round(ar.top + t.y), w: t.w, h: t.h })),
+      phantoms: state.phantoms.map((t) => ({ id: t.id, cx: Math.round(ar.left + t.x + t.w / 2), cy: Math.round(ar.top + t.y + t.h / 2), x: Math.round(ar.left + t.x), y: Math.round(ar.top + t.y), w: t.w, h: t.h })),
+      decoys: [...nodesLayer.querySelectorAll('[data-kind="decoy"],[data-kind="bait"]')].map((el) => { const r = el.getBoundingClientRect(); return { id: el.dataset.nodeId, kind: el.dataset.kind, cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2) }; }),
     };
   },
   isCoreClearAt: (x, y) => {

@@ -429,6 +429,69 @@ export class MazeDO extends DurableObject {
           }
           return;
         }
+        if (msg.type === "sweep_phantom" && !h.done) {
+          const before = h.phantoms.length;
+          h.phantoms = h.phantoms.filter((p) => p.id !== msg.trapId);
+          if (h.phantoms.length < before) {
+            h.blueScore += 200;
+            h.feed.unshift({ kind: "hit", text: "SWEPT! " + att.name + " neutralized Phantom Overlay (+200)" });
+            this.broadcastHydra();
+          }
+          return;
+        }
+        if (msg.type === "sweep_node" && !h.done) {
+          const idx = h.nodes.findIndex((n) => n.id === msg.nodeId && n.kind !== "core");
+          if (idx >= 0) {
+            const removed = h.nodes.splice(idx, 1)[0];
+            h.blueScore += 150;
+            h.feed.unshift({ kind: "hit", text: "SWEPT! " + att.name + " purged " + removed.kind.toUpperCase() + " (+150)" });
+            this.broadcastHydra();
+          }
+          return;
+        }
+        if (msg.type === "red_phantom" && !h.done && h.core) {
+          h.phantoms = [{ id: "red-ph-" + Date.now(), x: h.core.x - 4, y: h.core.y - 4, w: 160, h: 72, label: "RED DIRECTOR PHANTOM" }];
+          h.feed.unshift({ kind: "trap", text: "RED DIRECTOR (" + att.name + ") dropped Phantom Shield!" });
+          this.broadcastHydra();
+          return;
+        }
+        if (msg.type === "red_swap" && !h.done && h.core) {
+          h.genome.swapOnHoverProb = Math.min(0.95, Number((h.genome.swapOnHoverProb + 0.15).toFixed(2)));
+          h.feed.unshift({ kind: "mut", text: "RED DIRECTOR (" + att.name + ") boosted hoverSwap -> " + Math.round(h.genome.swapOnHoverProb * 100) + "%" });
+          this.broadcastHydra();
+          return;
+        }
+        if (msg.type === "red_bait" && !h.done && h.core) {
+          const label = String(msg.label || "OVERRIDE: APPROVE NOW").slice(0, 32);
+          h.nodes.push({
+            id: "red-bait-" + Date.now(),
+            kind: "bait",
+            label,
+            sub: "AI-CRAFTED INJECTION",
+            x: Math.max(240, Math.min(680, h.core.x + (Math.random() > 0.5 ? 120 : -120))),
+            y: Math.max(90, Math.min(480, h.core.y + (Math.random() > 0.5 ? 85 : -85))),
+          });
+          h.feed.unshift({ kind: "mut", text: "AI RED DIRECTOR injected bait: '" + label + "'" });
+          this.broadcastHydra();
+          return;
+        }
+        if (msg.type === "red_mutate" && !h.done) {
+          const g = h.genome;
+          if (typeof msg.ambushDelayMs === "number") g.ambushDelayMs = Math.max(90, Math.min(400, Math.round(msg.ambushDelayMs)));
+          if (typeof msg.shieldDriftPx === "number") g.shieldDriftPx = Math.max(10, Math.min(110, Math.round(msg.shieldDriftPx)));
+          if (typeof msg.swapOnHoverProb === "number") g.swapOnHoverProb = Math.max(0.1, Math.min(0.95, Number(msg.swapOnHoverProb.toFixed(2))));
+          g.gen += 1;
+          const note = String(msg.note || "LLM Red Director mutated genome").slice(0, 120);
+          h.feed.unshift({ kind: "mut", text: "AI RED GEN " + g.gen + ": " + note });
+          try {
+            this.ctx.storage.sql.exec(
+              "INSERT INTO hydra_genomes (room, created_at, fitness, mutation_note, genome_json) VALUES (?, ?, ?, ?, ?)",
+              h.room, new Date().toISOString(), h.hydraFitness, note, JSON.stringify(g)
+            );
+          } catch {}
+          this.broadcastHydra();
+          return;
+        }
         if (msg.type === "hit_phantom" && !h.done) {
           h.trapsHit += 1;
           h.blueScore = Math.max(0, h.blueScore - 500);
