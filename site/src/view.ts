@@ -8,6 +8,7 @@ import { docsPage } from './docs/layout.ts';
 import { homeMain } from './views/home.ts';
 import type { Child, H } from './views/kit.ts';
 import { labMain } from './views/lab.ts';
+import { mazeMain } from './views/maze.ts';
 import { layout } from './views/layout.ts';
 import { notFoundMain } from './views/not-found.ts';
 
@@ -18,6 +19,8 @@ const mainFor = (h: H, model: Model): readonly Child[] => {
       return homeMain(h, model);
     case 'lab':
       return labMain(h);
+    case 'maze':
+      return mazeMain(h);
     case 'brand':
       return brandMain(h, model);
     case 'brandLab':

@@ -221,8 +221,12 @@ const helix3dDemo = (h: H): Html =>
         [h.Class('mt-6 mb-0 flex flex-wrap items-center justify-center gap-3 text-center')],
         [
           h.a(
-            [h.Href(MAZE_URL), h.Class('inline-flex items-center gap-2 rounded-full bg-text px-5 py-2.5 text-[0.95rem] font-semibold text-bg no-underline hover:opacity-90')],
-            ['Enter The Endless Maze (10 arenas + Many Hands) →'],
+            [h.Href('/maze/'), h.Class('inline-flex items-center gap-2 rounded-full bg-text px-5 py-2.5 text-[0.95rem] font-semibold text-bg no-underline hover:opacity-90')],
+            ['Watch all 10 Maze demos →'],
+          ),
+          h.a(
+            [h.Href(MAZE_URL), h.Class('inline-flex items-center gap-2 rounded-full border border-line bg-bg px-5 py-2.5 text-[0.95rem] font-semibold text-text no-underline hover:border-signal')],
+            ['Play Live Maze →'],
           ),
           h.a(
             [h.Href(HELIX9_URL), h.Class('inline-flex items-center gap-2 rounded-full border border-line bg-bg px-5 py-2.5 text-[0.95rem] font-semibold text-text no-underline hover:border-signal')],

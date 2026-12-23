@@ -46,6 +46,7 @@ export const header = (h: H, page: Page): Html =>
         [
           h.a([h.Href('/docs/'), h.Class(NAV_LINK), ...(isDocKey(page) ? [h.AriaCurrent('page')] : [])], ['Docs']),
           h.a([h.Href('/lab/'), h.Class(NAV_LINK), ...(page === 'lab' ? [h.AriaCurrent('page')] : [])], ['Benchmarks']),
+          h.a([h.Href('/maze/'), h.Class(NAV_LINK), ...(page === 'maze' ? [h.AriaCurrent('page')] : [])], ['Maze']),
           h.a([h.Href(GITHUB), h.Class(NAV_LINK)], [githubIcon(h), 'GitHub']),
         ],
       ),
