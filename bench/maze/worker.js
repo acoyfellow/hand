@@ -8,6 +8,7 @@ import { L09_HTML } from './l09-poison.js';
 import { L12_HTML } from './l12-multiplexer.js';
 import { L13_HTML } from './l13-auction.js';
 import { L14_HTML } from './l14-hydra.js';
+import { L15_HTML } from './l15-pong4k.js';
 import { HUB_HTML } from './l19-hub.js';
 import { MULTI_HTML } from './multi-herder.js';
 
@@ -700,7 +701,7 @@ export default {
     const url = new URL(request.url);
     const html = (body) => new Response(body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     if (url.pathname === '/health') {
-      return Response.json({ ok: true, app: 'hand-endless-maze', levels: ['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'L09', 'L12', 'L13', 'L14', 'L19', 'MULTI'] });
+      return Response.json({ ok: true, app: 'hand-endless-maze', levels: ['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'L09', 'L12', 'L13', 'L14', 'L15', 'L19', 'MULTI'] });
     }
     if (url.pathname === '/' || url.pathname === '/l19') return html(HUB_HTML);
     if (url.pathname === '/l02') return html(L02_HTML);
@@ -712,6 +713,7 @@ export default {
     if (url.pathname === '/l12') return html(L12_HTML);
     if (url.pathname === '/l13') return html(L13_HTML);
     if (url.pathname === '/l14') return html(L14_HTML);
+    if (url.pathname === '/l15') return html(L15_HTML);
     if (url.pathname === '/multi') return html(MULTI_HTML);
     if (url.pathname.startsWith('/api/room/')) {
       const room = (url.pathname.split('/')[3] || 'main').slice(0, 24);
