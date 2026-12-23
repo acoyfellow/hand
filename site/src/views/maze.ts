@@ -174,7 +174,7 @@ const LEVELS: readonly LevelDemo[] = [
   },
   {
     code: 'L22',
-    name: 'AIR TRAFFIC ATC // Drone Swarm Radar',
+    name: 'RADAR CONTROL // Endless ATC',
     primitive: 'Continuous holdDrag() vector rerouting + 0-collision safety',
     breaks: 'Discrete click agents — endless multi-wave radar with 2 color-coded runways, orbiting storm cell, and real <26px mid-air collisions.',
     result: 'REAL HAND · Wave 2 reached · 2 landed (score 200) · 1 hit (2/3 lives) · zero window.__* peeking',
@@ -446,7 +446,7 @@ export const mazeMain = (h: H): readonly Child[] => [
                   h.tr(
                     [h.Class('border-b border-line/60')],
                     [
-                      h.td([h.Class('px-3 py-2.5 font-medium text-text')], ['L22 · Air Traffic ATC']),
+                      h.td([h.Class('px-3 py-2.5 font-medium text-text')], ['L22 · Radar Control (Endless ATC)']),
                       h.td([h.Class('px-3 py-2.5 font-semibold text-emerald-500')], ['Wave 2 · 2 landed (score 200) · 1 hit · 2/3 lives (hand.holdDrag)']),
                       h.td([h.Class('px-3 py-2.5 text-rose-500')], ['0 aircraft visible in snapshot (0/6)']),
                       h.td([h.Class('px-3 py-2.5 text-muted')], ['Pure <canvas> radar has 0 AX/DOM aircraft refs; Playwright MCP sees 0 tracks in browser_snapshot.']),
