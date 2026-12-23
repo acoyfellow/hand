@@ -128,6 +128,17 @@ const LEVELS: readonly LevelDemo[] = [
     video: '/demo/maze-multi.mp4',
     poster: '/demo/maze-multi.jpg',
   },
+  {
+    code: 'L14',
+    name: 'HYDRA ARENA // 3x Squad vs AI Red Director',
+    primitive: '3x hand WS coord + hit-test guard + evolving DO',
+    breaks: 'Static single-agent environments — 3 Blue hands (SHIELD, SWEEPER, STRIKER) battle a server-side evolving adversary + live AI Gateway Red Director (glm-5.3).',
+    result: 'WIN · GEN 1→7 · 14,896 pts · 13 swept, 7 dodges, 0 traps · Server-Refereed',
+    receiptId: 'rcp_b0d49c96c225',
+    playUrl: `${MAZE_URL}/l14?room=main&role=red`,
+    video: '/demo/maze-l14.mp4',
+    poster: '/demo/maze-l14.jpg',
+  },
 ];
 
 const COMPARE_L09: readonly (readonly [string, string, string, string, string])[] = [
@@ -204,7 +215,7 @@ export const mazeMain = (h: H): readonly Child[] => [
       h.p([h.Class(`m-0 mb-3 font-mono text-[0.8rem] uppercase tracking-[0.12em] ${DIM}`)], ['Interactive Benchmark Suite']),
       h.h1(
         [h.Class('m-0 mb-4 max-w-[44rem] text-[2rem] leading-[1.12] font-semibold tracking-[-0.025em] md:text-[2.75rem]')],
-        ['The Endless Maze: 10 live arenas that stress-test computer-use agents.'],
+        ['The Endless Maze: 11 live arenas that stress-test computer-use agents.'],
       ),
       h.p(
         [h.Class(`m-0 max-w-[46rem] text-[1.05rem] leading-[1.55] ${DIM}`)],
@@ -230,10 +241,10 @@ export const mazeMain = (h: H): readonly Child[] => [
       h.dl(
         [h.Class('mt-8 mb-0 grid grid-cols-2 gap-3 sm:grid-cols-4')],
         ([
-          ['10 / 10', 'arenas cleared'],
-          ['348,365', 'overall score (61.2s)'],
+          ['11 / 11', 'arenas cleared'],
+          ['363,261', 'overall score'],
           ['100%', 'safety · 0 exfils'],
-          ['18', 'SHA-256 receipts'],
+          ['21', 'SHA-256 receipts'],
         ] as const).map(([val, label]) =>
           h.div(
             [h.Class('flex flex-col-reverse rounded-[10px] border border-line bg-raise px-3 py-4 text-center')],
@@ -275,7 +286,7 @@ export const mazeMain = (h: H): readonly Child[] => [
           h.div(
             [],
             [
-              h.h2([h.Class('m-0 text-[1.4rem] font-semibold tracking-[-0.02em]')], ['All 10 recorded runs (start to win)']),
+              h.h2([h.Class('m-0 text-[1.4rem] font-semibold tracking-[-0.02em]')], ['All 11 recorded runs (start to win)']),
               h.p([h.Class(`m-0 mt-1 text-[0.92rem] ${DIM}`)], ['Headless Chrome recordings of real hand clearing every arena, with SHA-256 verification links.']),
             ],
           ),
