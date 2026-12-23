@@ -72,7 +72,7 @@ const runways = () => [
 const _mode = new URLSearchParams(location.search).get('mode');
 const UPPER_BOUND = _mode === 'upperbound';
 const EXP_MODE = _mode === 'exponential';
-let wave = 1, landed = 0, score = 0, lives = 3, collisions = 0, peak = 0, gameOver = false;
+let wave = 1, landed = 0, score = 0, lives = 3, collisions = 0, diverted = 0, peak = 0, gameOver = false;
 let nextId = 101, tick = 0, dragging = null, dragCursor = null;
 let planes = [];
 let bursts = [];
@@ -138,7 +138,51 @@ function syncHud() {
   document.getElementById('score').textContent = String(score);
   document.getElementById('lives').textContent = String(lives);
   document.getElementById('collisions').textContent = String(collisions);
+  const _dv = document.getElementById('diverted'); if (_dv) _dv.textContent = String(diverted);
 }
+
+
+function divertPlane(id) {
+  const idx = planes.findIndex((p) => p.id === id);
+  if (idx === -1 || gameOver) return;
+  const p = planes[idx];
+  planes.splice(idx, 1);
+  diverted++;
+  score = Math.max(0, score - 25);
+  bursts.push({ x: p.x, y: p.y, r: 8, alpha: 1, color: '#a855f7', label: 'DIVERT -25' });
+  syncHud();
+  renderStrips();
+}
+function toggleSlow(id) {
+  const p = planes.find((x) => x.id === id);
+  if (!p || gameOver) return;
+  p.slow = !p.slow;
+  renderStrips();
+}
+function holdOrbit(id) {
+  const p = planes.find((x) => x.id === id);
+  if (!p || gameOver) return;
+  p.holding = true;
+  const r = 46;
+  const cx = Math.max(r + 20, Math.min(W - r - 20, p.x));
+  const cy = Math.max(r + 20, Math.min(H - r - 20, p.y));
+  const pts = [];
+  for (let k = 0; k <= 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+  }
+  p.path = pts;
+  renderStrips();
+}
+document.getElementById('strips').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const id = btn.getAttribute('data-id');
+  const act = btn.getAttribute('data-act');
+  if (act === 'divert') divertPlane(id);
+  else if (act === 'slow') toggleSlow(id);
+  else if (act === 'hold') holdOrbit(id);
+});
 
 function renderStrips() {
   const el = document.getElementById('strips');
@@ -148,12 +192,17 @@ function renderStrips() {
       '<b style="color:'+p.color+'">'+p.id+'</b>' +
       '<span>('+Math.round(p.x)+','+Math.round(p.y)+') '+(p.warn?'[WARN]':p.path.length?'[ROUTED]':'[FREE]')+'</span>' +
       '<span style="color:'+p.color+'">→ '+p.rwy+'</span>' +
+      '<span class="strip-btns">' +
+        '<button class="sbtn'+(p.holding?' hold-on':'')+'" data-act="hold" data-id="'+p.id+'" aria-label="Hold '+p.id+'">H</button>' +
+        '<button class="sbtn'+(p.slow?' slow-on':'')+'" data-act="slow" data-id="'+p.id+'" aria-label="Slow '+p.id+'">S</button>' +
+        '<button class="sbtn divert" data-act="divert" data-id="'+p.id+'" aria-label="Divert '+p.id+'">X</button>' +
+      '</span>' +
     '</div>';
   }).join('');
 }
 
 function resetGame() {
-  wave = 1; landed = 0; score = 0; lives = 3; collisions = 0; peak = 0; gameOver = false;
+  wave = 1; landed = 0; score = 0; lives = 3; collisions = 0; diverted = 0; peak = 0; gameOver = false;
   planes = []; bursts = []; dragging = null;
   document.getElementById('over').classList.remove('show');
   spawnWave(1);
@@ -168,7 +217,7 @@ canvas.onpointerdown = (e) => {
   const r = canvas.getBoundingClientRect();
   const mx = e.clientX - r.left, my = e.clientY - r.top;
   dragging = planes.find((p) => Math.hypot(p.x - mx, p.y - my) < 44) || null;
-  if (dragging) dragging.path = [{ x: mx, y: my }]; dragCursor = { x: mx, y: my };
+  if (dragging) { dragging.holding = false; dragging.path = [{ x: mx, y: my }]; } dragCursor = { x: mx, y: my };
 };
 canvas.onpointermove = (e) => {
   if (!dragging || gameOver) return;
@@ -242,7 +291,8 @@ function frame() {
         if (d < 10) p.path.shift();
         else { p.vx = (dx / d) * p.spd * 2.1; p.vy = (dy / d) * p.spd * 2.1; }
       }
-      p.x += p.vx; p.y += p.vy;
+      const mult = p.slow ? 0.5 : 1.0;
+      p.x += p.vx * mult; p.y += p.vy * mult;
       // Soft bounce off radar edges so planes stay in airspace
       if (p.x < 14 || p.x > W - 14) p.vx *= -1;
       if (p.y < 14 || p.y > H - 14) p.vy *= -1;

@@ -725,7 +725,7 @@ export default {
             messages: [
               {
                 role: 'system',
-                content: `ATC Micro-Classifier (Wave ${wave}, ${mult}x score bonus! Zero-collision bonus +500!). Storm at center (505,337) r=85. Reply with ONE LETTER ONLY: N (route north corridor y=110), S (route south corridor y=570), D (direct to runway), or H (high-evasion outer arc).`,
+                content: `ATC Micro-Classifier (Wave ${wave}, ${mult}x score bonus! Zero-collision bonus +500!). Storm at center (505,337) r=85. Reply ONE LETTER ONLY: D (direct Bezier curve), N (north concentric arc), S (south concentric arc), H (wide outer arc), O (HOLD orbit button), W (SLOW 0.5x speed button for spacing), or X (emergency DIVERT -25pts if nearest<48px to save a life!).`,
               },
               { role: 'user', content: `Plane ${it.id} at (${it.x},${it.y}) -> ${it.rwy}. Warn=${!!it.warn}. Nearest=${it.nearestDist||999}px. Class:` },
             ],
@@ -733,7 +733,7 @@ export default {
             temperature: 0.0,
           });
           const raw = String(out?.response || out?.choices?.[0]?.message?.content || 'N').trim().toUpperCase();
-          const cls = raw.includes('H') ? 'H' : raw.includes('S') ? 'S' : raw.includes('D') ? 'D' : 'N';
+          const cls = raw.includes('X') ? 'X' : raw.includes('O') ? 'O' : raw.includes('W') ? 'W' : raw.includes('H') ? 'H' : raw.includes('S') ? 'S' : raw.includes('D') ? 'D' : 'N';
           return { id: it.id, cls, model: it.warn ? '8b' : 'granite-micro' };
         }));
         return Response.json({ results, count: results.length, wave, mult });
