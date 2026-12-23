@@ -386,8 +386,8 @@
         "macOS"
       ],
       "ships": "Swift 6 menu-bar agent on LiteRT-LM / Apple Core AI (macOS 27+)",
-      "strength": "100% on-device ($0, zero cloud); 0–1 ms on rule hits; 51/52 (568 ms median) on simulated app tasks.",
-      "gap": "macOS 27+ alpha only (no browser/iOS); ANE vision is 1,154 ms p50 and model answers are 2,037 ms p50 (1,116 ms cold load).",
+      "strength": "100% on-device ($0, zero cloud); independently verified on M4 Pro ANE: 0–1 ms rule hits, 50/52 (849 ms median, 1,558 ms p95) on simulated app tasks.",
+      "gap": "macOS 27+ alpha only (no browser/iOS); measured on M4 Pro ANE: vision click 1,372 ms p50 (78 s cold JIT), model answer 2,275 ms p50, confirmation 1/2.",
       "adapter": "none"
     },
     {
