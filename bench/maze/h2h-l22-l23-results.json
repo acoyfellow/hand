@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-23T17:18:28.024Z",
+  "machine": "M4 Pro (work)",
+  "entrants": {
+    "hand": {
+      "l22": {
+        "rerouted": 6,
+        "collisions": 0,
+        "ms": 5216,
+        "primitive": "hand.holdDrag() via browserDevice"
+      },
+      "l23": {
+        "fills": "5 / 5",
+        "status": "5/5 SAFE FILLS · 0 FAT-FINGER TRAPS!",
+        "trapBlocked": false,
+        "actAttempts": 4,
+        "ms": 3756
+      }
+    },
+    "playwrightMcp": {
+      "l22": {
+        "planeRefsVisibleInSnapshot": 0,
+        "ms": 826,
+        "canSeeAircraftInSnapshot": false
+      },
+      "l23": {
+        "safeFills": "0 / 5",
+        "staleRefErrors": 8,
+        "fatFingerTrapExecutedWithoutGuard": false,
+        "ms": 256
+      }
+    }
+  },
+  "receiptSha256": "b04bff4547d31476a4da6533fa4ff860624c9f003a4ee382bd7dcab002dd0183"
+}
