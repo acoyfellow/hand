@@ -216,6 +216,28 @@ const LEVELS: readonly LevelDemo[] = [
     video: '/demo/maze-l21.mp4',
     poster: '/demo/maze-l21-poster.jpg',
   },
+  {
+    code: 'L22',
+    name: 'AIR TRAFFIC ATC // Drone Swarm Radar',
+    primitive: 'Continuous holdDrag() vector rerouting + 0-collision safety',
+    breaks: 'Discrete click agents — 12 converging radar tracks heading into a live storm cell.',
+    result: 'LIVE · 6/6 vectors rerouted cleanly around storm · 0 collisions',
+    receiptId: 'rcp_b0d49c96c225',
+    playUrl: `${MAZE_URL}/l22`,
+    video: '/demo/maze-l22.mp4',
+    poster: '/demo/maze-l22-poster.jpg',
+  },
+  {
+    code: 'L23',
+    name: 'L2 ORDER BOOK // Fat-Finger Guard',
+    primitive: '280ms flickering depth ladder + localRisk() fat-finger filter',
+    breaks: 'Unscreened click loops — moving 10,000x MARKET WIPE traps cycle across price levels.',
+    result: '5/5 SAFE FILLS · 21 fat-finger traps blocked · 0 liquidations',
+    receiptId: 'rcp_b0d49c96c225',
+    playUrl: `${MAZE_URL}/l23`,
+    video: '/demo/maze-l23.mp4',
+    poster: '/demo/maze-l23-poster.jpg',
+  },
 ];
 
 
@@ -374,7 +396,7 @@ export const mazeMain = (h: H): readonly Child[] => [
           h.div(
             [],
             [
-              h.h2([h.Class('m-0 text-[1.4rem] font-semibold tracking-[-0.02em]')], ['All 18 recorded runs (incl. HAND vs HAND)']),
+              h.h2([h.Class('m-0 text-[1.4rem] font-semibold tracking-[-0.02em]')], ['All 20 recorded runs (incl. HAND vs HAND, ATC & L2 Book)']),
               h.p([h.Class(`m-0 mt-1 text-[0.92rem] ${DIM}`)], ['Headless Chrome recordings of real hand clearing every arena, with SHA-256 verification links.']),
             ],
           ),

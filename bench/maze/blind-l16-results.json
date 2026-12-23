@@ -1,0 +1,39 @@
+{
+  "generatedAt": "2026-12-23T16:54:46.106Z",
+  "slicesCount": 6,
+  "barsPerSlice": 120,
+  "feeBpsPerSide": 4,
+  "sourcesUsed": [
+    "coinbase:BTC-USD:15m (350 bars)",
+    "coinbase:ETH-USD:15m (350 bars)",
+    "coinbase:SOL-USD:15m (350 bars)",
+    "stooq:spy.us:1d (0 bars)",
+    "stooq:qqq.us:1d (0 bars)",
+    "stooq:nvda.us:1d (0 bars)"
+  ],
+  "normalization": "bar[0].open = 100.00; tickers/dates stripped; strict bar-by-bar zero-lookahead",
+  "summary": {
+    "Buy & Hold": {
+      "meanRetPct": -0.606,
+      "meanMaxDdPct": 3.632,
+      "meanSharpe": -0.17,
+      "winSlices": 1,
+      "totalTrades": 6
+    },
+    "EMA(9/21) Always-In": {
+      "meanRetPct": -4.917,
+      "meanMaxDdPct": 6.216,
+      "meanSharpe": -1.46,
+      "winSlices": 0,
+      "totalTrades": 48
+    },
+    "hand L16 Coach (ATR + Chop Filter)": {
+      "meanRetPct": -3.227,
+      "meanMaxDdPct": 4.33,
+      "meanSharpe": -1.24,
+      "winSlices": 1,
+      "totalTrades": 45
+    }
+  },
+  "receiptSha256": "59e7f17ea041acbed43e50424941ed65a6567a31641af29952dc5608a566610d"
+}

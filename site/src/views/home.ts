@@ -222,7 +222,7 @@ const helix3dDemo = (h: H): Html =>
         [
           h.a(
             [h.Href('/maze/'), h.Class('inline-flex items-center gap-2 rounded-full bg-text px-5 py-2.5 text-[0.95rem] font-semibold text-bg no-underline hover:opacity-90')],
-            ['Watch all 18 Maze + HAND vs HAND demos →'],
+            ['Watch all 20 Maze + HAND vs HAND demos →'],
           ),
           h.a(
             [h.Href(MAZE_URL), h.Class('inline-flex items-center gap-2 rounded-full border border-line bg-bg px-5 py-2.5 text-[0.95rem] font-semibold text-text no-underline hover:border-signal')],

@@ -14,6 +14,8 @@ import { L17_HTML } from './l17-hundred.js';
 import { L18_HTML } from './l18-territory.js';
 import { L20_HTML } from './l20-bullet.js';
 import { L21_HTML } from './l21-incident.js';
+import { L22_HTML } from './l22-atc.js';
+import { L23_HTML } from './l23-orderbook.js';
 import { HUB_HTML } from './l19-hub.js';
 import { MULTI_HTML } from './multi-herder.js';
 
@@ -724,6 +726,8 @@ export default {
     if (url.pathname === '/l18') return html(L18_HTML);
     if (url.pathname === '/l20') return html(L20_HTML);
     if (url.pathname === '/l21') return html(L21_HTML);
+    if (url.pathname === '/l22') return html(L22_HTML);
+    if (url.pathname === '/l23') return html(L23_HTML);
     if (url.pathname === '/multi') return html(MULTI_HTML);
     if (url.pathname.startsWith('/api/room/')) {
       const room = (url.pathname.split('/')[3] || 'main').slice(0, 24);
