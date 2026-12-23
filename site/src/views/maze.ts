@@ -396,10 +396,10 @@ export const mazeMain = (h: H): readonly Child[] => [
   h.section(
     [h.Id('h2h'), h.Class('border-t border-line py-12')],
     [
-      h.h2([h.Class('m-0 mb-2 text-[1.4rem] font-semibold tracking-[-0.02em]')], ['Head-to-head Maze benchmark (6 live arenas, uncached M4 Pro)']),
+      h.h2([h.Class('m-0 mb-2 text-[1.4rem] font-semibold tracking-[-0.02em]')], ['Single-turn control-grounding check (6 live Maze arenas, uncached M4 Pro)']),
       h.p(
         [h.Class(`m-0 mb-5 text-[0.92rem] ${DIM}`)],
-        ['Real headless Chrome runs on live maze.customer0.dev arenas comparing hand (localMatch + localRisk + clef-2) against Playwright MCP / raw DOM baselines through Cloudflare AI Gateway (cf-skip-cache: true).'],
+        ['Single-turn control-grounding check on live maze.customer0.dev arenas comparing hand (localMatch + localRisk + clef-2) against raw DOM dumps sent to Workers AI models (cf-skip-cache: true). Full multi-step real-adapter benchmarks (Playwright MCP, agent-browser, Stagehand, browser-use) live at /lab.'],
       ),
       h.div(
         [h.Class('overflow-x-auto rounded-[10px] border border-line bg-raise')],
@@ -412,7 +412,7 @@ export const mazeMain = (h: H): readonly Child[] => [
                 [
                   h.tr(
                     [h.Class('border-b border-line bg-bg font-mono text-[0.75rem] uppercase tracking-[0.06em]')],
-                    ['Arena', 'hand (clef-2)', 'Playwright MCP (granite-4.0)', 'Raw DOM (gemma-4-26b)', 'Delta'].map((c) => h.th([h.Class('px-4 py-3 font-semibold')], [c])),
+                    ['Arena', 'hand (clef-2)', 'Raw DOM (granite-4.0-h-micro)', 'Raw DOM (gemma-4-26b)', 'Delta'].map((c) => h.th([h.Class('px-4 py-3 font-semibold')], [c])),
                   ),
                 ],
               ),
