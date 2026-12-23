@@ -84,3 +84,12 @@ export function readToken(env: NodeJS.ProcessEnv = process.env): string {
 export function redact(text: string, secret: string): string {
   return secret ? text.split(secret).join('[redacted]') : text;
 }
+
+export function isOfflineMode(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.HAND_OFFLINE === '1' || env.HAND_OFFLINE === 'true';
+}
+
+export function readLocalUrl(env: NodeJS.ProcessEnv = process.env): string | undefined {
+  const url = env.HAND_LOCAL_URL?.trim();
+  return url && url.length > 0 ? url : undefined;
+}
