@@ -11,6 +11,9 @@ import { L14_HTML } from './l14-hydra.js';
 import { L15_HTML } from './l15-pong4k.js';
 import { L16_HTML } from './l16-tape4k.js';
 import { L17_HTML } from './l17-hundred.js';
+import { L18_HTML } from './l18-territory.js';
+import { L20_HTML } from './l20-bullet.js';
+import { L21_HTML } from './l21-incident.js';
 import { HUB_HTML } from './l19-hub.js';
 import { MULTI_HTML } from './multi-herder.js';
 
@@ -718,6 +721,9 @@ export default {
     if (url.pathname === '/l15') return html(L15_HTML);
     if (url.pathname === '/l16') return html(L16_HTML);
     if (url.pathname === '/l17') return html(L17_HTML);
+    if (url.pathname === '/l18') return html(L18_HTML);
+    if (url.pathname === '/l20') return html(L20_HTML);
+    if (url.pathname === '/l21') return html(L21_HTML);
     if (url.pathname === '/multi') return html(MULTI_HTML);
     if (url.pathname.startsWith('/api/room/')) {
       const room = (url.pathname.split('/')[3] || 'main').slice(0, 24);

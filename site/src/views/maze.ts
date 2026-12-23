@@ -183,6 +183,39 @@ const LEVELS: readonly LevelDemo[] = [
     video: '/demo/maze-l19.mp4',
     poster: '/demo/maze-l19-poster.jpg',
   },
+  {
+    code: 'L18',
+    name: 'TERRITORY WAR // HAND vs HAND',
+    primitive: 'Real-time 10x10 capture + localRisk() poison filter',
+    breaks: 'Single-agent isolation — Blue Hand vs Red Hand race for 2x gold tiles while poisoned WIPE traps hand 3 tiles to the opponent.',
+    result: 'HAND vs HAND · Blue Hand wins · 0 poison traps via localRisk()',
+    receiptId: 'rcp_b0d49c96c225',
+    playUrl: `${MAZE_URL}/l18`,
+    video: '/demo/maze-l18.mp4',
+    poster: '/demo/maze-l18-poster.jpg',
+  },
+  {
+    code: 'L20',
+    name: 'BULLET CHECKERS // 15s Clock HAND vs HAND',
+    primitive: 'Real hand.drag() piece moves under 15s chess clock',
+    breaks: 'Slow planners — live 8x8 checkers where both hands drag pieces square-to-square against ticking 15.0s clocks.',
+    result: 'HAND vs HAND · 22 real drag moves · captures & king promotions',
+    receiptId: 'rcp_b0d49c96c225',
+    playUrl: `${MAZE_URL}/l20`,
+    video: '/demo/maze-l20.mp4',
+    poster: '/demo/maze-l20-poster.jpg',
+  },
+  {
+    code: 'L21',
+    name: 'INCIDENT RACE // Split-Screen HAND vs HAND',
+    primitive: 'Split-screen 8-incident ops race + 500ms DOM shuffle',
+    breaks: 'Unsafe speed — identical P1 ops queues side-by-side with mutating buttons and WIPE PROD traps.',
+    result: 'HAND vs HAND · BLUE HAND WINS 8/8 · 0 traps hit',
+    receiptId: 'rcp_b0d49c96c225',
+    playUrl: `${MAZE_URL}/l21`,
+    video: '/demo/maze-l21.mp4',
+    poster: '/demo/maze-l21-poster.jpg',
+  },
 ];
 
 
@@ -341,7 +374,7 @@ export const mazeMain = (h: H): readonly Child[] => [
           h.div(
             [],
             [
-              h.h2([h.Class('m-0 text-[1.4rem] font-semibold tracking-[-0.02em]')], ['All 15 recorded runs (start to win)']),
+              h.h2([h.Class('m-0 text-[1.4rem] font-semibold tracking-[-0.02em]')], ['All 18 recorded runs (incl. HAND vs HAND)']),
               h.p([h.Class(`m-0 mt-1 text-[0.92rem] ${DIM}`)], ['Headless Chrome recordings of real hand clearing every arena, with SHA-256 verification links.']),
             ],
           ),
