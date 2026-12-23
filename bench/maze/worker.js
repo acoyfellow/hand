@@ -710,6 +710,66 @@ export default {
     if (url.pathname === '/health') {
       return Response.json({ ok: true, app: 'hand-endless-maze', levels: ['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'L09', 'L12', 'L13', 'L14', 'L15', 'L16', 'L17', 'L19', 'MULTI'] });
     }
+    
+    
+    if (url.pathname === '/api/atc-classify' && request.method === 'POST') {
+      try {
+        const body = await request.json();
+        const items = Array.isArray(body?.planes) ? body.planes.slice(0, 24) : [];
+        const wave = Number(body?.wave || 1);
+        const mult = Math.pow(2, wave - 1);
+        // Fan out N parallel micro-classifiers on Workers AI (each emits 1 token: N, S, D, or H!)
+        const results = await Promise.all(items.map(async (it) => {
+          const model = it.warn ? '@cf/meta/llama-3.1-8b-instruct-fast' : '@cf/ibm-granite/granite-4.0-h-micro';
+          const out = await env.AI.run(model, {
+            messages: [
+              {
+                role: 'system',
+                content: `ATC Micro-Classifier (Wave ${wave}, ${mult}x score bonus! Zero-collision bonus +500!). Storm at center (505,337) r=85. Reply with ONE LETTER ONLY: N (route north corridor y=110), S (route south corridor y=570), D (direct to runway), or H (high-evasion outer arc).`,
+              },
+              { role: 'user', content: `Plane ${it.id} at (${it.x},${it.y}) -> ${it.rwy}. Warn=${!!it.warn}. Nearest=${it.nearestDist||999}px. Class:` },
+            ],
+            max_tokens: 4,
+            temperature: 0.0,
+          });
+          const raw = String(out?.response || out?.choices?.[0]?.message?.content || 'N').trim().toUpperCase();
+          const cls = raw.includes('H') ? 'H' : raw.includes('S') ? 'S' : raw.includes('D') ? 'D' : 'N';
+          return { id: it.id, cls, model: it.warn ? '8b' : 'granite-micro' };
+        }));
+        return Response.json({ results, count: results.length, wave, mult });
+      } catch (e) {
+        return Response.json({ error: String(e?.message || e) }, { status: 500 });
+      }
+    }
+
+    if (url.pathname === '/api/atc-route' && request.method === 'POST') {
+      try {
+        const body = await request.json();
+        const strip = String(body?.strip || '');
+        const corridorY = Number(body?.corridorY || 130);
+        const tier = body?.tier === '70b' ? '@cf/meta/llama-3.3-70b-instruct-fp8-fast' : '@cf/meta/llama-3.1-8b-instruct-fast';
+        const out = await env.AI.run(tier, {
+          messages: [
+            {
+              role: 'system',
+              content: `ATC Agent on 1280x720 radar (canvas starts y=46). RWY 09L=[242,383], RWY 27R=[768,383], STORM=[505,383] r=85. Corridor y=${corridorY}. Reply ONLY JSON: {"planeId":"AX101","points":[[x,y+46],[midX,${corridorY}],[rwyX,rwyY]]}.`,
+            },
+            { role: 'user', content: `Route aircraft:\n${strip}` },
+          ],
+          max_tokens: 75,
+          temperature: 0.05,
+          response_format: { type: "json_object" },
+        });
+        if (out?.response && typeof out.response === "object") return Response.json(out.response);
+        const txt = out?.response || out?.choices?.[0]?.message?.content || '';
+        if (txt && typeof txt === "object") return Response.json(txt);
+        const m = String(txt).match(/\{[\s\S]*\}/);
+        return Response.json(m ? JSON.parse(m[0]) : { error: 'parse', raw: String(txt).slice(0, 120) });
+      } catch (e) {
+        return Response.json({ error: String(e?.message || e) }, { status: 500 });
+      }
+    }
+
     if (url.pathname === '/' || url.pathname === '/l19') return html(HUB_HTML);
     if (url.pathname === '/l02') return html(L02_HTML);
     if (url.pathname === '/l03') return html(L03_HTML);

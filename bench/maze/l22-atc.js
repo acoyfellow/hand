@@ -69,12 +69,33 @@ const runways = () => [
   { id: '27R', x: W * 0.76, y: H * 0.50, color: '#10b981', r: 30 },
 ];
 
-const UPPER_BOUND = new URLSearchParams(location.search).get('mode') === 'upperbound';
+const _mode = new URLSearchParams(location.search).get('mode');
+const UPPER_BOUND = _mode === 'upperbound';
+const EXP_MODE = _mode === 'exponential';
 let wave = 1, landed = 0, score = 0, lives = 3, collisions = 0, peak = 0, gameOver = false;
 let nextId = 101, tick = 0, dragging = null, dragCursor = null;
 let planes = [];
 let bursts = [];
 const storm = { x: 505, y: 337, r: 74, ang: 0 };
+
+function spawnOne(i) {
+  const rws = runways();
+  const spd = 1.15 + Math.min(wave * 0.16, 1.1);
+  const edge = i % 4;
+  let x = 30, y = 30;
+  if (edge === 0) { x = 40 + ((i * 173) % (W - 80)); y = 26; }
+  else if (edge === 1) { x = W - 26; y = 40 + ((i * 137) % (H - 80)); }
+  else if (edge === 2) { x = 40 + ((i * 197) % (W - 80)); y = H - 26; }
+  else { x = 26; y = 40 + ((i * 151) % (H - 80)); }
+  const rw = rws[i % 2];
+  const aimX = W * (i % 2 === 0 ? 0.36 : 0.64), aimY = H * (i % 3 === 0 ? 0.25 : 0.75);
+  const dx = aimX - x, dy = aimY - y, d = Math.hypot(dx, dy) || 1;
+  planes.push({
+    id: 'AX' + (nextId++), x, y,
+    vx: (dx / d) * spd, vy: (dy / d) * spd, spd,
+    rwy: rw.id, color: rw.color, path: [], warn: false, inStorm: false,
+  });
+}
 
 function spawnWave(w) {
   const count = Math.min(10, 3 + w);
@@ -111,6 +132,9 @@ function spawnWave(w) {
 function syncHud() {
   document.getElementById('wave').textContent = String(wave);
   document.getElementById('landed').textContent = String(landed);
+  if (planes.length > peak) peak = planes.length;
+  const _a = document.getElementById('active'); if (_a) _a.textContent = String(planes.length);
+  const _p = document.getElementById('peak'); if (_p) _p.textContent = String(peak);
   document.getElementById('score').textContent = String(score);
   document.getElementById('lives').textContent = String(lives);
   document.getElementById('collisions').textContent = String(collisions);
@@ -228,7 +252,7 @@ function frame() {
       if (rw && Math.hypot(p.x - rw.x, p.y - rw.y) < rw.r) {
         toRemove.add(p.id);
         landed++;
-        score += 100 * wave;
+        score += EXP_MODE ? 100 * Math.pow(2, wave - 1) : 100 * wave;
         bursts.push({ x: rw.x, y: rw.y, r: 12, alpha: 0.9, label: '+100' });
         syncHud();
         continue;
@@ -260,7 +284,16 @@ function frame() {
     }
 
     if (toRemove.size > 0) planes = planes.filter((p) => !toRemove.has(p.id));
-    if (planes.length === 0 && !gameOver) {
+    if (EXP_MODE && !gameOver) {
+      const targetWave = 1 + Math.floor(landed / 5);
+      if (targetWave > wave) wave = targetWave;
+      const cap = Math.min(Math.round(4 * Math.pow(1.6, wave - 1)), 32);
+      const every = Math.max(16, Math.round(54 / Math.pow(1.3, wave - 1)));
+      if (tick % every === 0 && planes.length < cap) {
+        spawnOne(nextId);
+        syncHud();
+      }
+    } else if (planes.length === 0 && !gameOver) {
       wave++;
       spawnWave(wave);
     }

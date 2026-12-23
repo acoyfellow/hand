@@ -4,6 +4,7 @@
   "compatibility_date": "2026-10-01",
   "main": "./worker.js",
   "workers_dev": false,
+  "ai": { "binding": "AI" },
   "routes": [{ "pattern": "maze.customer0.dev", "custom_domain": true }],
   "durable_objects": {
     "bindings": [{ "name": "MAZE_DO", "class_name": "MazeDO" }]
