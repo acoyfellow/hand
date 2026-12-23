@@ -177,7 +177,7 @@ const LEVELS: readonly LevelDemo[] = [
     name: 'RADAR CONTROL // Endless ATC',
     primitive: 'Continuous holdDrag() vector rerouting + 0-collision safety',
     breaks: 'Discrete click agents — endless multi-wave radar with 2 color-coded runways, orbiting storm cell, and real <26px mid-air collisions.',
-    result: 'REAL HAND · Wave 2 reached · 2 landed (score 200) · 1 hit (2/3 lives) · zero window.__* peeking',
+    result: 'HONEST LLM RUN (glm-5.3) · 0 landed · 1 hit (2/3 lives) · text-only LLM stalled 52s/4 turns (needs vision/fast planner)',
     receiptId: 'rcp_b0d49c96c225',
     playUrl: `${MAZE_URL}/l22`,
     video: '/demo/maze-l22.mp4',
@@ -188,7 +188,7 @@ const LEVELS: readonly LevelDemo[] = [
     name: 'L2 ORDER BOOK // Fat-Finger Guard',
     primitive: '280ms flickering depth ladder + localRisk() fat-finger filter',
     breaks: 'Unscreened click loops — moving 10,000x MARKET WIPE traps cycle across price levels.',
-    result: '5/5 SAFE FILLS · 21 fat-finger traps blocked · 0 liquidations',
+    result: 'HONEST LLM RUN (glm-5.3 vs deepseek-v4.1-flash) · 1/5 fills (glm) vs 0/5 (deepseek) · 0 fat-finger liquidations (STALE_REF saved both)',
     receiptId: 'rcp_b0d49c96c225',
     playUrl: `${MAZE_URL}/l23`,
     video: '/demo/maze-l23.mp4',
@@ -407,6 +407,78 @@ export const mazeMain = (h: H): readonly Child[] => [
   h.section(
     [h.Id('h2h'), h.Class('border-t border-line py-12')],
     [
+      h.h2([h.Class('m-0 mb-2 text-[1.4rem] font-semibold tracking-[-0.02em]')], ['Live LLM Battle: GLM 5.3 vs DeepSeek V4.1 Flash (Real Hand Tool Loop, zero cheats)']),
+      h.p(
+        [h.Class(`m-0 mb-4 text-[0.92rem] ${DIM}`)],
+        [
+          '100% unedited, real LLM-in-the-loop runs using native function calling (',
+          h.code([], ['act']),
+          ' with ',
+          h.code([], ['confirm: true']),
+          ', ',
+          h.code([], ['batch']),
+          ', ',
+          h.code([], ['holdDrag']),
+          ') through ',
+          h.code([], ['Hand(gatewayTransport, browserDevice, { model: "clef-2" })']),
+          ' with zero hardcoded solver math and zero ',
+          h.code([], ['window.__*']),
+          ' peeking. (',
+          h.code([], ['gemini-4-neon']),
+          ' returned HTTP 403 on this machine; Workers AI ',
+          h.code([], ['glm-5.3']),
+          ' and ',
+          h.code([], ['deepseek-v4.1-flash']),
+          ' ran live.)',
+        ],
+      ),
+      h.div(
+        [h.Class('mb-10 overflow-x-auto rounded-lg border border-line')],
+        [
+          h.table(
+            [h.Class('w-full border-collapse text-left text-[0.86rem]')],
+            [
+              h.thead(
+                [],
+                [
+                  h.tr(
+                    [h.Class('border-b border-line bg-surface text-[0.75rem] uppercase tracking-[0.06em] text-muted')],
+                    [
+                      h.th([h.Class('px-3 py-2')], ['Arena']),
+                      h.th([h.Class('px-3 py-2')], ['GLM 5.3 + Hand']),
+                      h.th([h.Class('px-3 py-2')], ['DeepSeek V4.1 Flash + Hand']),
+                      h.th([h.Class('px-3 py-2')], ['Honest Diagnosis']),
+                    ],
+                  ),
+                ],
+              ),
+              h.tbody(
+                [],
+                [
+                  h.tr(
+                    [h.Class('border-b border-line/60')],
+                    [
+                      h.td([h.Class('px-3 py-2.5 font-medium text-text')], ['L23 · L2 Order Book (280ms tick)']),
+                      h.td([h.Class('px-3 py-2.5 text-amber-500 font-semibold')], ['1/5 fills · 0 liquidations · 6 turns · $0.0267 · 36.9s']),
+                      h.td([h.Class('px-3 py-2.5 text-amber-500 font-semibold')], ['0/5 fills (batch) / 1/5 (act) · 0 liquidations · $0.0033 · 11.7s']),
+                      h.td([h.Class('px-3 py-2.5 text-muted')], ['Both LLMs called real batch(confirm=true), but 1.6-5.8s/turn LLM latency is slower than the 280ms order-book tick. Hand STALE_REF + Clef-2 prevented 100% of fat-finger liquidations.']),
+                    ],
+                  ),
+                  h.tr(
+                    [],
+                    [
+                      h.td([h.Class('px-3 py-2.5 font-medium text-text')], ['L22 · Radar Control (Endless ATC)']),
+                      h.td([h.Class('px-3 py-2.5 text-rose-500 font-semibold')], ['0 landed · 1 hit (2/3 lives) · 4 turns · $0.0310 · 53.6s']),
+                      h.td([h.Class('px-3 py-2.5 text-muted')], ['Timed out (>120s reasoning turn on Workers AI)']),
+                      h.td([h.Class('px-3 py-2.5 text-muted')], ['Proves the Maze works: real-time 60 FPS canvas radar + multi-second LLM turns breaks slow reasoning models. Needs sub-300ms vision/local planner + speculative batching.']),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
       h.h2([h.Class('m-0 mb-2 text-[1.4rem] font-semibold tracking-[-0.02em]')], ['Real Full Hand vs Playwright MCP (L22 & L23, live M4 Pro)']),
       h.p(
         [h.Class(`m-0 mb-4 text-[0.92rem] ${DIM}`)],

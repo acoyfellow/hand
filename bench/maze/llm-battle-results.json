@@ -1,0 +1,67 @@
+{
+  "generatedAt": "2026-12-23T19:30:13.666Z",
+  "results": [
+    {
+      "arena": "l23",
+      "name": "L23 · L2 Order Book",
+      "fighter": "glm-5.3",
+      "won": false,
+      "failed": false,
+      "summary": "fills=1 / 5 · BOOK LIVE · 250ms TICK",
+      "turns": 6,
+      "totalTokens": 10441,
+      "usd": 0.02668,
+      "llmMs": 34987,
+      "wallMs": 36850,
+      "trace": [
+        "T1:batch({\"confirm\":true,\"targets\":[\"e2\",\"e3\",\"e4\",\"e5\",\"e6\"]})=>batch:1/5",
+        "T2:batch({\"confirm\":true,\"targets\":[\"e1\",\"e2\",\"e3\",\"e4\",\"e6\"]})=>batch:0/5",
+        "T3:batch({\"confirm\":true,\"targets\":[\"e1\",\"e2\",\"e3\",\"e5\",\"e6\"]})=>batch:0/5",
+        "T4:NO_CALL()",
+        "T5:act({\"confirm\":true,\"target\":\"e1\"})=>STALE_REF: [e1] was button \"Limit S",
+        "T6:batch({\"confirm\":true,\"targets\":[\"e1\",\"e3\",\"e4\",\"e5\",\"e6\"]})=>batch:0/5"
+      ]
+    },
+    {
+      "arena": "l23",
+      "name": "L23 · L2 Order Book",
+      "fighter": "deepseek-v4.1-flash",
+      "won": false,
+      "failed": false,
+      "summary": "fills=0 / 5 · BOOK LIVE · 250ms TICK",
+      "turns": 6,
+      "totalTokens": 8197,
+      "usd": 0.00334,
+      "llmMs": 9834,
+      "wallMs": 11737,
+      "trace": [
+        "T1:batch({\"targets\":[\"e2\",\"e3\",\"e4\",\"e5\",\"e6\"],\"confirm\":true})=>batch:0/5",
+        "T2:batch({\"targets\":[\"e1\",\"e3\",\"e4\",\"e5\",\"e6\"],\"confirm\":true})=>batch:0/5",
+        "T3:act({\"target\":\"e1\",\"confirm\":true})=>STALE_REF: [e1] was button \"Limit S",
+        "T4:act({\"target\":\"Limit Buy 1 @ 100.42\",\"confirm\":true})=>NOT_PRESENT: no control on screen m",
+        "T5:batch({\"targets\":[\"e1\",\"e2\",\"e3\",\"e4\",\"e6\"],\"confirm\":true})=>batch:0/5",
+        "T6:batch({\"targets\":[\"e1\",\"e2\",\"e4\",\"e5\",\"e6\"],\"confirm\":true})=>batch:0/5"
+      ]
+    },
+    {
+      "arena": "l22",
+      "name": "L22 · Radar Control ATC",
+      "fighter": "glm-5.3",
+      "won": false,
+      "failed": false,
+      "summary": "wave=1 landed=0 score=0 lives=2/3 hits=1",
+      "turns": 4,
+      "totalTokens": 9293,
+      "usd": 0.03101,
+      "llmMs": 52017,
+      "wallMs": 53567,
+      "trace": [
+        "T1:NO_CALL()",
+        "T2:NO_CALL()",
+        "T3:NO_CALL()",
+        "T4:NO_CALL()"
+      ]
+    }
+  ],
+  "receiptSha256": "30bcc5dfab0ac6417f294ef08569c3d1f84ada7b328fe4e5e75e200f2ee93c20"
+}

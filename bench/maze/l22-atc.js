@@ -77,7 +77,7 @@ const storm = { x: 505, y: 337, r: 74, ang: 0 };
 
 function spawnWave(w) {
   const count = Math.min(10, 3 + w);
-  const spd = 0.85 + Math.min(0.9, (w - 1) * 0.16);
+  const spd = 0.55 + Math.min(0.65, (w - 1) * 0.12);
   const rws = runways();
   for (let i = 0; i < count; i++) {
     const edge = i % 4;
@@ -88,7 +88,8 @@ function spawnWave(w) {
     else { x = 26; y = 40 + ((i * 151) % (H - 80)); }
     const rw = rws[i % 2];
     // Aim slightly off-center toward storm so player MUST actively steer
-    const dx = (W * 0.5 - x), dy = (H * 0.5 - y);
+    const aimX = W * (i % 2 === 0 ? 0.36 : 0.64), aimY = H * (i % 3 === 0 ? 0.25 : 0.75);
+    const dx = (aimX - x), dy = (aimY - y);
     const d = Math.hypot(dx, dy) || 1;
     planes.push({
       id: 'AX' + (nextId++),
