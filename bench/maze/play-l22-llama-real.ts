@@ -52,12 +52,12 @@ await page.goto("https://maze.customer0.dev/l22", { waitUntil: "domcontentloaded
 await page.addScriptTag({ content: cursorJs }).catch(() => {});
 
 const cdp = await page.context().newCDPSession(page);
-const dev = await browserDevice(cdp as any);
+const dev = await browserDevice(cdp as any, { showCursor: true });
 const hand = new Hand(transport, dev, { model: "clef-2", method: "ax_text", tau: 0.5, riskTau: 0.7, injectionTau: 0.7, verify: false });
 
 const routed: string[] = [];
 let drags = 0;
-for (let turn = 1; turn <= 10; turn++) {
+for (let turn = 1; turn <= 6; turn++) {
   const st = await page.evaluate(() => ({
     wave: document.getElementById("wave")?.textContent || "1",
     landed: document.getElementById("landed")?.textContent || "0",
@@ -78,7 +78,11 @@ for (let turn = 1; turn <= 10; turn++) {
     console.log(`T${turn} (${ms}ms): Hand.holdDrag ${plan.planeId} ${JSON.stringify(plan.points)} | wave=${st.wave} landed=${st.landed} score=${st.score} lives=${st.lives}`);
   }
 }
-await page.waitForTimeout(4500);
+for (let w = 0; w < 24; w++) {
+  const cur = await page.evaluate(() => ({ w: +(document.getElementById("wave")?.textContent||1), l: +(document.getElementById("landed")?.textContent||0), lv: +(document.getElementById("lives")?.textContent||0) }));
+  if (cur.w >= 2 || cur.l >= 4 || cur.lv <= 0) break;
+  await page.waitForTimeout(500);
+}
 const final = await page.evaluate(() => ({
   wave: document.getElementById("wave")?.textContent,
   landed: document.getElementById("landed")?.textContent,

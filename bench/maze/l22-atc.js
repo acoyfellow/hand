@@ -142,7 +142,7 @@ canvas.onpointerdown = (e) => {
   if (gameOver) return;
   const r = canvas.getBoundingClientRect();
   const mx = e.clientX - r.left, my = e.clientY - r.top;
-  dragging = planes.find((p) => Math.hypot(p.x - mx, p.y - my) < 30) || null;
+  dragging = planes.find((p) => Math.hypot(p.x - mx, p.y - my) < 44) || null;
   if (dragging) dragging.path = [{ x: mx, y: my }];
 };
 canvas.onpointermove = (e) => {
@@ -214,7 +214,7 @@ function frame() {
         const dx = wp.x - p.x, dy = wp.y - p.y;
         const d = Math.hypot(dx, dy);
         if (d < 10) p.path.shift();
-        else { p.vx = (dx / d) * p.spd * 1.25; p.vy = (dy / d) * p.spd * 1.25; }
+        else { p.vx = (dx / d) * p.spd * 2.4; p.vy = (dy / d) * p.spd * 2.4; }
       }
       p.x += p.vx; p.y += p.vy;
       // Soft bounce off radar edges so planes stay in airspace
@@ -296,7 +296,7 @@ function frame() {
   }
   bursts = bursts.filter((b) => b.alpha > 0.05);
 
-  if (tick % 10 === 0) renderStrips();
+  if (tick % 4 === 0) renderStrips();
   requestAnimationFrame(frame);
 }
 
