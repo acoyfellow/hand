@@ -230,17 +230,17 @@ export const COMPETITORS: readonly Competitor[] = [
   },
   {
     id: 'cua',
-    name: 'cua',
+    name: 'cua-driver 0.85.0 (trycua/cua)',
     repo: 'trycua/cua',
-    url: 'https://cua.ai',
+    url: 'https://github.com/trycua/cua/releases/tag/cua-driver-rs-v0.85.0',
     layer: 'desktop',
     sees: 'mixed',
-    brain: 'big model every step',
-    platforms: ['macOS', 'Linux', 'Windows'],
-    ships: 'Sandboxes, drivers and benchmarks',
-    strength: 'Disposable computers for agents across three systems, plus benchmark harnesses.',
-    gap: 'Infrastructure for any model; the picking is left to the model.',
-    adapter: 'planned',
+    brain: 'caller decides',
+    platforms: ['macOS', 'Linux (X11/Wayland/Hyprland)', 'Windows'],
+    ships: 'Rust driver (52 MCP tools macOS / 55 Linux): event-driven get_browser_state, policy-filtered raw browser_cdp, run_steps (64-step batch), parallel_mouse_drag',
+    strength: 'Cross-platform desktop breadth (Windows + Linux Wayland/Hyprland + macOS), 16.0 ms cold CLI startup (arm64), background-window delivery, 64-step run_steps batching.',
+    gap: 'Pure low-level driver: no built-in grounding model or semantic risk/injection classifier (caller LLM must supply element_token or raw CDP JSON), requires background daemon (cua-driver.sock) + permissions grant, telemetry on by default, no iOS. On live Chrome L21 (arm64), hand attaches CDP in 2.4 ms, outlines 32 controls in 7.7 ms median, and scores localRisk() in 0.010 ms/op with zero daemon and zero telemetry.',
+    adapter: 'measured',
   },
   {
     id: 'ui-tars',
@@ -329,6 +329,7 @@ export const COMPETITORS: readonly Competitor[] = [
 ];
 
 export const BENCHMARKS = [
+  { id: 'cua-driver-085', name: 'cua-driver 0.85.0 vs hand (live arm64 + Chrome CDP)', repo: 'trycua/cua', status: 'measured', note: 'Live cua-driver-rs-v0.85.0 binary (16.0 ms cold CLI, 52/55 MCP tools, daemon + telemetry on by default, raw CDP + run_steps, no built-in grounding/safety) vs hand (2.4 ms CDP attach, 7.7 ms pipelined outline on L21, 0.010 ms localRisk + resolve, zero daemon, zero telemetry, cloud or 100% offline local Clef/Clairic).' },
   { id: 'lab-5', name: 'hand lab-5: frontier models + clef-2 fan-out', repo: 'acoyfellow/hand', status: 'measured', note: 'Gemini 4 family, gpt-6.3-astra, Opus 5.5, GLM 5.3, DeepSeek V4.1 Flash and Kimi K3.1 Pro driving hand, agent-browser and Playwright MCP.' },
   { id: 'desk-4', name: 'hand desk-4: same model, different tool', repo: 'acoyfellow/hand', status: 'measured', note: '15 Mac tasks (8 web apps, 7 native) on five models, three tools, one macOS VM. 180 runs.' },
   { id: 'desk-3', name: "hand desk-3: each maker's model", repo: 'acoyfellow/hand', status: 'measured', note: '50 Mac tasks (30 web apps, 20 native), five tools. Codex and cua could not be installed.' },
