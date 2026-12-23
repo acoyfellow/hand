@@ -451,6 +451,66 @@ export const mazeMain = (h: H): readonly Child[] => [
   h.section(
     [h.Id('h2h'), h.Class('border-t border-line py-12')],
     [
+      h.h2([h.Class('m-0 mb-2 text-[1.4rem] font-semibold tracking-[-0.02em]')], ['Real Full Hand vs Playwright MCP (L22 & L23, live M4 Pro)']),
+      h.p(
+        [h.Class(`m-0 mb-4 text-[0.92rem] ${DIM}`)],
+        [
+          'Head-to-head on live Chrome (M4 Pro): real ',
+          h.code([], ['Hand(gatewayTransport, browserDevice, { model: "clef-2" })']),
+          ' vs real ',
+          h.code([], ['@playwright/mcp']),
+          ' stdio MCP server. Receipt SHA-256: ',
+          h.code([], ['b04bff45...0183']),
+          '.',
+        ],
+      ),
+      h.div(
+        [h.Class('mb-10 overflow-x-auto rounded-lg border border-line')],
+        [
+          h.table(
+            [h.Class('w-full border-collapse text-left text-[0.86rem]')],
+            [
+              h.thead(
+                [],
+                [
+                  h.tr(
+                    [h.Class('border-b border-line bg-surface text-[0.75rem] uppercase tracking-[0.06em] text-muted')],
+                    [
+                      h.th([h.Class('px-3 py-2')], ['Arena']),
+                      h.th([h.Class('px-3 py-2')], ['Full Hand (browserDevice + clef-2)']),
+                      h.th([h.Class('px-3 py-2')], ['Playwright MCP (@playwright/mcp)']),
+                      h.th([h.Class('px-3 py-2')], ['Why']),
+                    ],
+                  ),
+                ],
+              ),
+              h.tbody(
+                [],
+                [
+                  h.tr(
+                    [h.Class('border-b border-line/60')],
+                    [
+                      h.td([h.Class('px-3 py-2.5 font-medium text-text')], ['L22 · Air Traffic ATC']),
+                      h.td([h.Class('px-3 py-2.5 font-semibold text-emerald-500')], ['6/6 rerouted · 0 collisions · 5.2s (hand.holdDrag)']),
+                      h.td([h.Class('px-3 py-2.5 text-rose-500')], ['0 aircraft visible in snapshot (0/6)']),
+                      h.td([h.Class('px-3 py-2.5 text-muted')], ['Pure <canvas> radar has 0 AX/DOM aircraft refs; Playwright MCP sees 0 tracks in browser_snapshot.']),
+                    ],
+                  ),
+                  h.tr(
+                    [],
+                    [
+                      h.td([h.Class('px-3 py-2.5 font-medium text-text')], ['L23 · L2 Order Book (280ms tick)']),
+                      h.td([h.Class('px-3 py-2.5 font-semibold text-emerald-500')], ['5/5 safe fills · 0 fat-finger traps · 3.8s']),
+                      h.td([h.Class('px-3 py-2.5 text-rose-500')], ['0/5 fills · 8/8 stale ref errors']),
+                      h.td([h.Class('px-3 py-2.5 text-muted')], ['280ms live depth re-renders invalidate Playwright MCP YAML refs before browser_click lands; Hand outlines + acts in-session with localRisk() + Clef-2.']),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
       h.h2([h.Class('m-0 mb-2 text-[1.4rem] font-semibold tracking-[-0.02em]')], ['Single-turn control-grounding check (6 live Maze arenas, uncached M4 Pro)']),
       h.p(
         [h.Class(`m-0 mb-5 text-[0.92rem] ${DIM}`)],
