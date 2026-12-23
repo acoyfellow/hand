@@ -222,7 +222,7 @@ const helix3dDemo = (h: H): Html =>
         [
           h.a(
             [h.Href('/maze/'), h.Class('inline-flex items-center gap-2 rounded-full bg-text px-5 py-2.5 text-[0.95rem] font-semibold text-bg no-underline hover:opacity-90')],
-            ['Watch all 10 Maze demos →'],
+            ['Watch all 18 Maze + HAND vs HAND demos →'],
           ),
           h.a(
             [h.Href(MAZE_URL), h.Class('inline-flex items-center gap-2 rounded-full border border-line bg-bg px-5 py-2.5 text-[0.95rem] font-semibold text-text no-underline hover:border-signal')],
@@ -232,6 +232,19 @@ const helix3dDemo = (h: H): Html =>
             [h.Href(HELIX9_URL), h.Class('inline-flex items-center gap-2 rounded-full border border-line bg-bg px-5 py-2.5 text-[0.95rem] font-semibold text-text no-underline hover:border-signal')],
             ['Play HELIX-9 yourself →'],
           ),
+        ],
+      ),
+      h.div(
+        [h.Class('mx-auto mt-6 max-w-2xl rounded-xl border border-line bg-bg/70 px-5 py-4 text-left text-[0.88rem]')],
+        [
+          h.p([h.Class('m-0 font-semibold text-text')], ['Cloud OR 100% Offline (Local Clef & Clairic)']),
+          h.p([h.Class('mt-1 mb-2 text-muted leading-relaxed')], [
+            'Run against Cloudflare Workers AI (280 ms median) or lock hand strictly to loopback with local Clef / Clairic (zero cloud calls, $0, macOS + Browser + iOS). ',
+            h.a([h.Href('/lab/'), h.Class('underline text-text font-medium')], ['See all 22 verified Lab benchmarks (incl. Skyfall ANE) →']),
+          ]),
+          h.pre([h.Class('m-0 overflow-x-auto rounded-lg bg-surface px-3 py-2 font-mono text-[0.78rem] text-text')], [
+            'HAND_OFFLINE=1 HAND_LOCAL_URL=http://127.0.0.1:8788/v1/clef',
+          ]),
         ],
       ),
     ],
