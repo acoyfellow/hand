@@ -70,7 +70,7 @@ const runways = () => [
 ];
 
 let wave = 1, landed = 0, score = 0, lives = 3, collisions = 0, gameOver = false;
-let nextId = 101, tick = 0, dragging = null;
+let nextId = 101, tick = 0, dragging = null, dragCursor = null;
 let planes = [];
 let bursts = [];
 const storm = { x: 505, y: 337, r: 74, ang: 0 };
@@ -121,7 +121,7 @@ function renderStrips() {
     const cls = p.inStorm ? 'strip storm' : p.warn ? 'strip warn' : 'strip';
     return '<div class="'+cls+'" data-plane="'+p.id+'" data-x="'+Math.round(p.x)+'" data-y="'+Math.round(p.y)+'" data-rwy="'+p.rwy+'">' +
       '<b style="color:'+p.color+'">'+p.id+'</b>' +
-      '<span>('+Math.round(p.x)+','+Math.round(p.y)+')</span>' +
+      '<span>('+Math.round(p.x)+','+Math.round(p.y)+') '+(p.path.length?'[ROUTED]':'[FREE]')+'</span>' +
       '<span style="color:'+p.color+'">→ '+p.rwy+'</span>' +
     '</div>';
   }).join('');
@@ -143,7 +143,7 @@ canvas.onpointerdown = (e) => {
   const r = canvas.getBoundingClientRect();
   const mx = e.clientX - r.left, my = e.clientY - r.top;
   dragging = planes.find((p) => Math.hypot(p.x - mx, p.y - my) < 44) || null;
-  if (dragging) dragging.path = [{ x: mx, y: my }];
+  if (dragging) dragging.path = [{ x: mx, y: my }]; dragCursor = { x: mx, y: my };
 };
 canvas.onpointermove = (e) => {
   if (!dragging || gameOver) return;
@@ -151,10 +151,10 @@ canvas.onpointermove = (e) => {
   const mx = e.clientX - r.left, my = e.clientY - r.top;
   const last = dragging.path[dragging.path.length - 1];
   if (!last || Math.hypot(mx - last.x, my - last.y) > 14) {
-    dragging.path.push({ x: mx, y: my });
+    dragging.path.push({ x: mx, y: my }); dragCursor = { x: mx, y: my };
   }
 };
-window.onpointerup = () => { dragging = null; };
+window.onpointerup = () => { dragging = null; dragCursor = null; };
 
 function triggerHit(x, y, label) {
   collisions++;
@@ -208,13 +208,14 @@ function frame() {
   if (!gameOver) {
     // Move aircraft along drawn paths or heading
     const toRemove = new Set();
+    if (dragCursor) { ctx.beginPath(); ctx.arc(dragCursor.x, dragCursor.y, 14, 0, Math.PI * 2); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke(); }
     for (const p of planes) {
       if (p.path.length > 0) {
         const wp = p.path[0];
         const dx = wp.x - p.x, dy = wp.y - p.y;
         const d = Math.hypot(dx, dy);
         if (d < 10) p.path.shift();
-        else { p.vx = (dx / d) * p.spd * 2.4; p.vy = (dy / d) * p.spd * 2.4; }
+        else { p.vx = (dx / d) * p.spd * 2.1; p.vy = (dy / d) * p.spd * 2.1; }
       }
       p.x += p.vx; p.y += p.vy;
       // Soft bounce off radar edges so planes stay in airspace

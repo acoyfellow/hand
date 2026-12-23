@@ -12,10 +12,10 @@ const transport = gatewayTransport({ accountId: cfg.accountId, gateway: cfg.gate
 const GW_URL = `https://gateway.ai.cloudflare.com/v1/${cfg.accountId}/${cfg.gateway}/workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast`;
 const cursorJs = readFileSync("/Users/jcoeyman/personals/hand/src/cursor.js", "utf8");
 const OUT = "/Users/jcoeyman/personals/hand/site/public/demo";
-const DIR = "/tmp/l22-llama-real";
+const DIR = "/tmp/l22-turbo";
 mkdirSync(DIR, { recursive: true });
 
-async function askLlama(stripsText: string, routed: string[]): Promise<{ planeId: string; points: [number, number][] } | null> {
+async function askLlama(freeStrips: string): Promise<{ planeId: string; points: [number, number][] } | null> {
   const res = await fetch(GW_URL, {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json", "cf-aig-skip-cache": "true" },
@@ -23,29 +23,25 @@ async function askLlama(stripsText: string, routed: string[]): Promise<{ planeId
       messages: [
         {
           role: "system",
-          content: "You are an ATC pilot controlling a 1280x720 browser screen. Canvas starts at y=46. RWY 09L is at [242,383]. RWY 27R is at [768,383]. NO-FLY STORM is at center [505,383] radius 85. Reply ONLY with compact JSON: {\"planeId\":\"AX101\",\"points\":[[startX,startY],[midX,midY],[rwyX,rwyY]]}. Note: startY MUST be planeY + 46! Midpoint MUST curve above y=170 or below y=560 to dodge the storm.",
+          content: "Fast ATC controller on 1280x720 screen. Canvas starts at y=46. RWY 09L=[242,383], RWY 27R=[768,383], STORM=[505,383] r=85. Reply ONLY JSON: {\"planeId\":\"AX101\",\"points\":[[x,y+46],[midX,midY],[rwyX,rwyY]]}. Dodge storm by curving y<160 or y>560.",
         },
         {
           role: "user",
-          content: `Already routed: ${routed.join(", ") || "none"}.\nPick ONE unrouted aircraft from these live flight strips and return its 3-point drag path to its target runway:\n${stripsText}`,
+          content: `Pick ONE [FREE] aircraft and return its 3-point path to its target runway:\n${freeStrips}`,
         },
       ],
-      max_tokens: 140,
+      max_tokens: 110,
       temperature: 0.1,
     }),
   });
   const d = (await res.json()) as any;
-  const txt = d?.result?.choices?.[0]?.message?.content || d?.result?.response || "";
+  const txt = d?.result?.choices?.[0]?.message?.content || "";
   const m = txt.match(/\{[\s\S]*\}/);
   if (!m) return null;
   try { return JSON.parse(m[0]); } catch { return null; }
 }
 
-const browser = await chromium.launch({
-  headless: true,
-  channel: "chrome",
-  args: ["--headless=new", "--use-gl=angle", "--use-angle=metal"],
-});
+const browser = await chromium.launch({ headless: true, channel: "chrome", args: ["--headless=new", "--use-gl=angle", "--use-angle=metal"] });
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: DIR, size: { width: 1280, height: 720 } } });
 const page = await ctx.newPage();
 await page.goto("https://maze.customer0.dev/l22", { waitUntil: "domcontentloaded", timeout: 20000 });
@@ -55,34 +51,38 @@ const cdp = await page.context().newCDPSession(page);
 const dev = await browserDevice(cdp as any, { showCursor: true });
 const hand = new Hand(transport, dev, { model: "clef-2", method: "ax_text", tau: 0.5, riskTau: 0.7, injectionTau: 0.7, verify: false });
 
-const routed: string[] = [];
 let drags = 0;
-for (let turn = 1; turn <= 6; turn++) {
+const tStart = performance.now();
+let turn = 0;
+while (performance.now() - tStart < 26000 && drags < 24) {
   const st = await page.evaluate(() => ({
-    wave: document.getElementById("wave")?.textContent || "1",
-    landed: document.getElementById("landed")?.textContent || "0",
-    score: document.getElementById("score")?.textContent || "0",
-    lives: document.getElementById("lives")?.textContent || "3",
-    collisions: document.getElementById("collisions")?.textContent || "0",
-    strips: Array.from(document.querySelectorAll("#strips .strip")).map((el: any) => el.innerText.replace(/\s+/g, " ").trim()).join("\n"),
+    wave: Number(document.getElementById("wave")?.textContent || 1),
+    landed: Number(document.getElementById("landed")?.textContent || 0),
+    score: Number(document.getElementById("score")?.textContent || 0),
+    lives: Number(document.getElementById("lives")?.textContent || 3),
+    collisions: Number(document.getElementById("collisions")?.textContent || 0),
+    strips: Array.from(document.querySelectorAll("#strips .strip")).map((el: any) => el.innerText.replace(/\s+/g, " ").trim()),
   }));
-  if (Number(st.lives) <= 0 || Number(st.wave) >= 3) break;
+  if (st.lives <= 0 || st.wave >= 5) break;
+
+  const free = st.strips.filter((s) => s.includes("[FREE]"));
+  if (free.length === 0) {
+    await page.waitForTimeout(250);
+    continue;
+  }
+  turn++;
   const t0 = performance.now();
-  const plan = await askLlama(st.strips, routed);
+  const plan = await askLlama(free.join("\n"));
   const ms = Math.round(performance.now() - t0);
   if (plan?.points && plan.points.length >= 2) {
     const pts = plan.points.map((p) => ({ x: Number(p[0]), y: Number(p[1]) }));
-    await hand.holdDrag(pts);
+    await hand.holdDrag(pts, { steps: 3, durationMs: 40 });
     drags++;
-    if (plan.planeId) routed.push(plan.planeId);
-    console.log(`T${turn} (${ms}ms): Hand.holdDrag ${plan.planeId} ${JSON.stringify(plan.points)} | wave=${st.wave} landed=${st.landed} score=${st.score} lives=${st.lives}`);
+    console.log(`T${turn} (${ms}ms): Hand.holdDrag(40ms) ${plan.planeId} ${JSON.stringify(plan.points)} | W${st.wave} landed=${st.landed} score=${st.score} lives=${st.lives}`);
   }
 }
-for (let w = 0; w < 24; w++) {
-  const cur = await page.evaluate(() => ({ w: +(document.getElementById("wave")?.textContent||1), l: +(document.getElementById("landed")?.textContent||0), lv: +(document.getElementById("lives")?.textContent||0) }));
-  if (cur.w >= 2 || cur.l >= 4 || cur.lv <= 0) break;
-  await page.waitForTimeout(500);
-}
+
+await page.waitForTimeout(2500);
 const final = await page.evaluate(() => ({
   wave: document.getElementById("wave")?.textContent,
   landed: document.getElementById("landed")?.textContent,
@@ -90,7 +90,7 @@ const final = await page.evaluate(() => ({
   lives: document.getElementById("lives")?.textContent,
   collisions: document.getElementById("collisions")?.textContent,
 }));
-console.log(`REAL LLAMA+HAND L22 FINAL: drags=${drags} ${JSON.stringify(final)}`);
+console.log(`TURBO L22 FINAL (${Math.round(performance.now() - tStart)}ms): drags=${drags} ${JSON.stringify(final)}`);
 const video = page.video();
 await ctx.close();
 await browser.close();

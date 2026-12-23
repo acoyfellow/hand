@@ -177,7 +177,7 @@ const LEVELS: readonly LevelDemo[] = [
     name: 'RADAR CONTROL // Endless ATC',
     primitive: 'Continuous holdDrag() vector rerouting + 0-collision safety',
     breaks: 'Discrete click agents — endless multi-wave radar with 2 color-coded runways, orbiting storm cell, and real <26px mid-air collisions.',
-    result: 'REAL LLM (llama-3.3-70b-fast) + Hand.holdDrag() · Wave 2 reached · 1 landed (+100) · 2 hits (1/3 lives) · 6 live drags',
+    result: 'REAL LLM (llama-3.3-70b-fast) + Turbo Hand.holdDrag(40ms) · 5 landed · Score 700 · Wave 2 · 2/3 lives',
     receiptId: 'rcp_b0d49c96c225',
     playUrl: `${MAZE_URL}/l22`,
     video: '/demo/maze-l22.mp4',
