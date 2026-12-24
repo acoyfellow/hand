@@ -17,6 +17,7 @@ import { L21_HTML } from './l21-incident.js';
 import { L22_HTML } from './l22-atc.js';
 import { L24_HTML } from './l24-aim.js';
 import { L25_HTML } from './l25-landfall.js';
+import { L26_HTML } from './l26-landfall-1m.js';
 import { L23_HTML } from './l23-orderbook.js';
 import { HUB_HTML } from './l19-hub.js';
 import { MULTI_HTML } from './multi-herder.js';
@@ -821,6 +822,7 @@ export default {
     if (url.pathname === '/l22') return html(L22_HTML);
     if (url.pathname === '/l24') return html(L24_HTML);
     if (url.pathname === '/l25') return html(L25_HTML);
+    if (url.pathname === '/l26') return html(L26_HTML);
     if (url.pathname === '/l23') return html(L23_HTML);
     if (url.pathname === '/multi') return html(MULTI_HTML);
     if (url.pathname.startsWith('/api/room/')) {
