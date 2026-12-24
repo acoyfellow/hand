@@ -104,7 +104,7 @@ while (performance.now() - tStart < 34000) {
   if (urgent.length > peakAgents) peakAgents = urgent.length;
   const tBatch = performance.now();
   const plans = (await Promise.all(urgent.map((s, idx) => routeAgent(s, s.includes("[WARN]"), idx + 1)))).filter(
-    (p): p is NonNullable<typeof p> => Boolean(p?.points?.length >= 2)
+    (p): p is NonNullable<typeof p> => Boolean((p?.points?.length ?? 0) >= 2)
   );
   const batchMs = Math.round(performance.now() - tBatch);
   latencies.push(batchMs);
