@@ -72,6 +72,7 @@ export const L26_HTML = `<!doctype html>
     <div id="turretBox">
       <div class="sRow"><b>AUTO-TURRET LEARNING CURVE</b><span id="pdsStats">0 kills · err 18°</span></div>
       <div class="bar"><div class="barFill" id="pdsBar" style="width:12%"></div></div>
+      <div class="sRow"><b>FIREPOWER</b><span id="power"></span></div>
       <div class="sRow" style="color:#94a3b8"><span id="wxHud">WX: 14KT · 2 STORMS</span><span id="totalCareer">CAREER: 0</span></div>
     </div>
     <div class="sideHead">
@@ -148,7 +149,7 @@ const FRIENDLIES = [
 
 let mapIdx = 0, lvl = 1, landed = 0, score = 0, lives = 8, gameOver = false;
 let careerLanded = Number(localStorage.getItem('l26_career') || 0);
-let nextId = 301, tick = 0, spawnTimer = 0, advTimer = 0;
+let nextId = 301, tick = 0, spawnTimer = 0;
 let windX = 0.008, windY = 0.004, planetRot = 0;
 let ships = [], advs = [], beams = [], bursts = [];
 let storms = [
@@ -190,16 +191,25 @@ function spawnFriendly() {
   });
 }
 
-function spawnAdversary() {
-  const maxAdv = Math.min(12, Math.floor(lvl * 1.2) + (lvl >= 2 ? 1 : 0));
-  if (advs.length >= maxAdv) return;
+// Hostiles always outgun the turret. ourPower is its best-case damage per second right now
+// (lead error ignored, so it flatters us); they send at least 10% more hull than that, at every level.
+function ourPower() {
+  const tol = (0.11 + turret.level * 0.012) * 180 / Math.PI;
+  return Math.min(1, tol / turret.jitterDeg) / Math.max(0.28, 1.05 - turret.level * 0.075);
+}
+function theirPower() { return ourPower() * (1.10 + lvl * 0.01); }
+let advPool = 0, hullSent = 0;
+
+function spawnAdversaries(dt) {
+  advPool += theirPower() * dt;
+  const hp = 2 + lvl;
+  if (advPool < hp) return;
+  advPool -= hp; hullSent += hp;
   const ang = Math.random() * Math.PI * 2;
-  const nx = Math.cos(ang) * 1.12, ny = Math.sin(ang) * 1.12;
   const spd = 0.068 + lvl * 0.005;
   advs.push({
-    id: 'ADV' + nextId++, nx, ny, alt: 1 + (Math.random() < 0.5 ? 1 : 0),
-    vx: -Math.cos(ang) * spd, vy: -Math.sin(ang) * spd, speed: spd,
-    hp: lvl >= 4 ? 2 : 1,
+    id: 'ADV' + nextId++, nx: Math.cos(ang) * 1.12, ny: Math.sin(ang) * 1.12, alt: 1 + (Math.random() < 0.5 ? 1 : 0),
+    vx: -Math.cos(ang) * spd, vy: -Math.sin(ang) * spd, speed: spd, hp, maxHp: hp,
   });
 }
 
@@ -263,15 +273,18 @@ function syncHud() {
   document.getElementById('pdsLvl').textContent = 'L' + turret.level + ' · ' + acc + '%';
   document.getElementById('pdsStats').textContent = turret.kills + ' kills · err ' + turret.jitterDeg.toFixed(1) + '°';
   document.getElementById('pdsBar').style.width = Math.min(100, turret.level * 10) + '%';
+  const pw = document.getElementById('power');
+  pw.textContent = 'US ' + ourPower().toFixed(2) + ' < THEM ' + theirPower().toFixed(2);
+  pw.dataset.sent = hullSent; pw.dataset.dealt = turret.hits;
   document.getElementById('wxHud').textContent = 'WX: ' + Math.round(Math.hypot(windX, windY) * 1800) + 'KT · ' + storms.length + ' STORMS';
   document.getElementById('totalCareer').textContent = 'CAREER: ' + careerLanded.toLocaleString();
 }
 
 function renderStrips() {
-  const advHtml = advs.map((a) => {
+  const advHtml = advs.slice(0, 6).map((a) => {
     const p = project3D(a.nx, a.ny, a.alt);
     return \`<div class="strip adv" data-adv="\${a.id}" data-x="\${Math.round(p.x)}" data-y="\${Math.round(p.y)}">
-      <div class="sRow"><b>⚠ \${a.id}</b><span>HOSTILE \${ALT_NAMES[a.alt]}</span><button class="fire" data-id="\${a.id}" data-act="tag">TAG PDS</button></div>
+      <div class="sRow"><b>⚠ \${a.id}</b><span>HULL \${a.hp}/\${a.maxHp}</span><button class="fire" data-id="\${a.id}" data-act="tag">TAG PDS</button></div>
     </div>\`;
   }).join('');
 
@@ -315,7 +328,7 @@ document.querySelectorAll('.maps button').forEach((b) => {
 
 function resetGame() {
   lvl = 1; landed = 0; score = 0; lives = 8; gameOver = false;
-  ships = []; advs = []; beams = []; bursts = [];
+  ships = []; advs = []; beams = []; bursts = []; advPool = 0;
   dragsByPtr.clear(); handCursors.clear();
   document.getElementById('over').classList.remove('show');
   for (let i = 0; i < 4; i++) spawnFriendly();
@@ -377,8 +390,7 @@ function frame() {
 
     spawnTimer += dt;
     if (spawnTimer >= Math.max(0.55, 2.0 - lvl * 0.14)) { spawnTimer = 0; spawnFriendly(); }
-    advTimer += dt;
-    if (advTimer >= Math.max(2.2, 6.0 - lvl * 0.45)) { advTimer = 0; spawnAdversary(); }
+    spawnAdversaries(dt);
 
     fireTurret(dt);
 
@@ -563,7 +575,7 @@ function frame() {
       ctx.beginPath(); ctx.arc(p.x, p.y, 13, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.fillStyle = '#fda4af'; ctx.font = 'bold 9px ui-monospace,monospace';
-    ctx.fillText(a.id, p.x + 9, p.y + 3);
+    ctx.fillText(a.id + ' ' + a.hp + '/' + a.maxHp, p.x + 9, p.y + 3);
   }
 
   // Turret railgun beams
