@@ -1,0 +1,28 @@
+{
+  "generatedAt": "2026-12-24T15:18:30.908Z",
+  "results": [
+    {
+      "arm": "hand-ax-local",
+      "hud": {
+        "hits": "30 / 30",
+        "mean": "60ms",
+        "median": "55ms",
+        "misses": "0"
+      },
+      "clientMeanMs": 56,
+      "clientMedianMs": 56
+    },
+    {
+      "arm": "ril-granite",
+      "hud": {
+        "hits": "0 / 30",
+        "mean": "—",
+        "median": "—",
+        "misses": "30"
+      },
+      "clientMeanMs": 923,
+      "clientMedianMs": 832
+    }
+  ],
+  "receiptSha256": "7063efd2ea858357700e3ada1302856ed68ff80ad3f822e15aed1cd72335717c"
+}

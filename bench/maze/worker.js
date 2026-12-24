@@ -15,6 +15,7 @@ import { L18_HTML } from './l18-territory.js';
 import { L20_HTML } from './l20-bullet.js';
 import { L21_HTML } from './l21-incident.js';
 import { L22_HTML } from './l22-atc.js';
+import { L24_HTML } from './l24-aim.js';
 import { L23_HTML } from './l23-orderbook.js';
 import { HUB_HTML } from './l19-hub.js';
 import { MULTI_HTML } from './multi-herder.js';
@@ -712,6 +713,36 @@ export default {
     }
     
     
+    
+    if (url.pathname === '/api/ril-aim' && request.method === 'POST') {
+      try {
+        const body = await request.json();
+        const outline = String(body?.outline || '');
+        const model = body?.model === '8b' ? '@cf/meta/llama-3.1-8b-instruct-fast' : '@cf/ibm-granite/granite-4.0-h-micro';
+        const t0 = performance.now();
+        // Compact <10-token RIL wire syntax (inspired by CMU FlashCUA): "c <x> <y>"
+        const out = await env.AI.run(model, {
+          messages: [
+            { role: 'system', content: 'RIL cursor controller. Reply ONLY: c <x> <y> (max 6 tokens, no words).' },
+            { role: 'user', content: outline },
+          ],
+          max_tokens: 10,
+          temperature: 0.0,
+        });
+        const raw = String(out?.response || out?.choices?.[0]?.message?.content || '').trim();
+        const m = raw.match(/c\s+(\d+)\s+(\d+)/i) || raw.match(/(\d+)[,\s]+(\d+)/);
+        return Response.json({
+          ril: raw,
+          x: m ? Number(m[1]) : null,
+          y: m ? Number(m[2]) : null,
+          model,
+          edgeMs: Math.round(performance.now() - t0),
+        });
+      } catch (e) {
+        return Response.json({ error: String(e?.message || e) }, { status: 500 });
+      }
+    }
+
     if (url.pathname === '/api/atc-classify' && request.method === 'POST') {
       try {
         const body = await request.json();
@@ -787,6 +818,7 @@ export default {
     if (url.pathname === '/l20') return html(L20_HTML);
     if (url.pathname === '/l21') return html(L21_HTML);
     if (url.pathname === '/l22') return html(L22_HTML);
+    if (url.pathname === '/l24') return html(L24_HTML);
     if (url.pathname === '/l23') return html(L23_HTML);
     if (url.pathname === '/multi') return html(MULTI_HTML);
     if (url.pathname.startsWith('/api/room/')) {
