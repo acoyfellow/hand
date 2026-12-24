@@ -1,28 +1,155 @@
 {
-  "generatedAt": "2026-12-24T15:18:30.908Z",
+  "generatedAt": "2026-12-24T15:41:27.694Z",
+  "origin": "https://maze.customer0.dev",
+  "targets": 30,
+  "rounds": 3,
+  "perception": "accessibility tree, not screenshots; not comparable to FlashCUA or Skydive Aim Trainer times",
   "results": [
     {
-      "arm": "hand-ax-local",
-      "hud": {
-        "hits": "30 / 30",
-        "mean": "60ms",
-        "median": "55ms",
-        "misses": "0"
-      },
-      "clientMeanMs": 56,
-      "clientMedianMs": 56
+      "arm": "code-only",
+      "hits": "90 / 90",
+      "turnMeanMs": 106,
+      "turnMedianMs": 113.6,
+      "edgeMedianMs": null,
+      "completionTokensMean": null,
+      "hud": [
+        {
+          "hits": "30 / 30",
+          "mean": "107ms",
+          "median": "112ms",
+          "misses": "0"
+        },
+        {
+          "hits": "30 / 30",
+          "mean": "109ms",
+          "median": "113ms",
+          "misses": "0"
+        },
+        {
+          "hits": "30 / 30",
+          "mean": "118ms",
+          "median": "138ms",
+          "misses": "0"
+        }
+      ],
+      "errors": []
     },
     {
-      "arm": "ril-granite",
-      "hud": {
-        "hits": "0 / 30",
-        "mean": "—",
-        "median": "—",
-        "misses": "30"
-      },
-      "clientMeanMs": 923,
-      "clientMedianMs": 832
+      "arm": "granite-ril",
+      "hits": "90 / 90",
+      "turnMeanMs": 924,
+      "turnMedianMs": 743.2,
+      "edgeMedianMs": 649,
+      "completionTokensMean": 4,
+      "hud": [
+        {
+          "hits": "30 / 30",
+          "mean": "1095ms",
+          "median": "742ms",
+          "misses": "0"
+        },
+        {
+          "hits": "30 / 30",
+          "mean": "858ms",
+          "median": "817ms",
+          "misses": "0"
+        },
+        {
+          "hits": "30 / 30",
+          "mean": "830ms",
+          "median": "779ms",
+          "misses": "0"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "arm": "granite-json",
+      "hits": "90 / 90",
+      "turnMeanMs": 1377.9,
+      "turnMedianMs": 1243.2,
+      "edgeMedianMs": 1151,
+      "completionTokensMean": 22,
+      "hud": [
+        {
+          "hits": "30 / 30",
+          "mean": "1429ms",
+          "median": "1361ms",
+          "misses": "0"
+        },
+        {
+          "hits": "30 / 30",
+          "mean": "1340ms",
+          "median": "1328ms",
+          "misses": "0"
+        },
+        {
+          "hits": "30 / 30",
+          "mean": "1382ms",
+          "median": "1232ms",
+          "misses": "0"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "arm": "llama8b-ril",
+      "hits": "0 / 90",
+      "turnMeanMs": 200.5,
+      "turnMedianMs": 195,
+      "edgeMedianMs": 89,
+      "completionTokensMean": 4,
+      "hud": [
+        {
+          "hits": "0 / 30",
+          "mean": "—",
+          "median": "—",
+          "misses": "30"
+        },
+        {
+          "hits": "0 / 30",
+          "mean": "—",
+          "median": "—",
+          "misses": "30"
+        },
+        {
+          "hits": "0 / 30",
+          "mean": "—",
+          "median": "—",
+          "misses": "30"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "arm": "llama8b-json",
+      "hits": "90 / 90",
+      "turnMeanMs": 276.6,
+      "turnMedianMs": 258.6,
+      "edgeMedianMs": 169,
+      "completionTokensMean": 22,
+      "hud": [
+        {
+          "hits": "30 / 30",
+          "mean": "282ms",
+          "median": "263ms",
+          "misses": "0"
+        },
+        {
+          "hits": "30 / 30",
+          "mean": "278ms",
+          "median": "254ms",
+          "misses": "0"
+        },
+        {
+          "hits": "30 / 30",
+          "mean": "280ms",
+          "median": "279ms",
+          "misses": "0"
+        }
+      ],
+      "errors": []
     }
   ],
-  "receiptSha256": "7063efd2ea858357700e3ada1302856ed68ff80ad3f822e15aed1cd72335717c"
+  "receiptSha256": "8bd976efe7619100b558caef26c00d273dac7066023845ab1a77eac277e669dd"
 }

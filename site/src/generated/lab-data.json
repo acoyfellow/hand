@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-24",
   "competitors": [
     {
       "id": "hand",
@@ -115,21 +115,21 @@
     },
     {
       "id": "cua",
-      "name": "cua",
+      "name": "cua-driver 0.85.0 (trycua/cua)",
       "repo": "trycua/cua",
-      "url": "https://cua.ai",
+      "url": "https://github.com/trycua/cua/releases/tag/cua-driver-rs-v0.85.0",
       "layer": "desktop",
       "sees": "mixed",
-      "brain": "big model every step",
+      "brain": "caller decides",
       "platforms": [
         "macOS",
-        "Linux",
+        "Linux (X11/Wayland/Hyprland)",
         "Windows"
       ],
-      "ships": "Sandboxes, drivers and benchmarks",
-      "strength": "Disposable computers for agents across three systems, plus benchmark harnesses.",
-      "gap": "Infrastructure for any model; the picking is left to the model.",
-      "adapter": "planned",
+      "ships": "Rust driver (52 MCP tools macOS / 55 Linux): event-driven get_browser_state, policy-filtered raw browser_cdp, run_steps (64-step batch), parallel_mouse_drag",
+      "strength": "Cross-platform desktop breadth (Windows + Linux Wayland/Hyprland + macOS), 16.0 ms cold CLI startup (arm64), background-window delivery, 64-step run_steps batching.",
+      "gap": "Pure low-level driver: no built-in grounding model or semantic risk/injection classifier (caller LLM must supply element_token or raw CDP JSON), requires background daemon (cua-driver.sock) + permissions grant, telemetry on by default, no iOS. On live Chrome L21 (arm64), hand attaches CDP in 2.4 ms, outlines 32 controls in 7.7 ms median, and scores localRisk() in 0.010 ms/op with zero daemon and zero telemetry.",
+      "adapter": "measured",
       "stars": 36502,
       "pushed": "2026-12-20"
     },
@@ -391,6 +391,23 @@
       "adapter": "none"
     },
     {
+      "id": "flashcua",
+      "name": "FlashCUA",
+      "repo": "Pranjal2041/flashcua",
+      "url": "https://cmu-l3.github.io/blog/2026/flashcua/",
+      "layer": "desktop",
+      "sees": "screenshots",
+      "brain": "big model every step",
+      "platforms": [
+        "macOS",
+        "Linux (X11)"
+      ],
+      "ships": "Python and Swift clients, patched vLLM server, custom CUDA kernels",
+      "strength": "Real-time loop on unmodified open vision models. CMU reports about 100 ms a turn and 219 ms per Aim Trainer target with Qwen4-35B-A3B, from sub-10-token click commands, speculative decoding, changed-region upload and overlapping turns.",
+      "gap": "Needs a rented B300-class GPU. CMU reports 75.8% on OSWorld-50 for the fast Qwen4 setup; its 87.6% result uses DeepSeek-V4.1-Flash on four B300s. No licence file. Not run by hand: every number here is CMU-reported.",
+      "adapter": "none"
+    },
+    {
       "id": "frontier-cu",
       "name": "Claude, OpenAI, Gemini computer use",
       "url": "https://docs.anthropic.com/en/docs/agents-and-tools/computer-use",
@@ -407,6 +424,34 @@
     }
   ],
   "benchmarks": [
+    {
+      "id": "playwright-mcp-0088",
+      "name": "Playwright MCP 0.0.88 vs 0.0.84 vs hand: reading a page",
+      "repo": "microsoft/playwright-mcp",
+      "status": "measured",
+      "note": "Median of 20 reads. GitHub README: 0.0.88 46.2 ms, 0.0.84 51.3 ms, hand 62.6 ms. hand lab page: 33.1, 50.5, 39.5 ms. Maze L21: 3.8, 3.4, 4.7 ms. 0.0.88 is faster than hand on all three. It returns the whole page (88,034 characters on GitHub); hand returns only controls in view (3,463)."
+    },
+    {
+      "id": "l24-commands",
+      "name": "Maze L24: short commands vs JSON tool calls",
+      "repo": "acoyfellow/hand",
+      "status": "measured",
+      "note": "30 targets, 3 rounds, control list instead of screenshots. granite-4.0-h-micro: 90/90 both ways, 743 ms a turn with 4-token commands, 1,243 ms with 22-token JSON. llama-3.1-8b: 0/90 with short commands, 90/90 with JSON. Not comparable to screenshot agents."
+    },
+    {
+      "id": "cua-speedrun",
+      "name": "CUA-Speedrun (OSWorld-50)",
+      "repo": "Pranjal2041/flashcua",
+      "status": "not started",
+      "note": "Not run by hand. CMU-reported score, median and mean seconds a task: Skydive default 87.6%, 13.4, 20.7; Skydive fastest 88.3%, 7.98, 13.0; FlashCUA with DeepSeek-V4.1-Flash 87.6%, 7.83, 18.2; FlashCUA with Qwen4-35B-A3B 75.8%, 6.36, 16.1."
+    },
+    {
+      "id": "cua-driver-085",
+      "name": "cua-driver 0.85.0 vs hand (live arm64 + Chrome CDP)",
+      "repo": "trycua/cua",
+      "status": "measured",
+      "note": "Live cua-driver-rs-v0.85.0 binary (16.0 ms cold CLI, 52/55 MCP tools, daemon + telemetry on by default, raw CDP + run_steps, no built-in grounding/safety) vs hand (2.4 ms CDP attach, 7.7 ms pipelined outline on L21, 0.010 ms localRisk + resolve, zero daemon, zero telemetry, cloud or 100% offline local Clef/Clairic)."
+    },
     {
       "id": "lab-5",
       "name": "hand lab-5: frontier models + clef-2 fan-out",

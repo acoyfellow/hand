@@ -41,6 +41,22 @@ hand is slower than 0.0.88 on all three pages, and sends far less text to a mode
 
 The Playwright MCP arms ran one after the other, not alternated, so small gaps between them may be noise.
 
+## L24: compact commands vs JSON tool calls
+
+The first L24 page put each target's click coordinates in its accessible name, so a model could copy them, and its model arm scored 0/30 because the header offset was added twice. The names now carry no coordinates. The model gets hand's control list and replies with a control id, as `c e2` or as a JSON tool call. Live Worker, Workers AI, 30 targets x 3 rounds (`../../maze/l24-aim-results.json`):
+
+| arm | hits | median ms a turn | mean ms a turn | output tokens |
+|---|---|---|---|---|
+| code only, no model | 90/90 | 113.6 | 106.0 | none |
+| granite-4.0-h-micro, compact | 90/90 | 743.2 | 924.0 | 4 |
+| granite-4.0-h-micro, JSON | 90/90 | 1243.2 | 1377.9 | 22 |
+| llama-3.1-8b, compact | 0/90 | 195.0 | 200.5 | 4 |
+| llama-3.1-8b, JSON | 90/90 | 258.6 | 276.6 | 22 |
+
+Compact commands cut granite's median turn by 40%. They broke llama-3.1-8b: it gave a valid id for the wrong control every time. A miss leaves the page unchanged and temperature is 0, so those 90 misses are one failure repeated, not 90 separate ones. Compact commands were not added to hand's planners.
+
+These runs read the accessibility tree. They are not comparable to the Aim Trainer times CMU reports for FlashCUA and Skydive, which work from screenshots on a different page. Most of the code-only time is Chrome delivering the click; the read itself took about 5 ms.
+
 ## Not measured
 
 cua-driver 0.85.1 (a tag with no GitHub release page when checked), browser-use 1.0.12, FlashCUA and Skydive.
