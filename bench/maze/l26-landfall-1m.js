@@ -321,7 +321,7 @@ function resetGame() {
   for (let i = 0; i < 4; i++) spawnFriendly();
   syncHud(); renderStrips();
 }
-document.getElementById('restartBtn').onclick = resetGame;
+document.getElementById('restartBtn').onclick = () => document.querySelector('.maps button[data-map="0"]').click();
 document.getElementById('resetSmall').onclick = resetGame;
 
 canvas.onpointerdown = (e) => {
@@ -441,6 +441,9 @@ function frame() {
         const targetMap = Math.min(3, Math.floor((lvl - 1) / 2));
         if (targetMap > mapIdx) {
           mapIdx = targetMap;
+          // Ships already in the air keep their pad if it still exists, else get one on the new map
+          const next = curMap().pads;
+          ships.forEach((o, k) => { if (!next.some((q) => q.id === o.pad)) { o.pad = next[k % next.length].id; o.path = []; } });
           document.querySelectorAll('.maps button').forEach((x, idx) => x.classList.toggle('active', idx === mapIdx));
         }
         const bp = project3D(pad.nx, pad.ny, 0);
@@ -464,7 +467,7 @@ function frame() {
     }
     if (dead.size) ships = ships.filter((_, i) => !dead.has(i));
     if (lives <= 0) { gameOver = true; document.getElementById('overStats').textContent = 'Lvl ' + lvl + ' · ' + landed + ' Landed · Score ' + score; document.getElementById('over').classList.add('show'); }
-    if (tick % 10 === 0) { syncHud(); renderStrips(); }
+    if (gameOver || tick % 10 === 0) { syncHud(); renderStrips(); }
   }
 
   // DRAW 3D PLANETARY STARPORT
