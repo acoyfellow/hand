@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-12-24T19:23:09.812Z",
+  "mode": "swarm (64-plane cap)",
+  "results": [
+    {
+      "arm": "1-hand-local",
+      "rounds": 1,
+      "maxWave": 1,
+      "maxActive": 4,
+      "maxLanded": 3,
+      "maxScore": 300,
+      "totalDrags": 15,
+      "totalMeters": 1,
+      "totalDiverts": 0
+    },
+    {
+      "arm": "10-hand-swarm",
+      "rounds": 1,
+      "maxWave": 2,
+      "maxActive": 4,
+      "maxLanded": 5,
+      "maxScore": 475,
+      "totalDrags": 31,
+      "totalMeters": 3,
+      "totalDiverts": 1
+    }
+  ],
+  "receiptSha256": "691fbb63cf40beeb1e18bc7ecbd5c80ddcea4778e7d51070abd3962cbcaffaed"
+}

@@ -71,9 +71,12 @@ const runways = () => [
 
 const _mode = new URLSearchParams(location.search).get('mode');
 const UPPER_BOUND = _mode === 'upperbound';
-const EXP_MODE = _mode === 'exponential';
+const SWARM_MODE = _mode === 'swarm';
+const EXP_MODE = _mode === 'exponential' || SWARM_MODE;
 let wave = 1, landed = 0, score = 0, lives = 3, collisions = 0, diverted = 0, peak = 0, gameOver = false;
 let nextId = 101, tick = 0, dragging = null, dragCursor = null;
+const dragsByPtr = new Map();
+const handCursors = new Map();
 let planes = [];
 let bursts = [];
 const storm = { x: 505, y: 337, r: 74, ang: 0 };
@@ -216,19 +219,36 @@ canvas.onpointerdown = (e) => {
   if (gameOver) return;
   const r = canvas.getBoundingClientRect();
   const mx = e.clientX - r.left, my = e.clientY - r.top;
-  dragging = planes.find((p) => Math.hypot(p.x - mx, p.y - my) < 44) || null;
-  if (dragging) { dragging.holding = false; dragging.path = [{ x: mx, y: my }]; } dragCursor = { x: mx, y: my };
+  const pid = e.pointerId || 1;
+  handCursors.set(pid, { x: mx, y: my, down: true, ts: performance.now() });
+  const hit = planes.find((p) => Math.hypot(p.x - mx, p.y - my) < 44) || null;
+  if (hit) {
+    dragging = hit;
+    dragsByPtr.set(pid, hit);
+    hit.holding = false;
+    hit.path = [{ x: mx, y: my }];
+  }
+  dragCursor = { x: mx, y: my };
 };
 canvas.onpointermove = (e) => {
-  if (!dragging || gameOver) return;
+  if (gameOver) return;
+  const pid = e.pointerId || 1;
+  const active = dragsByPtr.get(pid) || dragging;
   const r = canvas.getBoundingClientRect();
   const mx = e.clientX - r.left, my = e.clientY - r.top;
-  const last = dragging.path[dragging.path.length - 1];
+  if (handCursors.has(pid) || active) handCursors.set(pid, { x: mx, y: my, down: Boolean(active), ts: performance.now() });
+  if (!active) return;
+  const last = active.path[active.path.length - 1];
   if (!last || Math.hypot(mx - last.x, my - last.y) > 14) {
-    dragging.path.push({ x: mx, y: my }); dragCursor = { x: mx, y: my };
+    active.path.push({ x: mx, y: my }); dragCursor = { x: mx, y: my };
   }
 };
-window.onpointerup = () => { dragging = null; dragCursor = null; };
+window.onpointerup = (e) => {
+  const pid = (e && e.pointerId) || 1;
+  dragsByPtr.delete(pid);
+  if (handCursors.has(pid)) handCursors.get(pid).down = false;
+  if (dragsByPtr.size === 0) { dragging = null; dragCursor = null; }
+};
 
 function triggerHit(x, y, label) {
   collisions++;
@@ -382,6 +402,21 @@ function frame() {
   bursts = bursts.filter((b) => b.alpha > 0.05);
 
   if (tick % 4 === 0) { renderStrips(); syncHud(); }
+  
+  const nowC = performance.now();
+  const hCols = ['#38bdf8','#f43f5e','#34d399','#fbbf24','#a78bfa','#fb923c','#2dd4bf','#f472b6','#60a5fa','#a3e635'];
+  for (const [pid, hc] of handCursors.entries()) {
+    if (nowC - hc.ts > 2000) { handCursors.delete(pid); continue; }
+    const col = hCols[(pid - 1) % hCols.length];
+    ctx.save();
+    ctx.strokeStyle = col; ctx.fillStyle = col;
+    ctx.lineWidth = hc.down ? 2.5 : 1.5;
+    ctx.beginPath(); ctx.arc(hc.x, hc.y, hc.down ? 12 : 7, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = 'bold 11px ui-monospace,monospace';
+    ctx.fillText('H' + pid, hc.x + 14, hc.y + 4);
+    ctx.restore();
+  }
+
   requestAnimationFrame(frame);
 }
 
