@@ -243,6 +243,21 @@ export const COMPETITORS: readonly Competitor[] = [
     adapter: 'measured',
   },
   {
+    id: 'flashcua',
+    name: 'FlashCUA',
+    repo: 'Pranjal2041/flashcua',
+    url: 'https://cmu-l3.github.io/blog/2026/flashcua/',
+    layer: 'desktop',
+    sees: 'screenshots',
+    brain: 'big model every step',
+    platforms: ['macOS', 'Linux (X11)'],
+    ships: 'Python and Swift clients, patched vLLM server, custom CUDA kernels',
+    strength:
+      'Real-time loop on unmodified open vision models. CMU reports about 100 ms a turn and 219 ms per Aim Trainer target with Qwen4-35B-A3B, from sub-10-token click commands, speculative decoding, changed-region upload and overlapping turns.',
+    gap: 'Needs a rented B300-class GPU. CMU reports 75.8% on OSWorld-50 for the fast Qwen4 setup; its 87.6% result uses DeepSeek-V4.1-Flash on four B300s. No licence file. Not run by hand: every number here is CMU-reported.',
+    adapter: 'none',
+  },
+  {
     id: 'ui-tars',
     name: 'UI-TARS',
     repo: 'bytedance/UI-TARS-desktop',
@@ -329,6 +344,8 @@ export const COMPETITORS: readonly Competitor[] = [
 ];
 
 export const BENCHMARKS = [
+  { id: 'playwright-mcp-0088', name: 'Playwright MCP 0.0.88 vs 0.0.84 vs hand: reading a page', repo: 'microsoft/playwright-mcp', status: 'measured', note: 'Median of 20 reads. GitHub README: 0.0.88 46.2 ms, 0.0.84 51.3 ms, hand 62.6 ms. hand lab page: 33.1, 50.5, 39.5 ms. Maze L21: 3.8, 3.4, 4.7 ms. 0.0.88 is faster than hand on all three. It returns the whole page (88,034 characters on GitHub); hand returns only controls in view (3,463).' },
+  { id: 'cua-speedrun', name: 'CUA-Speedrun (OSWorld-50)', repo: 'Pranjal2041/flashcua', status: 'not started', note: 'Not run by hand. CMU-reported score, median and mean seconds a task: Skydive default 87.6%, 13.4, 20.7; Skydive fastest 88.3%, 7.98, 13.0; FlashCUA with DeepSeek-V4.1-Flash 87.6%, 7.83, 18.2; FlashCUA with Qwen4-35B-A3B 75.8%, 6.36, 16.1.' },
   { id: 'cua-driver-085', name: 'cua-driver 0.85.0 vs hand (live arm64 + Chrome CDP)', repo: 'trycua/cua', status: 'measured', note: 'Live cua-driver-rs-v0.85.0 binary (16.0 ms cold CLI, 52/55 MCP tools, daemon + telemetry on by default, raw CDP + run_steps, no built-in grounding/safety) vs hand (2.4 ms CDP attach, 7.7 ms pipelined outline on L21, 0.010 ms localRisk + resolve, zero daemon, zero telemetry, cloud or 100% offline local Clef/Clairic).' },
   { id: 'lab-5', name: 'hand lab-5: frontier models + clef-2 fan-out', repo: 'acoyfellow/hand', status: 'measured', note: 'Gemini 4 family, gpt-6.3-astra, Opus 5.5, GLM 5.3, DeepSeek V4.1 Flash and Kimi K3.1 Pro driving hand, agent-browser and Playwright MCP.' },
   { id: 'desk-4', name: 'hand desk-4: same model, different tool', repo: 'acoyfellow/hand', status: 'measured', note: '15 Mac tasks (8 web apps, 7 native) on five models, three tools, one macOS VM. 180 runs.' },

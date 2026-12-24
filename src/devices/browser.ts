@@ -157,7 +157,10 @@ const insideDialog = (cdp: Cdp, backendNodeId: number) =>
     () => false,
   );
 
+const NEAR_VIEW = `const nearView = (r) => r.bottom >= -200 && r.right >= -200 && r.top <= innerHeight + 200 && r.left <= innerWidth + 200;`;
+
 const CLICKABLE_SCAN = `(() => {
+  ${NEAR_VIEW}
   const native = 'a[href],button,input,select,textarea,[role],[contenteditable=""],[contenteditable=true]';
   return [...document.querySelectorAll('body *')].filter((el) => {
     if (el.closest(native)) return false;
@@ -165,7 +168,7 @@ const CLICKABLE_SCAN = `(() => {
     if (style.visibility === 'hidden' || style.display === 'none') return false;
     if (!(typeof el.onclick === 'function' || el.hasAttribute('onclick') || style.cursor === 'pointer')) return false;
     const r = el.getBoundingClientRect();
-    return r.width >= 4 && r.height >= 4;
+    return r.width >= 4 && r.height >= 4 && nearView(r);
   });
 })()`;
 
@@ -221,7 +224,14 @@ async function clickableNodes(cdp: Cdp): Promise<number[]> {
 
 async function listenerNodes(cdp: Cdp): Promise<number[]> {
   const queue = await cdp.send('Runtime.evaluate', {
-    expression: `[...document.querySelectorAll('body *')].filter((el) => !el.closest('a[href],button,input,select,textarea,[role]') && el.getBoundingClientRect().width >= 4)`,
+    expression: `(() => {
+      ${NEAR_VIEW}
+      return [...document.querySelectorAll('body *')].filter((el) => {
+        if (el.closest('a[href],button,input,select,textarea,[role]')) return false;
+        const r = el.getBoundingClientRect();
+        return r.width >= 4 && nearView(r);
+      });
+    })()`,
     returnByValue: false,
   });
   if (!queue.result?.objectId) return [];
@@ -237,7 +247,8 @@ const inView = (box: Box, viewport: { width: number; height: number }) =>
   box.w >= 2 && box.h >= 2 && box.x + box.w >= 0 && box.y + box.h >= 0 && box.x <= viewport.width && box.y <= viewport.height;
 
 export async function browserCandidates(cdp: Cdp, viewport: { width: number; height: number }): Promise<Candidate[]> {
-  await cdp.send('DOM.getDocument', { depth: -1 });
+  await cdp.send('DOM.getDocument', { depth: 0 });
+  const scans = Promise.all([clickableNodes(cdp).catch(() => []), listenerNodes(cdp).catch(() => [])]);
   const [{ nodes }, dialog] = await Promise.all([
     cdp.send('Accessibility.getFullAXTree'),
     evaluate(
@@ -268,7 +279,7 @@ export async function browserCandidates(cdp: Cdp, viewport: { width: number; hei
     seen.add(row.backendNodeId);
     found.push(row);
   }
-  const [clickable, listened] = await Promise.all([clickableNodes(cdp).catch(() => []), listenerNodes(cdp).catch(() => [])]);
+  const [clickable, listened] = await scans;
   const extra = [...new Set([...clickable, ...listened])].filter((backendNodeId) => !seen.has(backendNodeId));
   const extraRows = await pipelined(extra, async (backendNodeId) => {
     const box = await boxOf(cdp, backendNodeId);

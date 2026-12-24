@@ -1,68 +1,82 @@
-import { chromium } from "playwright";
-import { createHash } from "node:crypto";
-import { writeFileSync } from "node:fs";
-import { browserDevice } from "../../src/devices/browser.ts";
+import { createHash } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { browserDevice, type Cdp } from '../../src/devices/browser.ts';
 
-async function runArm(mode: "ril-granite" | "ril-8b" | "hand-ax-local") {
-  const browser = await chromium.launch({ headless: true, channel: "chrome", args: ["--headless=new"] });
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-  const page = await ctx.newPage();
-  await page.goto("https://maze.customer0.dev/l24", { waitUntil: "domcontentloaded", timeout: 20000 });
-  const cdp = await page.context().newCDPSession(page);
-  const dev = await browserDevice(cdp as any);
+const ORIGIN = process.env.HAND_MAZE_ORIGIN ?? 'https://maze.customer0.dev';
+const OUT = process.env.HAND_OUT ?? new URL('./l24-aim-results.json', import.meta.url).pathname;
+const TARGETS = 30;
+const ROUNDS = Number(process.env.HAND_REPEATS ?? 3);
+type Arm = { id: string; model?: 'granite' | '8b'; format?: 'ril' | 'json' };
+const ARMS: Arm[] = [
+  { id: 'code-only' },
+  { id: 'granite-ril', model: 'granite', format: 'ril' },
+  { id: 'granite-json', model: 'granite', format: 'json' },
+  { id: 'llama8b-ril', model: '8b', format: 'ril' },
+  { id: 'llama8b-json', model: '8b', format: 'json' },
+];
+const round = (n: number) => Number(n.toFixed(1));
+const mean = (v: number[]) => (v.length ? round(v.reduce((a, b) => a + b, 0) / v.length) : null);
+const median = (v: number[]) => (v.length ? round([...v].sort((a, b) => a - b)[Math.floor(v.length / 2)] as number) : null);
 
-  const reactions: number[] = [];
-  for (let i = 0; i < 30; i++) {
-    const t0 = performance.now();
-    if (mode === "hand-ax-local") {
-      // Pure local Hand AX resolve + CDP click (zero cloud RTT — measures Hand's native reaction floor!)
-      const cands = await dev.candidates();
-      const t = cands.find((c) => /^Target \d+/.test(c.name));
-      if (t) {
-        const b = (t as any).box ?? (t as any).bounds ?? t;
-        await dev.click({ x: Math.round((b.x ?? 0) + (b.w ?? b.width ?? 0) / 2), y: Math.round((b.y ?? 0) + (b.h ?? b.height ?? 0) / 2) });
+async function run(arm: Arm) {
+  const browser = await chromium.launch({ headless: true, channel: 'chrome' });
+  try {
+    const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
+    await page.goto(`${ORIGIN}/l24`, { waitUntil: 'domcontentloaded' });
+    const device = await browserDevice((await page.context().newCDPSession(page)) as unknown as Cdp);
+    const turnMs: number[] = [];
+    const tokens: number[] = [];
+    const edgeMs: number[] = [];
+    const errors: string[] = [];
+    for (let i = 0; i < TARGETS; i++) {
+      const start = performance.now();
+      const controls = await device.candidates();
+      let pick = controls.find((c) => /^Target \d+$/.test(c.name));
+      if (arm.model) {
+        const outline = controls.map((c) => `${c.id} ${c.role} "${c.name}"`).join('\n');
+        const response = await fetch(`${ORIGIN}/api/ril-aim`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ outline, model: arm.model, format: arm.format }),
+        });
+        const reply = (await response.json()) as { raw?: string; ref?: string | null; completionTokens?: number | null; edgeMs?: number; error?: string };
+        pick = controls.find((c) => c.id === reply.ref);
+        if (!pick) errors.push(String(reply.error ?? reply.raw).slice(0, 120));
+        if (typeof reply.completionTokens === 'number') tokens.push(reply.completionTokens);
+        if (typeof reply.edgeMs === 'number') edgeMs.push(reply.edgeMs);
       }
-    } else {
-      // Zero-pipelining LLM-in-the-loop using compact <10-token RIL syntax ("c <x> <y>")!
-      const outline = await page.evaluate(() => {
-        const el = document.getElementById("target");
-        const r = document.getElementById("arena")!.getBoundingClientRect();
-        return `${el?.getAttribute("aria-label") || ""} offsetY=${Math.round(r.top)}`;
-      });
-      const res = await fetch("https://maze.customer0.dev/api/ril-aim", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ outline, model: mode === "ril-8b" ? "8b" : "granite" }),
-      });
-      const d = (await res.json()) as any;
-      if (typeof d?.x === "number" && typeof d?.y === "number") {
-        await dev.click({ x: d.x, y: d.y + 46 });
-      }
+      if (pick) await device.click({ x: Math.round(pick.x + pick.w / 2), y: Math.round(pick.y + pick.h / 2) });
+      turnMs.push(performance.now() - start);
     }
-    reactions.push(Math.round(performance.now() - t0));
+    const hud = await page.evaluate(() => Object.fromEntries(['hits', 'mean', 'median', 'misses'].map((id) => [id, document.getElementById(id)?.textContent])));
+    return { hud, turnMs, tokens, edgeMs, errors };
+  } finally {
+    await browser.close();
   }
-
-  const hud = await page.evaluate(() => ({
-    hits: document.getElementById("hits")?.textContent,
-    mean: document.getElementById("mean")?.textContent,
-    median: document.getElementById("median")?.textContent,
-    misses: document.getElementById("misses")?.textContent,
-  }));
-  await browser.close();
-  const sorted = [...reactions].sort((a, b) => a - b);
-  return {
-    arm: mode,
-    hud,
-    clientMeanMs: Math.round(reactions.reduce((a, b) => a + b, 0) / reactions.length),
-    clientMedianMs: sorted[Math.floor(sorted.length / 2)],
-  };
 }
 
-const results = [
-  await runArm("hand-ax-local"),
-  await runArm("ril-granite"),
-];
-const sha = createHash("sha256").update(JSON.stringify(results)).digest("hex");
-writeFileSync("l24-aim-results.json", JSON.stringify({ generatedAt: new Date().toISOString(), results, receiptSha256: sha }, null, 2));
-console.log("L24_RESULTS:", JSON.stringify(results));
-console.log("SHA256:", sha);
+const collected = ARMS.map((arm) => ({ arm, runs: [] as Awaited<ReturnType<typeof run>>[] }));
+for (let i = 0; i < ROUNDS; i++) for (const entry of i % 2 ? [...collected].reverse() : collected) entry.runs.push(await run(entry.arm));
+const results = collected.map(({ arm, runs }) => ({
+  arm: arm.id,
+  hits: `${runs.reduce((sum, r) => sum + Number.parseInt(r.hud.hits ?? '0', 10), 0)} / ${TARGETS * ROUNDS}`,
+  turnMeanMs: mean(runs.flatMap((r) => r.turnMs)),
+  turnMedianMs: median(runs.flatMap((r) => r.turnMs)),
+  edgeMedianMs: median(runs.flatMap((r) => r.edgeMs)),
+  completionTokensMean: mean(runs.flatMap((r) => r.tokens)),
+  hud: runs.map((r) => r.hud),
+  errors: runs.flatMap((r) => r.errors).slice(0, 5),
+}));
+const body = {
+  generatedAt: new Date().toISOString(),
+  origin: ORIGIN,
+  targets: TARGETS,
+  rounds: ROUNDS,
+  perception: 'accessibility tree, not screenshots; not comparable to FlashCUA or Skydive Aim Trainer times',
+  results,
+};
+const receiptSha256 = createHash('sha256').update(JSON.stringify(body)).digest('hex');
+writeFileSync(OUT, `${JSON.stringify({ ...body, receiptSha256 }, null, 2)}\n`);
+for (const { hud, ...row } of results) console.log(JSON.stringify(row));
+console.log('sha256', receiptSha256);

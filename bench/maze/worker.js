@@ -720,24 +720,24 @@ export default {
         const outline = String(body?.outline || '');
         const model = body?.model === '8b' ? '@cf/meta/llama-3.1-8b-instruct-fast' : '@cf/ibm-granite/granite-4.0-h-micro';
         const t0 = performance.now();
-        // Compact <10-token RIL wire syntax (inspired by CMU FlashCUA): "c <x> <y>"
+        const json = body?.format === 'json';
         const out = await env.AI.run(model, {
           messages: [
-            { role: 'system', content: 'RIL cursor controller. Reply ONLY: c <x> <y> (max 6 tokens, no words).' },
+            {
+              role: 'system',
+              content: json
+                ? 'You control a cursor. Click the control named Target. Reply with only this JSON tool call, using the id of that control: {"name":"click","arguments":{"ref":"<id>","button":"left","click_count":1}}'
+                : 'You control a cursor. Click the control named Target. Reply with only: c <id>',
+            },
             { role: 'user', content: outline },
           ],
-          max_tokens: 10,
+          max_tokens: json ? 80 : 10,
           temperature: 0.0,
         });
-        const raw = String(out?.response || out?.choices?.[0]?.message?.content || '').trim();
-        const m = raw.match(/c\s+(\d+)\s+(\d+)/i) || raw.match(/(\d+)[,\s]+(\d+)/);
-        return Response.json({
-          ril: raw,
-          x: m ? Number(m[1]) : null,
-          y: m ? Number(m[2]) : null,
-          model,
-          edgeMs: Math.round(performance.now() - t0),
-        });
+        const text = out?.response ?? out?.choices?.[0]?.message?.content ?? '';
+        const raw = (typeof text === 'string' ? text : JSON.stringify(text)).trim();
+        const ref = json ? raw.match(/"ref"\s*:\s*"(e\d+)"/)?.[1] : raw.match(/^c\s+(e\d+)\b/i)?.[1];
+        return Response.json({ raw, ref: ref ?? null, model, format: json ? 'json' : 'ril', completionTokens: out?.usage?.completion_tokens ?? null, edgeMs: Math.round(performance.now() - t0) });
       } catch (e) {
         return Response.json({ error: String(e?.message || e) }, { status: 500 });
       }

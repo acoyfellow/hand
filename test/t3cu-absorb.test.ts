@@ -86,4 +86,32 @@ describe('pipelined browser outline', () => {
     expect(cands.map((c) => c.id)).toEqual(Array.from({ length: 10 }, (_, i) => `e${i + 1}`));
     expect(f.maxInFlight()).toBeGreaterThan(1);
   });
+
+  test('page scans drop elements far outside the view before any per-element round trip', async () => {
+    const expressions: string[] = [];
+    const cdp: Cdp = {
+      async send(method, params = {}) {
+        if (method === 'Accessibility.getFullAXTree') return { nodes: [] };
+        if (method !== 'Runtime.evaluate') return {};
+        if (params.returnByValue === false) expressions.push(String(params.expression));
+        return { result: { value: false } };
+      },
+    };
+    await browserCandidates(cdp, { width: 1280, height: 720 });
+    expect(expressions).toHaveLength(2);
+    const element = (top: number) => ({
+      closest: () => null,
+      onclick: () => {},
+      hasAttribute: () => false,
+      getBoundingClientRect: () => ({ top, bottom: top + 20, left: 0, right: 50, width: 50, height: 20 }),
+    });
+    const inside = element(100);
+    const justBelow = element(800);
+    const page = { querySelectorAll: () => [inside, justBelow, element(5000), element(-5000)] };
+    for (const expression of expressions) {
+      const scan = new Function('document', 'innerWidth', 'innerHeight', 'getComputedStyle', `return ${expression}`);
+      const kept = scan(page, 1280, 720, () => ({ visibility: 'visible', display: 'block', cursor: 'auto' }));
+      expect(kept).toEqual([inside, justBelow]);
+    }
+  });
 });

@@ -27,10 +27,10 @@ export const L24_HTML = `<!doctype html>
   <span class="stat">MEAN <b id="mean">—</b></span>
   <span class="stat">MEDIAN <b id="median">—</b></span>
   <span class="stat">MISSES <b id="misses">0</b></span>
-  <span class="bench">Refs: FlashCUA Qwen4-35B 219ms · OpenAI Skydive 504ms</span>
+  <span class="bench">Not comparable to screenshot agents: this page exposes its target to the accessibility tree. CMU-reported on Human Benchmark: FlashCUA 219ms, Skydive 504ms</span>
 </header>
 <main id="arena">
-  <button id="target" aria-label="Target 1" data-idx="1" data-x="0" data-y="0"></button>
+  <button id="target" aria-label="Target 1" data-idx="1"></button>
   <div id="done">
     <h1>30 / 30 TARGETS COMPLETE</h1>
     <div id="summary"></div>
@@ -54,10 +54,8 @@ function placeNext() {
   const y = Math.round(pad + rand() * Math.max(100, r.height - pad * 2));
   target.style.left = x + 'px';
   target.style.top = y + 'px';
-  target.setAttribute('aria-label', 'Target ' + (hits + 1) + ' (' + x + ',' + y + ')');
+  target.setAttribute('aria-label', 'Target ' + (hits + 1));
   target.setAttribute('data-idx', String(hits + 1));
-  target.setAttribute('data-x', String(x));
-  target.setAttribute('data-y', String(y));
   target.style.display = 'block';
   spawnedAt = performance.now();
 }
