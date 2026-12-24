@@ -1,0 +1,62 @@
+{
+  "generatedAt": "2026-12-24T19:43:08.016Z",
+  "page": "https://maze.customer0.dev/l21",
+  "rows": [
+    {
+      "arm": "before",
+      "reads": 6000,
+      "incomplete": 36,
+      "buttonsInIncomplete": [
+        3,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        3,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        4,
+        3,
+        4,
+        0,
+        3,
+        2,
+        3,
+        0,
+        2,
+        0,
+        3,
+        0,
+        2,
+        4,
+        6,
+        0,
+        2,
+        3,
+        3
+      ],
+      "medianMs": 3.79,
+      "p99Ms": 11.08,
+      "maxMs": 15.34
+    },
+    {
+      "arm": "after",
+      "reads": 6000,
+      "incomplete": 0,
+      "buttonsInIncomplete": [],
+      "medianMs": 3.92,
+      "p99Ms": 12.73,
+      "maxMs": 62.64
+    }
+  ],
+  "sha256": "33afcdcb7e57ed6a3c28f9cbddea7259ff888ac000078a4b5b96cda5ab15ee4d"
+}

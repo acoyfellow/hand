@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-12-24T19:36:42.629Z",
+  "origin": "https://maze.customer0.dev",
+  "targets": 30,
+  "rounds": 2,
+  "perception": "accessibility tree, not screenshots; not comparable to FlashCUA or Skydive Aim Trainer times",
+  "results": [
+    {
+      "arm": "granite-ril",
+      "hits": "60 / 60",
+      "turnMeanMs": 762.8,
+      "turnMedianMs": 726.4,
+      "edgeMedianMs": 626,
+      "completionTokensMean": 4,
+      "hud": [
+        {
+          "hits": "30 / 30",
+          "mean": "719ms",
+          "median": "696ms",
+          "misses": "0"
+        },
+        {
+          "hits": "30 / 30",
+          "mean": "819ms",
+          "median": "793ms",
+          "misses": "0"
+        }
+      ],
+      "firstOutline": "e1 clickable \"30 / 30 TARGETS COMPLETE PLAY AGAIN\"\ne2 button \"Target 1\"",
+      "errors": []
+    },
+    {
+      "arm": "llama8b-ril",
+      "hits": "0 / 60",
+      "turnMeanMs": 201.6,
+      "turnMedianMs": 193.9,
+      "edgeMedianMs": 89,
+      "completionTokensMean": 4,
+      "hud": [
+        {
+          "hits": "0 / 30",
+          "mean": "—",
+          "median": "—",
+          "misses": "30"
+        },
+        {
+          "hits": "0 / 30",
+          "mean": "—",
+          "median": "—",
+          "misses": "30"
+        }
+      ],
+      "firstOutline": "e1 clickable \"30 / 30 TARGETS COMPLETE PLAY AGAIN\"\ne2 button \"Target 1\"",
+      "errors": []
+    },
+    {
+      "arm": "llama8b-json",
+      "hits": "60 / 60",
+      "turnMeanMs": 271.2,
+      "turnMedianMs": 260.3,
+      "edgeMedianMs": 168,
+      "completionTokensMean": 22,
+      "hud": [
+        {
+          "hits": "30 / 30",
+          "mean": "270ms",
+          "median": "281ms",
+          "misses": "0"
+        },
+        {
+          "hits": "30 / 30",
+          "mean": "282ms",
+          "median": "259ms",
+          "misses": "0"
+        }
+      ],
+      "firstOutline": "e1 clickable \"30 / 30 TARGETS COMPLETE PLAY AGAIN\"\ne2 button \"Target 1\"",
+      "errors": []
+    }
+  ],
+  "receiptSha256": "f763964a86234f72075f792f749d681760eb77586dce970642d85cb734ce1a5f"
+}

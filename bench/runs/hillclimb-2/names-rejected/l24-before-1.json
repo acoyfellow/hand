@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-12-24T19:33:49.297Z",
+  "origin": "https://maze.customer0.dev",
+  "targets": 30,
+  "rounds": 2,
+  "perception": "accessibility tree, not screenshots; not comparable to FlashCUA or Skydive Aim Trainer times",
+  "results": [
+    {
+      "arm": "granite-ril",
+      "hits": "60 / 60",
+      "turnMeanMs": 784.1,
+      "turnMedianMs": 674.3,
+      "edgeMedianMs": 596,
+      "completionTokensMean": 4,
+      "hud": [
+        {
+          "hits": "30 / 30",
+          "mean": "769ms",
+          "median": "666ms",
+          "misses": "0"
+        },
+        {
+          "hits": "30 / 30",
+          "mean": "810ms",
+          "median": "690ms",
+          "misses": "0"
+        }
+      ],
+      "firstOutline": "e1 clickable \"30 / 30 TARGETS COMPLETE PLAY AGAIN\"\ne2 button \"Target 1\"",
+      "errors": []
+    },
+    {
+      "arm": "llama8b-ril",
+      "hits": "0 / 60",
+      "turnMeanMs": 196.9,
+      "turnMedianMs": 198.5,
+      "edgeMedianMs": 101,
+      "completionTokensMean": 4,
+      "hud": [
+        {
+          "hits": "0 / 30",
+          "mean": "—",
+          "median": "—",
+          "misses": "30"
+        },
+        {
+          "hits": "0 / 30",
+          "mean": "—",
+          "median": "—",
+          "misses": "30"
+        }
+      ],
+      "firstOutline": "e1 clickable \"30 / 30 TARGETS COMPLETE PLAY AGAIN\"\ne2 button \"Target 1\"",
+      "errors": []
+    },
+    {
+      "arm": "llama8b-json",
+      "hits": "60 / 60",
+      "turnMeanMs": 259.2,
+      "turnMedianMs": 256,
+      "edgeMedianMs": 155,
+      "completionTokensMean": 22,
+      "hud": [
+        {
+          "hits": "30 / 30",
+          "mean": "267ms",
+          "median": "282ms",
+          "misses": "0"
+        },
+        {
+          "hits": "30 / 30",
+          "mean": "266ms",
+          "median": "276ms",
+          "misses": "0"
+        }
+      ],
+      "firstOutline": "e1 clickable \"30 / 30 TARGETS COMPLETE PLAY AGAIN\"\ne2 button \"Target 1\"",
+      "errors": []
+    }
+  ],
+  "receiptSha256": "14a2201a1bfa1ec5907b93bbd606cefa60a3c20bb20838b0e2a2ef44539b0b6c"
+}

@@ -246,7 +246,25 @@ async function listenerNodes(cdp: Cdp): Promise<number[]> {
 const inView = (box: Box, viewport: { width: number; height: number }) =>
   box.w >= 2 && box.h >= 2 && box.x + box.w >= 0 && box.y + box.h >= 0 && box.x <= viewport.width && box.y <= viewport.height;
 
+const isGone = (cdp: Cdp, backendNodeId: number) =>
+  callOn(cdp, backendNodeId, 'function(){ return this.isConnected; }').then(
+    (connected) => connected === false,
+    () => true,
+  );
+
+const MAX_READS = 3;
+
 export async function browserCandidates(cdp: Cdp, viewport: { width: number; height: number }): Promise<Candidate[]> {
+  for (let read = 1; ; read++) {
+    const { candidates, unplaced } = await readCandidates(cdp, viewport);
+    if (read === MAX_READS || !unplaced.length) return candidates;
+    const gone = await pipelined(unplaced, (backendNodeId) => isGone(cdp, backendNodeId));
+    if (!gone.includes(true)) return candidates;
+  }
+}
+
+async function readCandidates(cdp: Cdp, viewport: { width: number; height: number }): Promise<{ candidates: Candidate[]; unplaced: number[] }> {
+  const unplaced: number[] = [];
   await cdp.send('DOM.getDocument', { depth: 0 });
   const scans = Promise.all([clickableNodes(cdp).catch(() => []), listenerNodes(cdp).catch(() => [])]);
   const [{ nodes }, dialog] = await Promise.all([
@@ -266,6 +284,7 @@ export async function browserCandidates(cdp: Cdp, viewport: { width: number; hei
     const backendNodeId = node.backendDOMNodeId as number;
     const role = node.role?.value as string;
     const box = await boxOf(cdp, backendNodeId);
+    if (!box) unplaced.push(backendNodeId);
     if (!box || !inView(box, viewport)) return undefined;
     let name = String(node.name?.value ?? '')
       .trim()
@@ -283,6 +302,7 @@ export async function browserCandidates(cdp: Cdp, viewport: { width: number; hei
   const extra = [...new Set([...clickable, ...listened])].filter((backendNodeId) => !seen.has(backendNodeId));
   const extraRows = await pipelined(extra, async (backendNodeId) => {
     const box = await boxOf(cdp, backendNodeId);
+    if (!box) unplaced.push(backendNodeId);
     if (!box || !inView(box, viewport)) return undefined;
     const name = String(await callOn(cdp, backendNodeId, SHAPE_NAME).catch(() => '')).slice(0, 80);
     return { id: '', role: 'clickable', name, backendNodeId, ...box } as Candidate;
@@ -308,7 +328,7 @@ export async function browserCandidates(cdp: Cdp, viewport: { width: number; hei
   const kept = found.filter((c) => !insideOther(c));
   const visible = modal ? (await Promise.all(kept.map(async (c) => ((await insideDialog(cdp, c.backendNodeId)) ? c : null)))).filter((c) => c !== null) : kept;
   visible.sort((a, b) => a.y - b.y || a.x - b.x);
-  return visible.map((c, i) => ({ ...c, id: `e${i + 1}` }));
+  return { candidates: visible.map((c, i) => ({ ...c, id: `e${i + 1}` })), unplaced };
 }
 
 export async function browserScreenshot(cdp: Cdp, clip?: Box, quality = 80): Promise<string> {

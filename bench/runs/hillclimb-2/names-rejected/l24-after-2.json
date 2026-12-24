@@ -1,0 +1,88 @@
+{
+  "generatedAt": "2026-12-24T19:38:23.829Z",
+  "origin": "https://maze.customer0.dev",
+  "targets": 30,
+  "rounds": 2,
+  "perception": "accessibility tree, not screenshots; not comparable to FlashCUA or Skydive Aim Trainer times",
+  "results": [
+    {
+      "arm": "granite-ril",
+      "hits": "60 / 60",
+      "turnMeanMs": 860.2,
+      "turnMedianMs": 750,
+      "edgeMedianMs": 666,
+      "completionTokensMean": 4,
+      "hud": [
+        {
+          "hits": "30 / 30",
+          "mean": "980ms",
+          "median": "864ms",
+          "misses": "0"
+        },
+        {
+          "hits": "30 / 30",
+          "mean": "751ms",
+          "median": "715ms",
+          "misses": "0"
+        }
+      ],
+      "firstOutline": "e1 clickable \"arena\"\ne2 button \"Target 1\"",
+      "errors": []
+    },
+    {
+      "arm": "llama8b-ril",
+      "hits": "2 / 60",
+      "turnMeanMs": 204.1,
+      "turnMedianMs": 206,
+      "edgeMedianMs": 90,
+      "completionTokensMean": 4,
+      "hud": [
+        {
+          "hits": "1 / 30",
+          "mean": "349ms",
+          "median": "349ms",
+          "misses": "29"
+        },
+        {
+          "hits": "1 / 30",
+          "mean": "428ms",
+          "median": "428ms",
+          "misses": "29"
+        }
+      ],
+      "firstOutline": "e1 clickable \"arena\"\ne2 button \"Target 1\"",
+      "errors": []
+    },
+    {
+      "arm": "llama8b-json",
+      "hits": "4 / 60",
+      "turnMeanMs": 514.8,
+      "turnMedianMs": 523.1,
+      "edgeMedianMs": 402,
+      "completionTokensMean": 77.1,
+      "hud": [
+        {
+          "hits": "1 / 30",
+          "mean": "374ms",
+          "median": "374ms",
+          "misses": "0"
+        },
+        {
+          "hits": "3 / 30",
+          "mean": "5052ms",
+          "median": "468ms",
+          "misses": "0"
+        }
+      ],
+      "firstOutline": "e1 clickable \"arena\"\ne2 button \"Target 1\"",
+      "errors": [
+        "I'm a text-based AI and do not have the capability to visually interact with controls. However, I can simulate a click o",
+        "I'm a text-based AI and do not have the capability to visually interact with controls. However, I can simulate a click o",
+        "I'm a text-based AI and do not have the capability to visually interact with controls. However, I can simulate a click o",
+        "I'm a text-based AI and do not have the capability to visually interact with controls. However, I can simulate a click o",
+        "I'm a text-based AI and do not have the capability to visually interact with controls. However, I can simulate a click o"
+      ]
+    }
+  ],
+  "receiptSha256": "c8e72cb604d7a8115d2ce40e63aa553e1e11c7748fddd71f3b8136825a17fad0"
+}

@@ -1,0 +1,216 @@
+{
+  "generatedAt": "2026-12-24T19:44:35.275Z",
+  "chrome": "159.0.8154.113",
+  "repeats": 40,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "rows": [
+    {
+      "url": "https://maze.customer0.dev/l21",
+      "scroll": 0,
+      "controls": 32,
+      "identical": "40/40",
+      "controlIdentical": "39/40",
+      "before": {
+        "median": 3.8,
+        "p95": 9.88,
+        "mean": 4.26
+      },
+      "after": {
+        "median": 3.86,
+        "p95": 10.57,
+        "mean": 4.2
+      }
+    },
+    {
+      "url": "https://maze.customer0.dev/l24",
+      "scroll": 0,
+      "controls": 2,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 1.26,
+        "p95": 2.79,
+        "mean": 1.55
+      },
+      "after": {
+        "median": 1.29,
+        "p95": 2.82,
+        "mean": 1.54
+      }
+    },
+    {
+      "url": "https://hand.coey.dev/",
+      "scroll": 0,
+      "controls": 10,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 15.95,
+        "p95": 23.9,
+        "mean": 17.79
+      },
+      "after": {
+        "median": 18.28,
+        "p95": 25.24,
+        "mean": 18.73
+      }
+    },
+    {
+      "url": "https://hand.coey.dev/",
+      "scroll": 1500,
+      "controls": 2,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 17.21,
+        "p95": 25.53,
+        "mean": 18.96
+      },
+      "after": {
+        "median": 17.86,
+        "p95": 25.48,
+        "mean": 19.32
+      }
+    },
+    {
+      "url": "https://hand.coey.dev/lab/",
+      "scroll": 0,
+      "controls": 7,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 41.52,
+        "p95": 50.12,
+        "mean": 42.03
+      },
+      "after": {
+        "median": 40.58,
+        "p95": 48.81,
+        "mean": 41.4
+      }
+    },
+    {
+      "url": "https://hand.coey.dev/lab/",
+      "scroll": 1500,
+      "controls": 1,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 39.63,
+        "p95": 45.66,
+        "mean": 40.2
+      },
+      "after": {
+        "median": 41.05,
+        "p95": 47.25,
+        "mean": 41.33
+      }
+    },
+    {
+      "url": "https://hand.coey.dev/maze/",
+      "scroll": 0,
+      "controls": 8,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 22.99,
+        "p95": 29.15,
+        "mean": 24.36
+      },
+      "after": {
+        "median": 23.47,
+        "p95": 31.3,
+        "mean": 25.22
+      }
+    },
+    {
+      "url": "https://hand.coey.dev/maze/",
+      "scroll": 1500,
+      "controls": 24,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 23.29,
+        "p95": 29.7,
+        "mean": 24.31
+      },
+      "after": {
+        "median": 23.78,
+        "p95": 29.18,
+        "mean": 24.73
+      }
+    },
+    {
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "scroll": 0,
+      "controls": 92,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 64.84,
+        "p95": 69.91,
+        "mean": 64.9
+      },
+      "after": {
+        "median": 63.95,
+        "p95": 68.84,
+        "mean": 64.7
+      }
+    },
+    {
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "scroll": 1500,
+      "controls": 15,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 58.45,
+        "p95": 63.88,
+        "mean": 59.2
+      },
+      "after": {
+        "median": 59.28,
+        "p95": 65.43,
+        "mean": 59.93
+      }
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML",
+      "scroll": 0,
+      "controls": 64,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 17.05,
+        "p95": 22.95,
+        "mean": 17.74
+      },
+      "after": {
+        "median": 17.47,
+        "p95": 24.02,
+        "mean": 18.39
+      }
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML",
+      "scroll": 1500,
+      "controls": 48,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 17.48,
+        "p95": 23.21,
+        "mean": 18.55
+      },
+      "after": {
+        "median": 18.05,
+        "p95": 23.73,
+        "mean": 18.88
+      }
+    }
+  ],
+  "sha256": "2d0e7c2e7a4fba60d0495b4c30333365fdde5b28bf9cae63fc12ffb4530d2e45"
+}

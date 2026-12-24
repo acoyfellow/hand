@@ -114,4 +114,43 @@ describe('pipelined browser outline', () => {
       expect(kept).toEqual([inside, justBelow]);
     }
   });
+
+  const rebuildingPage = (connected: boolean, rebuilds: number) => {
+    let reads = 0;
+    const cdp: Cdp = {
+      async send(method, params = {}) {
+        if (method === 'Accessibility.getFullAXTree') {
+          reads++;
+          return { nodes: [1, 2].map((n) => ({ backendDOMNodeId: reads * 10 + n, role: { value: 'button' }, name: { value: `Button ${n}` } })) };
+        }
+        if (method === 'DOM.getBoxModel') {
+          if (reads <= rebuilds && Number(params.backendNodeId) % 10 === 2) throw new Error('Could not compute box model.');
+          return { model: { border: [0, 0, 50, 0, 50, 20, 0, 20] } };
+        }
+        if (method === 'DOM.resolveNode') return { object: { objectId: 'node' } };
+        if (method === 'Runtime.callFunctionOn') return { result: { value: connected } };
+        return { result: { value: false } };
+      },
+    };
+    return { cdp, reads: () => reads };
+  };
+
+  test('a page that rebuilds during a read is read again instead of losing controls', async () => {
+    const page = rebuildingPage(false, 1);
+    const controls = await browserCandidates(page.cdp, { width: 1280, height: 720 });
+    expect(controls.map((c) => c.name)).toEqual(['Button 1', 'Button 2']);
+    expect(page.reads()).toBe(2);
+  });
+
+  test('a control that is on the page but has no box does not cause another read', async () => {
+    const page = rebuildingPage(true, 99);
+    expect(await browserCandidates(page.cdp, { width: 1280, height: 720 })).toHaveLength(1);
+    expect(page.reads()).toBe(1);
+  });
+
+  test('a page that never stops rebuilding is read at most three times', async () => {
+    const page = rebuildingPage(false, 99);
+    expect(await browserCandidates(page.cdp, { width: 1280, height: 720 })).toHaveLength(1);
+    expect(page.reads()).toBe(3);
+  });
 });

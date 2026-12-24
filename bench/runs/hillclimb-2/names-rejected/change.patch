@@ -1,0 +1,20 @@
+diff --git a/src/devices/browser.ts b/src/devices/browser.ts
+index 758d4c4..e8a8dd5 100644
+--- a/src/devices/browser.ts
++++ b/src/devices/browser.ts
+@@ -186,8 +186,13 @@ const NEAR_LABEL = `function(){
+ }`;
+ 
+ const SHAPE_NAME = `function(){
+-  const text = (this.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 60);
+-  const label = (this.getAttribute('title') || this.getAttribute('aria-label') || this.id || this.getAttribute('class') || '').trim();
++  const walker = document.createTreeWalker(this, NodeFilter.SHOW_TEXT);
++  let shown = '';
++  for (let node = walker.nextNode(); node && shown.length < 400; node = walker.nextNode())
++    if (node.parentElement.checkVisibility({ visibilityProperty: true })) shown += node.textContent;
++  const text = shown.trim().replace(/\\s+/g, ' ').slice(0, 60);
++  const svgTitle = [...this.children].find((el) => el.tagName.toLowerCase() === 'title')?.textContent;
++  const label = (this.getAttribute('title') || this.getAttribute('aria-label') || svgTitle || this.id || this.getAttribute('class') || '').trim();
+   if (text) return label && label !== text && text.length <= 3 ? label + ' ' + text : text;
+   const fill = this.getAttribute('fill');
+   const shape = ['circle', 'rect', 'polygon', 'path', 'ellipse', 'line'].includes(this.tagName.toLowerCase()) ? this.tagName.toLowerCase() : '';

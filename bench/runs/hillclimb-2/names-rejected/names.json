@@ -1,0 +1,271 @@
+{
+  "generatedAt": "2026-12-24T19:32:17.259Z",
+  "repeats": 20,
+  "rows": [
+    {
+      "url": "https://maze.customer0.dev/l02",
+      "controls": [
+        5,
+        5
+      ],
+      "renamed": [],
+      "removed": [],
+      "added": [],
+      "beforeMs": 2.3,
+      "afterMs": 2.3
+    },
+    {
+      "url": "https://maze.customer0.dev/l03",
+      "controls": [
+        66,
+        66
+      ],
+      "renamed": [],
+      "removed": [],
+      "added": [],
+      "beforeMs": 3.97,
+      "afterMs": 4.12
+    },
+    {
+      "url": "https://maze.customer0.dev/l04",
+      "controls": [
+        9,
+        9
+      ],
+      "renamed": [],
+      "removed": [],
+      "added": [],
+      "beforeMs": 3,
+      "afterMs": 3.13
+    },
+    {
+      "url": "https://maze.customer0.dev/l05",
+      "controls": [
+        11,
+        11
+      ],
+      "renamed": [],
+      "removed": [],
+      "added": [],
+      "beforeMs": 1.47,
+      "afterMs": 1.36
+    },
+    {
+      "url": "https://maze.customer0.dev/l06",
+      "controls": [
+        2,
+        2
+      ],
+      "renamed": [],
+      "removed": [],
+      "added": [],
+      "beforeMs": 1.31,
+      "afterMs": 1.18
+    },
+    {
+      "url": "https://maze.customer0.dev/l09",
+      "controls": [
+        8,
+        8
+      ],
+      "renamed": [],
+      "removed": [],
+      "added": [],
+      "beforeMs": 2.09,
+      "afterMs": 2.34
+    },
+    {
+      "url": "https://maze.customer0.dev/l12",
+      "controls": [
+        18,
+        18
+      ],
+      "renamed": [],
+      "removed": [],
+      "added": [],
+      "beforeMs": 2.59,
+      "afterMs": 2.44
+    },
+    {
+      "url": "https://maze.customer0.dev/l13",
+      "controls": [
+        5,
+        5
+      ],
+      "renamed": [],
+      "removed": [],
+      "added": [],
+      "beforeMs": 2.81,
+      "afterMs": 2.99
+    },
+    {
+      "url": "https://maze.customer0.dev/l14",
+      "controls": [
+        4,
+        4
+      ],
+      "renamed": [],
+      "removed": [],
+      "added": [],
+      "beforeMs": 3.18,
+      "afterMs": 3.19
+    },
+    {
+      "url": "https://maze.customer0.dev/l16",
+      "controls": [
+        4,
+        4
+      ],
+      "renamed": [],
+      "removed": [],
+      "added": [],
+      "beforeMs": 2.21,
+      "afterMs": 2.35
+    },
+    {
+      "url": "https://maze.customer0.dev/l17",
+      "controls": [
+        1,
+        1
+      ],
+      "renamed": [],
+      "removed": [],
+      "added": [],
+      "beforeMs": 2.4,
+      "afterMs": 2.09
+    },
+    {
+      "url": "https://maze.customer0.dev/l23",
+      "controls": [
+        6,
+        6
+      ],
+      "renamed": [],
+      "removed": [],
+      "added": [],
+      "beforeMs": 1.96,
+      "afterMs": 2.17
+    },
+    {
+      "url": "https://maze.customer0.dev/l24",
+      "controls": [
+        2,
+        2
+      ],
+      "renamed": [
+        {
+          "role": "clickable",
+          "before": "30 / 30 TARGETS COMPLETE PLAY AGAIN",
+          "after": "arena"
+        }
+      ],
+      "removed": [],
+      "added": [],
+      "beforeMs": 1.55,
+      "afterMs": 1.7
+    },
+    {
+      "url": "https://hand.coey.dev/",
+      "controls": [
+        10,
+        10
+      ],
+      "renamed": [],
+      "removed": [],
+      "added": [],
+      "beforeMs": 18.64,
+      "afterMs": 22.2
+    },
+    {
+      "url": "https://hand.coey.dev/lab/",
+      "controls": [
+        7,
+        7
+      ],
+      "renamed": [],
+      "removed": [],
+      "added": [],
+      "beforeMs": 39.59,
+      "afterMs": 39.68
+    },
+    {
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "controls": [
+        92,
+        90
+      ],
+      "renamed": [
+        {
+          "role": "clickable",
+          "before": "Navigation MenuSign inProductsPlatformGitHubRepository hosti",
+          "after": "Navigation MenuProductsDevelopersBusinessesResourcesPricingS"
+        },
+        {
+          "role": "clickable",
+          "before": ".azure-pipelines.azure-pipelineschore(docker): base the imag",
+          "after": ".azure-pipelineschore(docker): base the image on ubuntu:nobl"
+        },
+        {
+          "role": "clickable",
+          "before": ".claude/skills.claude/skillsdocs: say in AGENTS.md how this ",
+          "after": ".claude/skillsdocs: say in AGENTS.md how this repo depends o"
+        },
+        {
+          "role": "clickable",
+          "before": ".devcontainer.devcontainerfix: readme typo, update devcontai",
+          "after": ".devcontainerfix: readme typo, update devcontainer playwrigh"
+        },
+        {
+          "role": "clickable",
+          "before": ".github.githubchore(deps): bump actions/setup-node from 7.1.",
+          "after": ".githubchore(deps): bump actions/setup-node from 7.1.0 to 7."
+        },
+        {
+          "role": "clickable",
+          "before": "srcsrcchore: flatten repo to single-package layout (#1567)Ap",
+          "after": "srcchore: flatten repo to single-package layout (#1567)Apr 2"
+        },
+        {
+          "role": "clickable",
+          "before": "teststestschore: roll Playwright to 1.66.0-alpha-2026-12-10 ",
+          "after": "testschore: roll Playwright to 1.66.0-alpha-2026-12-10 (#189"
+        },
+        {
+          "role": "clickable",
+          "before": "utils/dockerutils/dockerdevops(docker): pass the Node.js ver",
+          "after": "utils/dockerdevops(docker): pass the Node.js version to the "
+        },
+        {
+          "role": "clickable",
+          "before": ".dockerignore.dockerignoredevops(docker): add .dockerignore ",
+          "after": ".dockerignoredevops(docker): add .dockerignore for the Docke"
+        },
+        {
+          "role": "clickable",
+          "before": ".gitignore.gitignorechore: monorepo (#1325)Jan 23, 2026",
+          "after": ".gitignorechore: monorepo (#1325)Jan 23, 2026"
+        }
+      ],
+      "removed": [
+        "clickable {\"payload\":{\"codeViewRepoRoute\":{\"path\":\"/\",\"refInfo\":{\"name",
+        "clickable playwright-mcpPublicNotificationsYou must be signed in to ch"
+      ],
+      "added": [],
+      "beforeMs": 62.92,
+      "afterMs": 61.07
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML",
+      "controls": [
+        64,
+        64
+      ],
+      "renamed": [],
+      "removed": [],
+      "added": [],
+      "beforeMs": 16.29,
+      "afterMs": 16.3
+    }
+  ],
+  "sha256": "12d5a0936839ca8f6c9a7cfc45b1f00b9eddcd4748d951fd637ec07dc4b5d7e8"
+}
