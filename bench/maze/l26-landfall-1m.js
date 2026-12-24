@@ -46,7 +46,8 @@ export const L26_HTML = `<!doctype html>
 <header>
   <span class="brand">L26 · LANDFALL 1M</span>
   <span class="hud">LVL <b id="lvl">1</b></span>
-  <span class="hud good">LANDED <b id="landed">0</b> / 1,000,000</span>
+  <span class="hud good">LANDED <b id="landed">0</b></span>
+  <span class="hud good">CAREER <b id="totalCareer">-</b> / 1,000,000</span>
   <span class="hud">PTS <b id="score">0</b></span>
   <span class="hud">ACTIVE <b id="active">0</b></span>
   <span class="hud turret">PDS <b id="pdsLvl">L1 · 48%</b></span>
@@ -73,7 +74,7 @@ export const L26_HTML = `<!doctype html>
       <div class="sRow"><b>AUTO-TURRET LEARNING CURVE</b><span id="pdsStats">0 kills · err 18°</span></div>
       <div class="bar"><div class="barFill" id="pdsBar" style="width:12%"></div></div>
       <div class="sRow"><b>FIREPOWER</b><span id="power"></span></div>
-      <div class="sRow" style="color:#94a3b8"><span id="wxHud">WX: 14KT · 2 STORMS</span><span id="totalCareer">CAREER: 0</span></div>
+      <div class="sRow" style="color:#94a3b8"><span id="wxHud">WX: 14KT · 2 STORMS</span><span>5 LANDED = +1 SHIELD</span></div>
     </div>
     <div class="sideHead">
       <span>DEEP-ORBIT TRAFFIC (FL500 → GND)</span>
@@ -148,7 +149,19 @@ const FRIENDLIES = [
 ];
 
 let mapIdx = 0, lvl = 1, landed = 0, score = 0, lives = 8, gameOver = false;
-let careerLanded = Number(localStorage.getItem('l26_career') || 0);
+// Career total lives on the server. sessionLanded only grows, and is re-sent until the server accepts it.
+const session = crypto.randomUUID(), CAREER_URL = '/api/l26/career';
+let serverTotal = null, sessionLanded = 0, sentLanded = 0;
+async function syncCareer() {
+  const n = sessionLanded;
+  try {
+    const r = await fetch(CAREER_URL, n > sentLanded ? { method: 'POST', body: JSON.stringify({ session, landed: n }) } : {});
+    if (r.ok) { serverTotal = (await r.json()).total; sentLanded = Math.max(sentLanded, n); }
+  } catch {}
+  setTimeout(syncCareer, 3000);
+}
+syncCareer();
+addEventListener('pagehide', () => { if (sessionLanded > sentLanded) navigator.sendBeacon(CAREER_URL, JSON.stringify({ session, landed: sessionLanded })); });
 let nextId = 301, tick = 0, spawnTimer = 0;
 let windX = 0.008, windY = 0.004, planetRot = 0;
 let ships = [], advs = [], beams = [], bursts = [];
@@ -277,7 +290,7 @@ function syncHud() {
   pw.textContent = 'US ' + ourPower().toFixed(2) + ' < THEM ' + theirPower().toFixed(2);
   pw.dataset.sent = hullSent; pw.dataset.dealt = turret.hits;
   document.getElementById('wxHud').textContent = 'WX: ' + Math.round(Math.hypot(windX, windY) * 1800) + 'KT · ' + storms.length + ' STORMS';
-  document.getElementById('totalCareer').textContent = 'CAREER: ' + careerLanded.toLocaleString();
+  document.getElementById('totalCareer').textContent = serverTotal === null ? '-' : (serverTotal + sessionLanded - sentLanded).toLocaleString();
 }
 
 function renderStrips() {
@@ -446,8 +459,12 @@ function frame() {
       // Touchdown on assigned pad at GND!
       const pad = pads.find((p) => p.id === s.pad) || pads[0];
       if (s.alt === 0 && Math.hypot(s.nx - pad.nx, s.ny - pad.ny) < 0.075) {
-        landed++; careerLanded++; score += s.pts;
-        localStorage.setItem('l26_career', String(careerLanded));
+        landed++; sessionLanded++; score += s.pts;
+        if (landed % 5 === 0 && lives > 0 && lives < 8) {
+          lives++;
+          const c = project3D(0, 0, 0);
+          bursts.push({ x: c.x, y: c.y, r: 8, alpha: 1, label: 'SHIELD +1', col: '#34d399' });
+        }
         lvl = 1 + Math.floor(landed / 8);
         // Auto-upgrade starport map as volume scales!
         const targetMap = Math.min(3, Math.floor((lvl - 1) / 2));

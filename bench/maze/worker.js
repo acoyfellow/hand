@@ -641,6 +641,23 @@ export class MazeDO extends DurableObject {
       return new Response(null, { status: 101, webSocket: client });
     }
 
+    // L26 career total. A page reports its own running count, so a repeated or late report never double counts.
+    // Counts come from the browser: growth is capped by elapsed time, but this is not proof against a forged client.
+    if (url.pathname === '/l26/career') {
+      const sql = this.ctx.storage.sql;
+      sql.exec('CREATE TABLE IF NOT EXISTS l26_sessions (id TEXT PRIMARY KEY, landed INTEGER NOT NULL, updated_ms INTEGER NOT NULL)');
+      if (request.method === 'POST') {
+        const body = await request.json().catch(() => null);
+        const id = String(body?.session ?? ''), n = body?.landed;
+        if (!/^[0-9a-f-]{36}$/.test(id) || !Number.isSafeInteger(n) || n < 0) return Response.json({ ok: false, error: 'bad report' }, { status: 400 });
+        const now = Date.now(), row = [...sql.exec('SELECT * FROM l26_sessions WHERE id = ?', id)][0];
+        const was = row?.landed ?? 0, limit = was + 20 + (row ? Math.floor((now - row.updated_ms) / 1000) * 3 : 0);
+        if (n > limit) return Response.json({ ok: false, error: 'too fast' }, { status: 429 });
+        if (!row || n > was) sql.exec('INSERT INTO l26_sessions VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET landed = excluded.landed, updated_ms = excluded.updated_ms', id, n, now);
+      }
+      return Response.json({ ok: true, total: [...sql.exec('SELECT COALESCE(SUM(landed), 0) AS t FROM l26_sessions')][0].t });
+    }
+
     if (request.method === "GET" && url.pathname === "/hydra-genomes") {
       const rows = [...this.ctx.storage.sql.exec("SELECT * FROM hydra_genomes ORDER BY gen DESC LIMIT 50")].map((r) => ({
         gen: r.gen, room: r.room, createdAt: r.created_at, fitness: r.fitness, mutationNote: r.mutation_note, genome: JSON.parse(r.genome_json),
@@ -825,6 +842,10 @@ export default {
     if (url.pathname === '/l26') return html(L26_HTML);
     if (url.pathname === '/l23') return html(L23_HTML);
     if (url.pathname === '/multi') return html(MULTI_HTML);
+    if (url.pathname === '/api/l26/career') {
+      const room = (url.searchParams.get('room') || 'main').slice(0, 24);
+      return env.MAZE_DO.get(env.MAZE_DO.idFromName('l26-career-' + room)).fetch(new Request('https://maze.internal/l26/career', request));
+    }
     if (url.pathname.startsWith('/api/room/')) {
       const room = (url.pathname.split('/')[3] || 'main').slice(0, 24);
       return env.MAZE_DO.get(env.MAZE_DO.idFromName('room-' + room)).fetch(request);
