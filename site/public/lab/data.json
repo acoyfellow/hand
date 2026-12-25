@@ -427,19 +427,18 @@
       "adapter": "none"
     },
     {
-      "id": "skyfall",
-      "name": "Skyfall",
-      "repo": "PycKamil/skyfall",
-      "url": "https://github.com/PycKamil/skyfall",
+      "id": "duplexone",
+      "name": "DuplexOne",
+      "url": "https://arxiv.org/abs/2612.40869",
       "layer": "desktop",
-      "sees": "mixed",
-      "brain": "small model picks",
+      "sees": "screenshots",
+      "brain": "own vision model",
       "platforms": [
-        "macOS"
+        "Linux (Ubuntu)"
       ],
-      "ships": "Menu bar app, Gemma 4 E2B on the Apple Neural Engine, on-device speech",
-      "strength": "Planning and screen reading run on the Mac and hosted models are refused. Asks before acting in an app.",
-      "gap": "Alpha, on nightly runtime builds. Needs Apple silicon, macOS 27 and a 3.2 GB model download. Not run by hand.",
+      "ships": "A paper. The authors say they plan to release the weights and their DuplexCUA-Ubuntu benchmark.",
+      "strength": "One 9.5B model listens, watches the screen, talks and clicks at the same time. The authors report 56.1% success on their own 834-episode Ubuntu benchmark.",
+      "gap": "Scored on a benchmark its authors built. Not run by hand.",
       "adapter": "none"
     },
     {
@@ -460,6 +459,13 @@
   ],
   "benchmarks": [
     {
+      "id": "outline-one-scan",
+      "name": "hand: one page scan instead of two calls per control",
+      "repo": "acoyfellow/hand",
+      "status": "measured",
+      "note": "hand now measures every control in one call. Median of 40 reads, before and after: GitHub README 37.9 to 20.5 ms, scrolled down 30.4 to 11.8 ms, MDN 9.9 to 6.8 ms, hand lab page 6.3 to 4.9 ms, maze L21 2.4 to 2.1 ms. Faster on 11 of 12 views; the scrolled maze page was level (15.8 to 15.7 ms). Same controls in all 480 paired reads."
+    },
+    {
       "id": "outline-near-view",
       "name": "hand: reading only the controls near the view",
       "repo": "acoyfellow/hand",
@@ -471,7 +477,7 @@
       "name": "Playwright MCP 0.0.88 vs hand: reading a page",
       "repo": "microsoft/playwright-mcp",
       "status": "measured",
-      "note": "Median of 30 reads, three runs. hand lab page: Playwright MCP 31.4 to 32.1 ms, hand 6.7 to 7.1 ms. GitHub README: 42.2 to 43.7 ms, hand 38.8 to 39.7 ms; in an earlier 20-read run hand was slower, 77.8 against 44.9 ms. Maze L21: 2.2 to 2.4 ms, hand 2.8 to 2.9 ms. Playwright MCP returns the whole page (about 88,000 characters on GitHub); hand returns only controls in view (3,458)."
+      "note": "Median of 30 reads, three runs. GitHub README: Playwright MCP 43.4 to 47.2 ms, hand 21.4 to 21.8 ms. hand lab page: 32.4 to 34.5 ms, hand 5.4 to 7.2 ms. Maze L21 is level: 2.3 to 2.5 ms, hand 2.2 to 2.4 ms. Playwright MCP returns the whole page (about 88,000 characters on GitHub); hand returns only controls in view (3,463)."
     },
     {
       "id": "l21-rebuild",
@@ -496,10 +502,10 @@
     },
     {
       "id": "cua-driver-086",
-      "name": "cua-driver 0.86.0 vs 0.85.0 vs hand: reading a page",
+      "name": "cua-driver 0.86.0 vs hand: reading a page",
       "repo": "trycua/cua",
       "status": "measured",
-      "note": "Visible Chrome on a 1-CPU Linux VM, median of 40 reads, two runs. Maze L21: 0.86.0 12.4 and 13.1 ms, hand 28.7 and 29.2 ms. hand lab page: 55.3 and 61.8 ms, hand 87.2 and 92.8 ms. GitHub README: 73.7 and 89.0 ms, hand 225.6 and 228.5 ms, but 0.86.0 listed 48 controls and hand 92. No clear page-read gain over 0.85.0. On an M4 Pro, list-tools fell from 17.7 to 11.5 ms. Its macOS desktop actions were not tested."
+      "note": "cua is faster on all three pages. Visible Chrome on a 1-CPU Linux VM, median of 40 reads, two runs. Maze L21: cua 13.6 and 13.6 ms, hand 18.4 and 17.6 ms. hand lab page: 64.5 and 57.0 ms, hand 90.0 and 82.7 ms. GitHub README: 74.4 and 68.1 ms, hand 110.2 and 109.5 ms (245.7 and 258.1 ms before this change), but cua listed 48 controls and hand 92. Page reads in 0.86.0 were no clear gain over 0.85.0. On an M4 Pro, list-tools fell from 17.7 to 11.5 ms. Its macOS desktop actions were not tested."
     },
     {
       "id": "skydive-arena",

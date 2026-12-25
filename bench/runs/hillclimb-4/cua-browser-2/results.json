@@ -1,0 +1,124 @@
+{
+  "generatedAt": "2026-12-25T07:48:16.203Z",
+  "repeats": 40,
+  "rows": [
+    {
+      "tool": "cua-driver 0.86.0",
+      "url": "https://maze.customer0.dev/l21",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 13.6,
+      "p95Ms": 26.1,
+      "firstReadChars": 3106,
+      "controlsListed": 32,
+      "unchangedReplies": 34
+    },
+    {
+      "tool": "hand before",
+      "url": "https://maze.customer0.dev/l21",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 28.9,
+      "p95Ms": 65.2,
+      "firstReadChars": 954,
+      "controlsListed": 32,
+      "unchangedReplies": 0
+    },
+    {
+      "tool": "hand",
+      "url": "https://maze.customer0.dev/l21",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 17.6,
+      "p95Ms": 65,
+      "firstReadChars": 954,
+      "controlsListed": 32,
+      "unchangedReplies": 0
+    },
+    {
+      "tool": "cua-driver 0.86.0",
+      "url": "https://hand.coey.dev/lab/",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 57,
+      "p95Ms": 121.1,
+      "firstReadChars": 1940,
+      "controlsListed": 7,
+      "unchangedReplies": 40
+    },
+    {
+      "tool": "hand before",
+      "url": "https://hand.coey.dev/lab/",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 100.7,
+      "p95Ms": 187.4,
+      "firstReadChars": 129,
+      "controlsListed": 7,
+      "unchangedReplies": 0
+    },
+    {
+      "tool": "hand",
+      "url": "https://hand.coey.dev/lab/",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 82.7,
+      "p95Ms": 175,
+      "firstReadChars": 129,
+      "controlsListed": 7,
+      "unchangedReplies": 0
+    },
+    {
+      "tool": "cua-driver 0.86.0",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 68.1,
+      "p95Ms": 137.1,
+      "firstReadChars": 6145,
+      "controlsListed": 48,
+      "unchangedReplies": 40
+    },
+    {
+      "tool": "hand before",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 258.1,
+      "p95Ms": 326.8,
+      "firstReadChars": 3463,
+      "controlsListed": 92,
+      "unchangedReplies": 0
+    },
+    {
+      "tool": "hand",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 109.5,
+      "p95Ms": 149.5,
+      "firstReadChars": 3463,
+      "controlsListed": 92,
+      "unchangedReplies": 0
+    }
+  ],
+  "sha256": "c9c53c6d13b4be04db0673dbf6f80944de65d4713bbfc73167ec4169ae32f66f"
+}

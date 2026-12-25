@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-12-25T07:43:48.166Z",
+  "repeats": 30,
+  "rows": [
+    {
+      "tool": "@playwright/mcp 0.0.88",
+      "url": "https://maze.customer0.dev/l21",
+      "scope": "whole page",
+      "medianMs": 2.5,
+      "chars": 4796,
+      "refs": 96
+    },
+    {
+      "tool": "@playwright/mcp 0.0.88",
+      "url": "https://hand.coey.dev/lab/",
+      "scope": "whole page",
+      "medianMs": 32.4,
+      "chars": 85510,
+      "refs": 1393
+    },
+    {
+      "tool": "@playwright/mcp 0.0.88",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "scope": "whole page",
+      "medianMs": 46.7,
+      "chars": 87940,
+      "refs": 1020
+    },
+    {
+      "tool": "hand outline (library call)",
+      "url": "https://maze.customer0.dev/l21",
+      "scope": "controls in view",
+      "medianMs": 2.4,
+      "chars": 954,
+      "refs": 32
+    },
+    {
+      "tool": "hand outline (library call)",
+      "url": "https://hand.coey.dev/lab/",
+      "scope": "controls in view",
+      "medianMs": 6,
+      "chars": 129,
+      "refs": 7
+    },
+    {
+      "tool": "hand outline (library call)",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "scope": "controls in view",
+      "medianMs": 21.4,
+      "chars": 3463,
+      "refs": 92
+    }
+  ],
+  "sha256": "aa9a16e3c1fba3e0d13f4accef0d471f73ab040f144bbebd0292d007577c9bee"
+}
