@@ -62,6 +62,14 @@ const fixtures: Record<string, string> = {
   'css carousel, left button only':
     '<style>ul{display:flex;overflow:auto;width:300px}li{min-width:300px;height:80px}ul::scroll-button(left){content:"<" / "Back"}</style><ul><li>1<li>2<li>3</ul>',
   'click listeners': `<div id=a>Direct</div><div id=b>Mouse</div><section id=c><button>Inner</button><p>Para</p></section>${script("a.addEventListener('click',()=>{});b.addEventListener('pointerdown',()=>{});c.addEventListener('click',()=>{});document.body.addEventListener('click',()=>{})")}`,
+  'click listeners when the page defines getEventListeners': `<div id=a>Direct</div><div id=b>Quiet</div>${script("window.getEventListeners=()=>({});a.addEventListener('click',()=>{})")}`,
+  'listener inside an editable area': `<div contenteditable><p id=a>Inside</p></div>${script("a.addEventListener('click',()=>{})")}`,
+  'click listener on an svg shape': `<svg width=80 height=80 viewBox="0 0 40 40"><circle id=a cx=20 cy=20 r=10 fill=red stroke=black stroke-width=4 /></svg>${script("a.addEventListener('click',()=>{})")}`,
+  'click listener on a thick svg line': `<svg width=80 height=80><line id=a x1=40 y1=5 x2=40 y2=70 stroke=black stroke-width=12 /></svg>${script("a.addEventListener('click',()=>{})")}`,
+  'zoomed controls': '<div style=zoom:1.5><button>Zoomed</button><a href=#a>Zoomed link that is long</a></div>',
+  'controls in columns':
+    '<div style="columns:3;width:400px"><a href=#a>A link long enough to break across two columns of this narrow box, or so</a><p>x<p>y</div>',
+  '3d transform': '<div style=perspective:300px><button style="transform:rotateY(50deg);width:200px">Turned</button></div>',
   'listener on a hidden element': `<div id=a style=display:none>Hidden</div><div id=b onclick=1>Shown</div>${script("a.addEventListener('click',()=>{})")}`,
   'transformed controls': '<button style="transform:rotate(30deg) scale(1.5);margin:60px">Turned</button><button style="transform:scale(0)">Gone</button>',
   'scrolled container': '<div style="height:100px;overflow:auto"><div style=height:400px></div><button>Below fold</button></div><button>Out</button>',

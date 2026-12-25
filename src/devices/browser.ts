@@ -157,27 +157,35 @@ const insideDialog = (cdp: Cdp, backendNodeId: number) =>
     () => false,
   );
 
-const NEAR_VIEW = `const nearView = (r) => r.bottom >= -200 && r.right >= -200 && r.top <= innerHeight + 200 && r.left <= innerWidth + 200;`;
+const NEAR_VIEW = `const nearView = (r) => r.bottom >= -32 && r.right >= -32 && r.top <= innerHeight + 32 && r.left <= innerWidth + 32;`;
 
-const CLICKABLE_SCAN = `(() => {
+const PAGE_SCAN = `(() => {
   ${NEAR_VIEW}
-  const native = 'a[href],button,input,select,textarea,[role],[contenteditable=""],[contenteditable=true]';
-  return [...document.querySelectorAll('body *')].filter((el) => {
-    if (el.closest(native)) return false;
-    const style = getComputedStyle(el);
-    if (style.visibility === 'hidden' || style.display === 'none') return false;
-    if (!(typeof el.onclick === 'function' || el.hasAttribute('onclick') || style.cursor === 'pointer')) return false;
-    const r = el.getBoundingClientRect();
-    return r.width >= 4 && r.height >= 4 && nearView(r);
-  });
-})()`;
-
-const CONTROL_SCAN = `(() => {
-  ${NEAR_VIEW}
+  const clickEvents = ${JSON.stringify([...CLICK_EVENTS])};
   const control = 'a,button,input,select,textarea,option,summary,[role],[tabindex],[contenteditable]';
   const hidden = 'area,video[controls],audio[controls],input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=week]';
+  const native = 'a[href],button,input,select,textarea,[role]';
+  const editable = '[contenteditable=""],[contenteditable=true]';
+  // Chrome's own helper, not a page function of the same name.
+  const listenersOf = typeof getEventListeners === 'function' && Function.prototype.toString.call(getEventListeners) === 'function getEventListeners() { [native code] }' ? getEventListeners : undefined;
   const found = [];
+  found.clickable = [];
+  found.listening = [];
+  found.unchecked = [];
   found.size = 0;
+  found.modal = [...document.querySelectorAll('[role=dialog]')].some((el) => { const st = getComputedStyle(el); const r = el.getBoundingClientRect(); return st.display !== 'none' && st.visibility !== 'hidden' && r.width > 0 && r.height > 0; });
+  const looksClickable = (el, r) => {
+    if (r.width < 4 || r.height < 4 || el.closest(editable)) return false;
+    const style = getComputedStyle(el);
+    if (style.visibility === 'hidden' || style.display === 'none') return false;
+    return typeof el.onclick === 'function' || el.hasAttribute('onclick') || style.cursor === 'pointer';
+  };
+  const checkClickable = (el, r) => {
+    if ((r.width < 4 && !(el instanceof SVGElement)) || !document.body?.contains(el) || el === document.body || el.closest(native)) return;
+    if (looksClickable(el, r)) found.clickable.push(el);
+    else if (!listenersOf) found.unchecked.push(el);
+    else if (Object.keys(listenersOf(el)).some((type) => clickEvents.includes(type))) found.listening.push(el);
+  };
   found.wholeTree = document.designMode === 'on';
   const measure = (root) => {
     found.size += root.querySelectorAll('*').length;
@@ -199,6 +207,7 @@ const CONTROL_SCAN = `(() => {
       if (el.shadowRoot) visit(el.shadowRoot);
       const r = el.getBoundingClientRect();
       if (!nearView(r)) { if (el.localName === 'area') found.wholeTree = true; continue; }
+      if (root === document) checkClickable(el, r);
       if (el.matches(hidden)) found.wholeTree = true;
       if ((custom || el.matches(control)) && el.getClientRects().length) found.push(el);
       if ((el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight) && !/^(none|normal)?$/.test(getComputedStyle(el, '::scroll-button(right)').content + getComputedStyle(el, '::scroll-marker-group').content.replace(/none|normal/g, ''))) found.wholeTree = true;
@@ -230,8 +239,14 @@ const SHAPE_NAME = `function(){
   return [label, shape, fill && fill !== 'none' ? fill : ''].filter(Boolean).join(' ') || this.tagName.toLowerCase();
 }`;
 
-const LISTENER_NAME = `function(){
-  return this.closest('a[href],button,input,select,textarea,[role]') || this === document.body ? null : (${SHAPE_NAME}).call(this);
+const MEASURE = `function(...extras){
+  // Strokes and content split over lines or columns have a box only Chrome can give.
+  const box = (el) => { if (el instanceof SVGElement || el.getClientRects().length > 1) return null; const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+  return {
+    attached: [...this, ...extras].every((el) => el.isConnected),
+    controls: [...this].map(box),
+    extras: extras.map((el) => ({ name: (${SHAPE_NAME}).call(el), box: box(el) })),
+  };
 }`;
 
 const PIPELINE = 64;
@@ -242,34 +257,25 @@ async function pipelined<T, R>(items: readonly T[], fn: (item: T) => Promise<R>)
   return out;
 }
 
-const elementObjects = async (cdp: Cdp, arrayId: string): Promise<string[]> => {
-  const { result } = await cdp.send('Runtime.getProperties', { objectId: arrayId, ownProperties: true });
-  return (result as { name: string; value?: { objectId?: string } }[])
-    .filter((property) => /^\d+$/.test(property.name) && property.value?.objectId)
-    .map((property) => property.value?.objectId as string);
-};
+interface RemoteProperty {
+  readonly name: string;
+  readonly value?: { readonly value?: unknown; readonly objectId?: string };
+}
+
+const propertiesOf = async (cdp: Cdp, objectId: string): Promise<RemoteProperty[]> =>
+  (await cdp.send('Runtime.getProperties', { objectId, ownProperties: true })).result;
+
+const elementsIn = (properties: RemoteProperty[]): string[] =>
+  properties.filter((property) => /^\d+$/.test(property.name) && property.value?.objectId).map((property) => property.value?.objectId as string);
 
 const backendIdOf = async (cdp: Cdp, objectId: string): Promise<number | undefined> => {
   const { node } = await cdp.send('DOM.describeNode', { objectId });
   return node?.backendNodeId || undefined;
 };
 
-async function clickableNodes(cdp: Cdp): Promise<number[]> {
-  const listed = await cdp.send('Runtime.evaluate', { expression: CLICKABLE_SCAN, returnByValue: false });
-  const arrayId = listed.result?.objectId;
-  if (!arrayId) return [];
-  const ids = await pipelined(await elementObjects(cdp, arrayId), (objectId) => backendIdOf(cdp, objectId));
-  return ids.filter((id): id is number => id !== undefined);
-}
-
-async function listenerNodes(cdp: Cdp): Promise<number[]> {
-  const { result } = await cdp.send('Runtime.evaluate', { expression: 'document.body', returnByValue: false });
-  if (!result?.objectId) return [];
-  const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId: result.objectId, depth: -1 });
-  const ids = (listeners as { type: string; backendNodeId?: number }[])
-    .filter((l) => CLICK_EVENTS.has(l.type) && l.backendNodeId)
-    .map((l) => l.backendNodeId as number);
-  return [...new Set(ids)];
+async function hasClickListener(cdp: Cdp, objectId: string): Promise<boolean> {
+  const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId, depth: 0 });
+  return (listeners as { type: string }[]).some((listener) => CLICK_EVENTS.has(listener.type));
 }
 
 interface AxNode {
@@ -279,42 +285,61 @@ interface AxNode {
   readonly name?: { readonly value?: unknown };
 }
 
-// This search also walks closed shadow roots, which page scripts cannot see. A count that differs from CONTROL_SCAN's means the scan missed something.
+// This search also walks closed shadow roots, which page scripts cannot see. A count that differs from PAGE_SCAN's means the scan missed something.
 async function nodeCount(cdp: Cdp): Promise<number> {
   const { searchId, resultCount } = await cdp.send('DOM.performSearch', { query: '<' });
   await cdp.send('DOM.discardSearchResults', { searchId });
   return resultCount;
 }
 
-async function controlNodes(cdp: Cdp): Promise<{ nodes: AxNode[]; lost: boolean }> {
-  const wholeTree = async () => ({ nodes: (await cdp.send('Accessibility.getFullAXTree')).nodes as AxNode[], lost: false });
+interface PageScan {
+  readonly arrayId?: string;
+  /** Undefined when the scan cannot be trusted to have seen every control. */
+  readonly controls?: string[];
+  readonly extras: string[];
+  readonly modal: boolean;
+}
+
+async function scanPage(cdp: Cdp): Promise<PageScan> {
   const searched = nodeCount(cdp).catch(() => -1);
-  const listed = await cdp.send('Runtime.evaluate', { expression: CONTROL_SCAN, returnByValue: false });
-  if (!listed.result?.objectId) return wholeTree();
-  const { result } = await cdp.send('Runtime.getProperties', { objectId: listed.result.objectId, ownProperties: true });
-  const properties = result as { name: string; value?: { value?: unknown; objectId?: string } }[];
+  const listed = await cdp.send('Runtime.evaluate', { expression: PAGE_SCAN, returnByValue: false, includeCommandLineAPI: true });
+  const arrayId = listed.result?.objectId as string | undefined;
+  if (!arrayId) return { extras: [], modal: false };
+  const properties = await propertiesOf(cdp, arrayId);
   const named = (name: string) => properties.find((property) => property.name === name)?.value;
-  if (named('wholeTree')?.value !== false) return wholeTree();
-  if (named('size')?.value !== (await searched)) return wholeTree();
-  const objects = properties
-    .filter((property) => /^\d+$/.test(property.name) && property.value?.objectId)
-    .map((property) => property.value?.objectId as string);
-  const read = pipelined(
-    objects,
-    async (objectId) => ((await cdp.send('Accessibility.getPartialAXTree', { objectId, fetchRelatives: false })).nodes as AxNode[])[0],
-  );
-  try {
-    const nodes = (await read).filter((node) => node !== undefined);
-    // Chrome describes a removed element as ignored instead of failing, so ask the page whether all of them are still there.
-    const { result: attached } = await cdp.send('Runtime.callFunctionOn', {
-      objectId: listed.result.objectId,
-      functionDeclaration: 'function(){ return this.every((el) => el.isConnected); }',
-      returnByValue: true,
-    });
-    return { nodes, lost: attached?.value !== true };
-  } catch {
-    return { nodes: [], lost: true };
-  }
+  const list = async (name: string) => {
+    const objectId = named(name)?.objectId;
+    return objectId ? elementsIn(await propertiesOf(cdp, objectId)) : [];
+  };
+  const [clickable, listening, unchecked, count] = await Promise.all([list('clickable'), list('listening'), list('unchecked'), searched]);
+  const checked = await pipelined(unchecked, async (objectId) => ((await hasClickListener(cdp, objectId)) ? objectId : undefined));
+  const complete = named('wholeTree')?.value === false && named('size')?.value === count;
+  return {
+    arrayId,
+    controls: complete ? elementsIn(properties) : undefined,
+    extras: [...clickable, ...listening, ...checked.filter((objectId) => objectId !== undefined)],
+    modal: named('modal')?.value === true,
+  };
+}
+
+interface Measured {
+  readonly attached: boolean;
+  /** A null box has to be asked for with boxOf. */
+  readonly controls: (Box | null)[];
+  readonly extras: { readonly name: string; readonly box: Box | null }[];
+}
+
+const NOTHING_MEASURED: Measured = { attached: true, controls: [], extras: [] };
+
+async function measure(cdp: Cdp, { arrayId, extras }: PageScan): Promise<Measured> {
+  if (!arrayId) return NOTHING_MEASURED;
+  const { result } = await cdp.send('Runtime.callFunctionOn', {
+    objectId: arrayId,
+    functionDeclaration: MEASURE,
+    arguments: extras.map((objectId) => ({ objectId })),
+    returnByValue: true,
+  });
+  return result.value;
 }
 
 const inView = (box: Box, viewport: { width: number; height: number }) =>
@@ -330,7 +355,7 @@ const MAX_READS = 3;
 
 export async function browserCandidates(cdp: Cdp, viewport: { width: number; height: number }): Promise<Candidate[]> {
   for (let read = 1; ; read++) {
-    const { candidates, unplaced, lost } = await readCandidates(cdp, viewport);
+    const { candidates, unplaced, lost } = await readCandidates(cdp, viewport, read === MAX_READS);
     if (read === MAX_READS) return candidates;
     if (lost) continue;
     if (!unplaced.length) return candidates;
@@ -339,55 +364,59 @@ export async function browserCandidates(cdp: Cdp, viewport: { width: number; hei
   }
 }
 
-async function readCandidates(cdp: Cdp, viewport: { width: number; height: number }): Promise<{ candidates: Candidate[]; unplaced: number[]; lost: boolean }> {
+interface PageRead {
+  readonly candidates: Candidate[];
+  readonly unplaced: number[];
+  readonly lost: boolean;
+}
+
+async function readCandidates(cdp: Cdp, viewport: { width: number; height: number }, wholeTree: boolean): Promise<PageRead> {
   const unplaced: number[] = [];
-  await cdp.send('DOM.getDocument', { depth: 0 });
-  const scans = Promise.all([clickableNodes(cdp).catch(() => []), listenerNodes(cdp).catch(() => [])]);
-  const [controls, dialog] = await Promise.all([
-    controlNodes(cdp),
-    evaluate(
-      cdp,
-      '[...document.querySelectorAll("[role=dialog]")].some((el) => { const st = getComputedStyle(el); const r = el.getBoundingClientRect(); return st.display !== "none" && st.visibility !== "hidden" && r.width > 0 && r.height > 0; })',
-    ),
-  ]);
-  const modal = dialog === true;
+  const [, scan] = await Promise.all([cdp.send('DOM.getDocument', { depth: 0 }), scanPage(cdp)]);
+  const controls = wholeTree ? undefined : scan.controls;
+  const axNode = async (objectId: string) =>
+    (await cdp.send('Accessibility.getPartialAXTree', { objectId, fetchRelatives: false })).nodes[0] as AxNode | undefined;
+  const readScanned = async () => {
+    const [nodes, extraIds] = await Promise.all([
+      controls ? pipelined(controls, axNode) : cdp.send('Accessibility.getFullAXTree').then((tree) => tree.nodes as AxNode[]),
+      pipelined(scan.extras, (objectId) => backendIdOf(cdp, objectId)),
+    ]);
+    return { nodes, extraIds, measured: await measure(cdp, scan) };
+  };
+  const readTree = async () => ({ nodes: (await cdp.send('Accessibility.getFullAXTree')).nodes as AxNode[], extraIds: [], measured: NOTHING_MEASURED });
+  const read = await readScanned().catch(() => (wholeTree ? readTree() : undefined));
+  // Chrome describes a removed element as ignored instead of failing, so the page is asked whether all of them are still there.
+  if (!read || (!read.measured.attached && !wholeTree)) return { candidates: [], unplaced, lost: true };
+  const { nodes, extraIds, measured } = read;
   const found: Candidate[] = [];
   const seen = new Set<number>();
-  const axNodes = controls.nodes.filter((node) => !node.ignored && node.backendDOMNodeId && INTERACTIVE.has(node.role?.value as string));
-  const axRows = await pipelined(axNodes, async (node) => {
-    const backendNodeId = node.backendDOMNodeId as number;
-    const role = node.role?.value as string;
-    const box = await boxOf(cdp, backendNodeId);
+  const axNodes = nodes
+    .map((node, i) => ({ node, box: controls ? measured.controls[i] : undefined }))
+    .filter(({ node }) => node && !node.ignored && node.backendDOMNodeId && INTERACTIVE.has(node.role?.value as string));
+  const axRows = await pipelined(axNodes, async ({ node, box: known }) => {
+    const backendNodeId = node?.backendDOMNodeId as number;
+    const role = node?.role?.value as string;
+    const box = known ?? (await boxOf(cdp, backendNodeId));
     if (!box) unplaced.push(backendNodeId);
     if (!box || !inView(box, viewport)) return undefined;
-    let name = String(node.name?.value ?? '')
+    let name = String(node?.name?.value ?? '')
       .trim()
       .slice(0, 80);
     if (!name && (role === 'textbox' || role === 'searchbox' || role === 'combobox' || role === 'spinbutton'))
       name = String(await callOn(cdp, backendNodeId, NEAR_LABEL).catch(() => '')).slice(0, 80);
     return { id: '', role, name, backendNodeId, ...box } as Candidate;
   });
-  for (const row of axRows) {
-    if (!row || seen.has(row.backendNodeId)) continue;
-    seen.add(row.backendNodeId);
-    found.push(row);
-  }
-  const [clickable, listened] = await scans;
-  const pointed = new Set(clickable);
-  const extra = [...new Set([...clickable, ...listened])].filter((backendNodeId) => !seen.has(backendNodeId));
-  const boxless: number[] = [];
-  const extraRows = await pipelined(extra, async (backendNodeId) => {
-    const listenerOnly = !pointed.has(backendNodeId);
-    const box = await boxOf(cdp, backendNodeId);
-    if (!box) (listenerOnly ? boxless : unplaced).push(backendNodeId);
-    if (!box || !inView(box, viewport) || (listenerOnly && box.w < 4)) return undefined;
-    const name = await callOn(cdp, backendNodeId, listenerOnly ? LISTENER_NAME : SHAPE_NAME).catch(() => '');
-    if (name === null) return undefined;
-    return { id: '', role: 'clickable', name: String(name).slice(0, 80), backendNodeId, ...box } as Candidate;
-  });
-  const stillListening = boxless.length ? new Set(await listenerNodes(cdp).catch(() => [])) : undefined;
-  const lost = controls.lost || boxless.some((backendNodeId) => !stillListening?.has(backendNodeId));
-  for (const row of extraRows) {
+  const extraRows = await pipelined(
+    measured.extras.map((extra, i) => ({ ...extra, backendNodeId: extraIds[i] })),
+    async ({ name, box: known, backendNodeId }) => {
+      if (!backendNodeId) return undefined;
+      const box = known ?? (await boxOf(cdp, backendNodeId));
+      if (!box) unplaced.push(backendNodeId);
+      if (!box || !inView(box, viewport) || box.w < 4) return undefined;
+      return { id: '', role: 'clickable', name: name.slice(0, 80), backendNodeId, ...box } as Candidate;
+    },
+  );
+  for (const row of [...axRows, ...extraRows]) {
     if (!row || seen.has(row.backendNodeId)) continue;
     seen.add(row.backendNodeId);
     found.push(row);
@@ -406,9 +435,11 @@ async function readCandidates(cdp: Cdp, viewport: { width: number; height: numbe
           other !== c && other.role !== 'clickable' && other.x <= c.x && other.y <= c.y && other.x + other.w >= c.x + c.w && other.y + other.h >= c.y + c.h,
       ));
   const kept = found.filter((c) => !insideOther(c));
-  const visible = modal ? (await Promise.all(kept.map(async (c) => ((await insideDialog(cdp, c.backendNodeId)) ? c : null)))).filter((c) => c !== null) : kept;
+  const visible = scan.modal
+    ? (await Promise.all(kept.map(async (c) => ((await insideDialog(cdp, c.backendNodeId)) ? c : null)))).filter((c) => c !== null)
+    : kept;
   visible.sort((a, b) => a.y - b.y || a.x - b.x);
-  return { candidates: visible.map((c, i) => ({ ...c, id: `e${i + 1}` })), unplaced, lost };
+  return { candidates: visible.map((c, i) => ({ ...c, id: `e${i + 1}` })), unplaced, lost: false };
 }
 
 export async function browserScreenshot(cdp: Cdp, clip?: Box, quality = 80): Promise<string> {

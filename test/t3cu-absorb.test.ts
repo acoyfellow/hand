@@ -99,7 +99,7 @@ describe('pipelined browser outline', () => {
     };
     await browserCandidates(cdp, { width: 1280, height: 720 });
     const scans = expressions.filter((expression) => expression.includes('nearView'));
-    expect(scans).toHaveLength(2);
+    expect(scans.length).toBeGreaterThan(0);
     const element = (top: number) => ({
       localName: 'div',
       matches: (selector: string) => selector.startsWith('a,'),
@@ -110,12 +110,18 @@ describe('pipelined browser outline', () => {
       getBoundingClientRect: () => ({ top, bottom: top + 20, left: 0, right: 50, width: 50, height: 20 }),
     });
     const inside = element(100);
-    const justBelow = element(800);
-    const page = { createTreeWalker: () => ({ nextNode: () => null }), querySelectorAll: () => [inside, justBelow, element(5000), element(-5000)] };
+    const justBelow = element(740);
+    const all = [inside, justBelow, element(800), element(5000), element(-5000)];
+    const page = {
+      body: { contains: () => true },
+      createTreeWalker: () => ({ nextNode: () => null }),
+      querySelectorAll: (selector: string) => (selector === '*' ? all : []),
+    };
     for (const expression of scans) {
       const scan = new Function('document', 'innerWidth', 'innerHeight', 'getComputedStyle', `return ${expression}`);
       const kept = scan(page, 1280, 720, () => ({ visibility: 'visible', display: 'block', cursor: 'auto' }));
       expect([...kept]).toEqual([inside, justBelow]);
+      expect(kept.clickable).toEqual([inside, justBelow]);
     }
   });
 
@@ -143,7 +149,8 @@ describe('pipelined browser outline', () => {
         }
         if (method === 'Accessibility.getFullAXTree')
           return { nodes: [1, 2].map((n) => ({ backendDOMNodeId: n, role: { value: 'button' }, name: { value: n === 1 ? 'Seen' : 'In closed root' } })) };
-        if (method === 'Runtime.callFunctionOn') return { result: { value: failures-- <= 0 } };
+        if (method === 'Runtime.callFunctionOn')
+          return { result: { value: { attached: failures-- <= 0, controls: [{ x: 0, y: 0, w: 50, h: 20 }], extras: [] } } };
         if (method === 'DOM.getBoxModel') return { model: { border: [0, 0, 50, 0, 50, 20, 0, 20] } };
         return {};
       },
@@ -155,6 +162,7 @@ describe('pipelined browser outline', () => {
     const { cdp, count } = scannedPage(7);
     expect((await browserCandidates(cdp, { width: 1280, height: 720 })).map((c) => c.name)).toEqual(['Seen']);
     expect(count('Accessibility.getFullAXTree')).toBe(0);
+    expect(count('DOM.getBoxModel')).toBe(0);
   });
 
   test('the whole tree is read when the page holds elements the scan could not see', async () => {
@@ -166,6 +174,12 @@ describe('pipelined browser outline', () => {
   test('a control that vanishes before it is read causes another read', async () => {
     const { cdp, count } = scannedPage(7, 1);
     expect((await browserCandidates(cdp, { width: 1280, height: 720 })).map((c) => c.name)).toEqual(['Seen']);
+    expect(count('Accessibility.getPartialAXTree')).toBe(2);
+  });
+
+  test('when every quick read fails, the last one reads the whole tree', async () => {
+    const { cdp, count } = scannedPage(7, 99);
+    expect((await browserCandidates(cdp, { width: 1280, height: 720 })).map((c) => c.name)).toEqual(['Seen', 'In closed root']);
     expect(count('Accessibility.getPartialAXTree')).toBe(2);
   });
 
