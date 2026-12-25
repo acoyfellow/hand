@@ -1,0 +1,197 @@
+{
+ "planSha256": "b5ac5aaab62e551be19cef5d26c8c13b3f1036461c657a8c5f1fae1e54900292",
+ "simulated": {
+  "seeds": "900000-900199",
+  "minutesPerGame": 5,
+  "n": 200,
+  "median": 367.0,
+  "mean": 366.1,
+  "p10": 356,
+  "p90": 375,
+  "best": 384,
+  "sec": 300.02,
+  "core": 34.35,
+  "fuel": 0,
+  "crash": 12.18,
+  "storm": 87.77,
+  "missed": 50.34,
+  "acts": 2860.89,
+  "threw": 0,
+  "perMin": 73.2,
+  "ended": 0
+ },
+ "live": {
+  "hand": "4ba3751",
+  "minutesPerGame": 20,
+  "games": [
+   {
+    "landed": 1895,
+    "lvl": 237,
+    "sec": 1200,
+    "fps": 59.9,
+    "clicks": 7631,
+    "drags": 5868,
+    "peak": 38,
+    "lost": 155,
+    "ended": false
+   },
+   {
+    "landed": 1855,
+    "lvl": 232,
+    "sec": 1200,
+    "fps": 59.8,
+    "clicks": 7067,
+    "drags": 5452,
+    "peak": 37,
+    "lost": 166,
+    "ended": false
+   },
+   {
+    "landed": 1884,
+    "lvl": 236,
+    "sec": 1200,
+    "fps": 59.9,
+    "clicks": 7531,
+    "drags": 6094,
+    "peak": 37,
+    "lost": 151,
+    "ended": false
+   },
+   {
+    "landed": 1829,
+    "lvl": 229,
+    "sec": 1200,
+    "fps": 59.8,
+    "clicks": 7137,
+    "drags": 5694,
+    "peak": 36,
+    "lost": 179,
+    "ended": false
+   },
+   {
+    "landed": 1886,
+    "lvl": 236,
+    "sec": 1200,
+    "fps": 59.9,
+    "clicks": 7413,
+    "drags": 6086,
+    "peak": 39,
+    "lost": 161,
+    "ended": false
+   },
+   {
+    "landed": 1812,
+    "lvl": 227,
+    "sec": 1200,
+    "fps": 59.8,
+    "clicks": 7156,
+    "drags": 5536,
+    "peak": 39,
+    "lost": 186,
+    "ended": false
+   },
+   {
+    "landed": 1855,
+    "lvl": 232,
+    "sec": 1200,
+    "fps": 60,
+    "clicks": 7401,
+    "drags": 6018,
+    "peak": 38,
+    "lost": 171,
+    "ended": false
+   },
+   {
+    "landed": 1870,
+    "lvl": 234,
+    "sec": 1200,
+    "fps": 60,
+    "clicks": 7563,
+    "drags": 6137,
+    "peak": 38,
+    "lost": 165,
+    "ended": false
+   },
+   {
+    "landed": 1865,
+    "lvl": 234,
+    "sec": 1200,
+    "fps": 60,
+    "clicks": 7515,
+    "drags": 6008,
+    "peak": 37,
+    "lost": 162,
+    "ended": false
+   },
+   {
+    "landed": 1855,
+    "lvl": 232,
+    "sec": 1200,
+    "fps": 60,
+    "clicks": 7335,
+    "drags": 5958,
+    "peak": 39,
+    "lost": 175,
+    "ended": false
+   }
+  ]
+ },
+ "recheck": {
+  "hand": "323d282",
+  "minutesPerGame": 20,
+  "games": [
+   {
+    "landed": 1880,
+    "lvl": 236,
+    "sec": 1200.1,
+    "fps": 60,
+    "clicks": 7687,
+    "drags": 5938,
+    "peak": 40,
+    "lost": 163,
+    "ended": false
+   },
+   {
+    "landed": 1879,
+    "lvl": 235,
+    "sec": 1200,
+    "fps": 60,
+    "clicks": 7386,
+    "drags": 5776,
+    "peak": 34,
+    "lost": 161,
+    "ended": false
+   },
+   {
+    "landed": 1868,
+    "lvl": 234,
+    "sec": 1200,
+    "fps": 60,
+    "clicks": 7482,
+    "drags": 5497,
+    "peak": 38,
+    "lost": 168,
+    "ended": false
+   }
+  ]
+ },
+ "visibleDesktop": {
+  "hand": "323d282",
+  "minutesPerGame": 20,
+  "games": [
+   {
+    "landed": 1864,
+    "lvl": 234,
+    "sec": 1200,
+    "fps": 60,
+    "loopMs": 63,
+    "clicks": 7314,
+    "drags": 5904,
+    "peak": 39,
+    "hits": 167,
+    "died": false
+   }
+  ],
+  "cutShort": "An earlier run ended after about 1,161 landings when the computer it ran on was shut down. Its log was lost; the count comes from the career total."
+ }
+}
