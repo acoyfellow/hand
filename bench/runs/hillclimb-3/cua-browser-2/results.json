@@ -1,0 +1,163 @@
+{
+  "generatedAt": "2026-12-25T01:57:26.284Z",
+  "repeats": 40,
+  "rows": [
+    {
+      "tool": "cua-driver 0.86.0",
+      "url": "https://maze.customer0.dev/l21",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 12.4,
+      "p95Ms": 15.9,
+      "firstReadChars": 3106,
+      "controlsListed": 32,
+      "unchangedReplies": 32
+    },
+    {
+      "tool": "cua-driver 0.85.0",
+      "url": "https://maze.customer0.dev/l21",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 13,
+      "p95Ms": 24.4,
+      "firstReadChars": 3106,
+      "controlsListed": 32,
+      "unchangedReplies": 32
+    },
+    {
+      "tool": "hand before",
+      "url": "https://maze.customer0.dev/l21",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 42,
+      "p95Ms": 71.6,
+      "firstReadChars": 954,
+      "controlsListed": 32,
+      "unchangedReplies": 0
+    },
+    {
+      "tool": "hand",
+      "url": "https://maze.customer0.dev/l21",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 28.7,
+      "p95Ms": 55,
+      "firstReadChars": 954,
+      "controlsListed": 32,
+      "unchangedReplies": 0
+    },
+    {
+      "tool": "cua-driver 0.86.0",
+      "url": "https://hand.coey.dev/lab/",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 55.3,
+      "p95Ms": 113,
+      "firstReadChars": 1940,
+      "controlsListed": 7,
+      "unchangedReplies": 40
+    },
+    {
+      "tool": "cua-driver 0.85.0",
+      "url": "https://hand.coey.dev/lab/",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 55.9,
+      "p95Ms": 108.6,
+      "firstReadChars": 1940,
+      "controlsListed": 7,
+      "unchangedReplies": 40
+    },
+    {
+      "tool": "hand before",
+      "url": "https://hand.coey.dev/lab/",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 465.4,
+      "p95Ms": 627.1,
+      "firstReadChars": 129,
+      "controlsListed": 7,
+      "unchangedReplies": 0
+    },
+    {
+      "tool": "hand",
+      "url": "https://hand.coey.dev/lab/",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 87.2,
+      "p95Ms": 153.5,
+      "firstReadChars": 129,
+      "controlsListed": 7,
+      "unchangedReplies": 0
+    },
+    {
+      "tool": "cua-driver 0.86.0",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 89,
+      "p95Ms": 130.8,
+      "firstReadChars": 6130,
+      "controlsListed": 48,
+      "unchangedReplies": 40
+    },
+    {
+      "tool": "cua-driver 0.85.0",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 71.5,
+      "p95Ms": 137.9,
+      "firstReadChars": 6130,
+      "controlsListed": 48,
+      "unchangedReplies": 40
+    },
+    {
+      "tool": "hand before",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 321.9,
+      "p95Ms": 430.9,
+      "firstReadChars": 3458,
+      "controlsListed": 92,
+      "unchangedReplies": 0
+    },
+    {
+      "tool": "hand",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "viewport": {
+        "width": 1272,
+        "height": 713
+      },
+      "medianMs": 228.5,
+      "p95Ms": 302.4,
+      "firstReadChars": 3458,
+      "controlsListed": 92,
+      "unchangedReplies": 0
+    }
+  ],
+  "sha256": "ea8c41b3ae62dfd5e86267b020fd0253d380564bf49564869caf174399cf8991"
+}

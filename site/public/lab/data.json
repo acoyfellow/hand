@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-25",
   "competitors": [
     {
       "id": "hand",
@@ -115,9 +115,9 @@
     },
     {
       "id": "cua",
-      "name": "cua-driver 0.85.0 (trycua/cua)",
+      "name": "cua-driver 0.86.0 (trycua/cua)",
       "repo": "trycua/cua",
-      "url": "https://github.com/trycua/cua/releases/tag/cua-driver-rs-v0.85.0",
+      "url": "https://github.com/trycua/cua/releases/tag/cua-driver-rs-v0.86.0",
       "layer": "desktop",
       "sees": "mixed",
       "brain": "caller decides",
@@ -126,9 +126,9 @@
         "Linux (X11/Wayland/Hyprland)",
         "Windows"
       ],
-      "ships": "Rust driver (52 MCP tools macOS / 55 Linux): event-driven get_browser_state, policy-filtered raw browser_cdp, run_steps (64-step batch), parallel_mouse_drag",
-      "strength": "Cross-platform desktop breadth (Windows + Linux Wayland/Hyprland + macOS), 16.0 ms cold CLI startup (arm64), background-window delivery, 64-step run_steps batching.",
-      "gap": "Pure low-level driver: no built-in grounding model or semantic risk/injection classifier (caller LLM must supply element_token or raw CDP JSON), requires background daemon (cua-driver.sock) + permissions grant, telemetry on by default, no iOS. On live Chrome L21 (arm64), hand attaches CDP in 2.4 ms, outlines 32 controls in 7.7 ms median, and scores localRisk() in 0.010 ms/op with zero daemon and zero telemetry.",
+      "ships": "Rust driver. The default MCP server offers apps, computer and browser; the full macOS list has 41 tools (52 in 0.85.0).",
+      "strength": "Works on macOS, Windows and Linux desktops, including background windows. On our Linux VM its browser tool read all three test pages faster than hand, and its reply includes the page text.",
+      "gap": "No built-in grounding model or risk check: the calling model picks a control or writes the CDP command. On GitHub it listed 48 controls where hand listed 92. Telemetry is on by default. On macOS the default server needs its app installed and desktop permissions. No iOS.",
       "adapter": "measured",
       "stars": 36502,
       "pushed": "2026-12-20"
@@ -460,11 +460,18 @@
   ],
   "benchmarks": [
     {
+      "id": "outline-near-view",
+      "name": "hand: reading only the controls near the view",
+      "repo": "acoyfellow/hand",
+      "status": "measured",
+      "note": "hand used to read the whole accessibility tree on every look. Median of 40 reads, before and after: hand lab page 36.1 to 6.8 ms, GitHub README 58.3 to 39.6 ms, MDN 15.9 to 10.4 ms, maze L21 3.7 to 2.7 ms. Faster on 11 of 12 views; L24 was level (1.34 to 1.39 ms). Same controls in all 480 paired reads."
+    },
+    {
       "id": "playwright-mcp-0088",
-      "name": "Playwright MCP 0.0.88 vs 0.0.84 vs hand: reading a page",
+      "name": "Playwright MCP 0.0.88 vs hand: reading a page",
       "repo": "microsoft/playwright-mcp",
       "status": "measured",
-      "note": "Median of 20 reads. GitHub README: 0.0.88 46.2 ms, 0.0.84 51.3 ms, hand 62.6 ms. hand lab page: 33.1, 50.5, 39.5 ms. Maze L21: 3.8, 3.4, 4.7 ms. 0.0.88 is faster than hand on all three. It returns the whole page (88,034 characters on GitHub); hand returns only controls in view (3,463)."
+      "note": "Median of 30 reads, three runs. hand lab page: Playwright MCP 31.4 to 32.1 ms, hand 6.7 to 7.1 ms. GitHub README: 42.2 to 43.7 ms, hand 38.8 to 39.7 ms; in an earlier 20-read run hand was slower, 77.8 against 44.9 ms. Maze L21: 2.2 to 2.4 ms, hand 2.8 to 2.9 ms. Playwright MCP returns the whole page (about 88,000 characters on GitHub); hand returns only controls in view (3,458)."
     },
     {
       "id": "l21-rebuild",
@@ -489,10 +496,10 @@
     },
     {
       "id": "cua-driver-086",
-      "name": "cua-driver 0.86.0",
+      "name": "cua-driver 0.86.0 vs 0.85.0 vs hand: reading a page",
       "repo": "trycua/cua",
-      "status": "not started",
-      "note": "Tagged 24 December 2026 with no release binaries when checked. Commits since 0.85.1 say it retires the page tools, merges desktop tools and speeds up macOS actions and window reads. Our cua-driver numbers are still for 0.85.0."
+      "status": "measured",
+      "note": "Visible Chrome on a 1-CPU Linux VM, median of 40 reads, two runs. Maze L21: 0.86.0 12.4 and 13.1 ms, hand 28.7 and 29.2 ms. hand lab page: 55.3 and 61.8 ms, hand 87.2 and 92.8 ms. GitHub README: 73.7 and 89.0 ms, hand 225.6 and 228.5 ms, but 0.86.0 listed 48 controls and hand 92. No clear page-read gain over 0.85.0. On an M4 Pro, list-tools fell from 17.7 to 11.5 ms. Its macOS desktop actions were not tested."
     },
     {
       "id": "skydive-arena",
@@ -500,6 +507,13 @@
       "repo": "MiG-NJU/MiniSkydive",
       "status": "not started",
       "note": "13 browser tasks that keep running while the agent thinks. Scored by the page. Not run by hand."
+    },
+    {
+      "id": "skydive-game-bench",
+      "name": "Skydive Game Bench",
+      "repo": "waple0820/skydive-game-bench",
+      "status": "not started",
+      "note": "50 browser games that keep running while the agent thinks. MIT. Not run by hand. Scores reported by its authors: Skydive 73.4%, Glide 37.2%, NanoSkydive 23.9%, Opensky 20.1%, Freefall 11.2%, Open Skydive 7.8%, DeskDive 3.3%, MiniSkydive 0.4%."
     },
     {
       "id": "cua-driver-085",
