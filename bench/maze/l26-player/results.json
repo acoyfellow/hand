@@ -193,5 +193,281 @@
    }
   ],
   "cutShort": "An earlier run ended after about 1,161 landings when the computer it ran on was shut down. Its log was lost; the count comes from the career total."
+ },
+ "learningTurret": {
+  "note": "New hostiles and turret. Not comparable with the results above. planSha256 above is for the earlier player.",
+  "simulated5min": {
+   "seeds": "960000-960199",
+   "learning": {
+    "n": 200,
+    "min": 5,
+    "landed": 367,
+    "lo": 345,
+    "hi": 392,
+    "died": 0,
+    "medSec": 300,
+    "core": 37,
+    "hitPct": 88,
+    "threw": 0,
+    "curve": [
+     40,
+     50,
+     63,
+     78,
+     90,
+     93,
+     95,
+     95,
+     95,
+     95,
+     95,
+     95,
+     93,
+     95
+    ]
+   },
+   "frozen": {
+    "n": 200,
+    "min": 5,
+    "landed": 92,
+    "lo": 48,
+    "hi": 386,
+    "died": 152,
+    "medSec": 135.1,
+    "core": 24,
+    "hitPct": 19,
+    "threw": 0,
+    "curve": [
+     35,
+     33,
+     28,
+     23,
+     20,
+     15,
+     13,
+     10,
+     5,
+     5,
+     8,
+     8,
+     15,
+     23
+    ]
+   }
+  },
+  "simulated20min": {
+   "n": 12,
+   "min": 20,
+   "landed": 1886,
+   "lo": 1851,
+   "hi": 1910,
+   "died": 0,
+   "medSec": 1200,
+   "core": 94,
+   "hitPct": 89,
+   "threw": 0,
+   "curve": [
+    40,
+    43,
+    63,
+    75,
+    88,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95
+   ]
+  },
+  "browserLocalPage": {
+   "threeMinute": [
+    {
+     "landed": 174,
+     "lvl": 22,
+     "sec": 180,
+     "fps": 60,
+     "loopMs": 41,
+     "clicks": 778,
+     "drags": 653,
+     "peak": 33,
+     "hits": 25,
+     "died": false
+    },
+    {
+     "landed": 167,
+     "lvl": 21,
+     "sec": 180,
+     "fps": 60,
+     "loopMs": 40,
+     "clicks": 749,
+     "drags": 616,
+     "peak": 35,
+     "hits": 23,
+     "died": false
+    },
+    {
+     "landed": 165,
+     "lvl": 21,
+     "sec": 180,
+     "fps": 60,
+     "loopMs": 38,
+     "clicks": 755,
+     "drags": 548,
+     "peak": 38,
+     "hits": 26,
+     "died": false
+    },
+    {
+     "landed": 161,
+     "lvl": 21,
+     "sec": 180,
+     "fps": 60,
+     "loopMs": 40,
+     "clicks": 711,
+     "drags": 602,
+     "peak": 33,
+     "hits": 20,
+     "died": false
+    },
+    {
+     "landed": 174,
+     "lvl": 22,
+     "sec": 180,
+     "fps": 60,
+     "loopMs": 42,
+     "clicks": 815,
+     "drags": 674,
+     "peak": 31,
+     "hits": 21,
+     "died": false
+    },
+    {
+     "landed": 163,
+     "lvl": 21,
+     "sec": 180,
+     "fps": 60,
+     "loopMs": 41,
+     "clicks": 770,
+     "drags": 646,
+     "peak": 32,
+     "hits": 23,
+     "died": false
+    },
+    {
+     "landed": 159,
+     "lvl": 20,
+     "sec": 180,
+     "fps": 60,
+     "loopMs": 40,
+     "clicks": 756,
+     "drags": 661,
+     "peak": 37,
+     "hits": 21,
+     "died": false
+    },
+    {
+     "landed": 167,
+     "lvl": 21,
+     "sec": 180,
+     "fps": 60,
+     "loopMs": 36,
+     "clicks": 778,
+     "drags": 520,
+     "peak": 33,
+     "hits": 23,
+     "died": false
+    },
+    {
+     "landed": 175,
+     "lvl": 22,
+     "sec": 180,
+     "fps": 60,
+     "loopMs": 41,
+     "clicks": 851,
+     "drags": 714,
+     "peak": 35,
+     "hits": 22,
+     "died": false
+    },
+    {
+     "landed": 154,
+     "lvl": 20,
+     "sec": 180,
+     "fps": 60,
+     "loopMs": 38,
+     "clicks": 719,
+     "drags": 652,
+     "peak": 36,
+     "hits": 24,
+     "died": false
+    },
+    {
+     "landed": 174,
+     "lvl": 22,
+     "sec": 180,
+     "fps": 60,
+     "loopMs": 36,
+     "clicks": 810,
+     "drags": 589,
+     "peak": 32,
+     "hits": 20,
+     "died": false
+    },
+    {
+     "landed": 172,
+     "lvl": 22,
+     "sec": 180,
+     "fps": 60,
+     "loopMs": 37,
+     "clicks": 828,
+     "drags": 596,
+     "peak": 33,
+     "hits": 27,
+     "died": false
+    }
+   ],
+   "twentyMinute": [
+    {
+     "landed": 1888,
+     "lvl": 237,
+     "sec": 1200,
+     "fps": 60,
+     "loopMs": 47,
+     "clicks": 7485,
+     "drags": 5873,
+     "peak": 39,
+     "hits": 167,
+     "died": false
+    },
+    {
+     "landed": 1882,
+     "lvl": 236,
+     "sec": 1200,
+     "fps": 60,
+     "loopMs": 48,
+     "clicks": 7569,
+     "drags": 6078,
+     "peak": 38,
+     "hits": 161,
+     "died": false
+    },
+    {
+     "landed": 1854,
+     "lvl": 232,
+     "sec": 1200,
+     "fps": 60,
+     "loopMs": 47,
+     "clicks": 7452,
+     "drags": 5911,
+     "peak": 35,
+     "hits": 176,
+     "died": false
+    }
+   ]
+  }
  }
 }

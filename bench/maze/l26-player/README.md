@@ -7,7 +7,23 @@ bun bench/maze/l26-player/play.ts                      # watch it; landings coun
 bun bench/maze/l26-player/play.ts --test --minutes 20  # headless test game, career reporting blocked
 ```
 
-## Results
+## Results with the learning turret
+
+The turret's aim starts at zero. It is corrected only by where its own shells landed, using hostile positions. It is a small online linear model (8 weights), not a neural network. Its four inputs were chosen by hand, and the barrel's speed follows a fixed schedule.
+
+| Test | Learning on | Learning off |
+|---|---|---|
+| 200 unseen simulated seeds, 5 minutes: died | 0 | 152 |
+| Same games: median landed | 367 | 92 |
+| Same games: shots that hit | 88% | 19% |
+
+Hit rate climbs from about 40% to 95% in roughly 140 shots. It stays below 100% because hostiles dodge at random. Every game above starts with an untaught turret; on the page it remembers between games until you press FORGET.
+
+In a real browser with a local copy of the page and an untaught turret, all 12 three-minute games survived, and all 3 twenty-minute games reached the limit with 1,888, 1,882 and 1,854 landings.
+
+## Earlier results, before the learning turret
+
+These games used the old turret and hostiles that flew straight in. They are not comparable with the table above.
 
 | Test | Games | Median landed | Died |
 |---|---|---|---|
@@ -28,6 +44,7 @@ Every finished game is in `results.json`. One more desktop run was cut off after
 ## What it is told
 
 - Ship and hostile positions come from the strip list on the page, not from the picture.
+- The turret's real firepower is read from the FIREPOWER line on the page.
 - Ship speeds, hostile speed, pad positions and storm sizes are constants taken from the game's code.
 - It does not read or change game variables.
 

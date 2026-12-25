@@ -67,7 +67,7 @@ export function create() {
       if (best) c.push([1000 / (t + .2), best.go]);
     }
     // 2. turret
-    const reload = Math.max(.28, 1.05 - v.turret * .075), dps = (v.turret >= 5 ? 1 : .45 + v.turret * .11) / reload, hs = .068 + v.lvl * .005;
+    const dps = Math.max(.1, v.dps), hs = .068 + v.lvl * .005;
     const T = v.hostiles.map(h => { const d = Math.hypot(h.nx, h.ny); return { id: h.id, hull: h.hull, d, left: (d - .09) / hs }; }).filter(h => h.d < .95);
     if (T.length) {
       const can = T.filter(h => (h.hull - .3) / dps < h.left).sort((a, b) => a.d - b.d), cur = can.find(h => h.id === tagged), b = cur || can[0] || T.sort((a, b) => b.d - a.d)[0];

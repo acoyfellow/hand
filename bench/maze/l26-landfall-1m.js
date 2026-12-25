@@ -23,8 +23,6 @@ export const L26_HTML = `<!doctype html>
   #side { width: 276px; background: #070c17; border-left: 1px solid #1e293b; display: flex; flex-direction: column; }
   .sideHead { padding: 7px 9px; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: #94a3b8; font-size: 10px; }
   #turretBox { padding: 7px 9px; border-bottom: 1px solid #1e293b; background: #0b1324; font-size: 10px; display: flex; flex-direction: column; gap: 3px; }
-  .bar { height: 5px; background: #1e293b; border-radius: 3px; overflow: hidden; }
-  .barFill { height: 100%; background: linear-gradient(90deg,#f59e0b,#38bdf8); }
   #strips { flex: 1; overflow-y: auto; padding: 5px; display: flex; flex-direction: column; gap: 4px; }
   .strip { padding: 5px 6px; border-radius: 4px; background: #0f172a; border: 1px solid #1e293b; font-size: 10px; }
   .strip.fl500 { border-left: 3px solid #818cf8; }
@@ -36,6 +34,7 @@ export const L26_HTML = `<!doctype html>
   .acts { display: flex; gap: 2px; margin-top: 3px; }
   .acts button { padding: 1px 5px; border-radius: 3px; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
   .acts button.fire { border-color: #f43f5e; color: #fda4af; }
+  #curveBox { width: 100%; height: 40px; background: #060c1a; border-radius: 3px; }
   #over { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(3,6,15,.9); }
   #over.show { display: flex; }
   #over h1 { color: #f43f5e; font-size: 22px; }
@@ -50,7 +49,7 @@ export const L26_HTML = `<!doctype html>
   <span class="hud good">CAREER <b id="totalCareer">-</b> / 1,000,000</span>
   <span class="hud">PTS <b id="score">0</b></span>
   <span class="hud">ACTIVE <b id="active">0</b></span>
-  <span class="hud turret">PDS <b id="pdsLvl">L1 · 48%</b></span>
+  <span class="hud turret">TURRET <b id="pdsLvl">-</b></span>
   <span class="hud bad">HOSTILES <b id="advCount">0</b></span>
   <span class="hud bad">SHIELD <b id="lives">8</b></span>
   <div class="maps">
@@ -71,10 +70,11 @@ export const L26_HTML = `<!doctype html>
   </div>
   <aside id="side">
     <div id="turretBox">
-      <div class="sRow"><b>AUTO-TURRET LEARNING CURVE</b><span id="pdsStats">0 kills · err 18°</span></div>
-      <div class="bar"><div class="barFill" id="pdsBar" style="width:12%"></div></div>
+      <div class="sRow"><b>TURRET HIT RATE</b><span id="pdsStats"></span></div>
+      <svg id="curveBox" viewBox="0 0 300 40" preserveAspectRatio="none" role="img" aria-label="Turret hit rate over time, 0 to 100 percent"><path d="M0 20H300" stroke="#334155" stroke-dasharray="3 4" fill="none"/><polyline id="pdsCurve" fill="none" stroke="#fbbf24" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
       <div class="sRow"><b>FIREPOWER</b><span id="power"></span></div>
       <div class="sRow" style="color:#94a3b8"><span id="wxHud">WX: 14KT · 2 STORMS</span><span>5 LANDED = +1 SHIELD</span></div>
+      <div class="sRow" style="color:#94a3b8"><span>It remembers between games</span><button class="rst" id="forgetBtn" style="padding:1px 6px;font-size:10px" type="button">FORGET</button></div>
     </div>
     <div class="sideHead">
       <span>DEEP-ORBIT TRAFFIC (FL500 → GND)</span>
@@ -170,14 +170,24 @@ let storms = [
   { nx: -0.18, ny: 0.16, vx: -0.011, vy: 0.013, r: 0.11, kind: 'ION' },
 ];
 
-// Learning Auto-Turret (PDS-1) with its OWN online learning curve!
+// Auto-turret. Its aim is learned, not scripted: every weight starts at 0, so at first it shoots at where the target is now.
+// Each shell takes time to fly. When it arrives the turret sees where the target really went, and corrects its weights by that error.
+// It senses hostile positions only. It is never told a hostile's kind, speed or next move.
+const BRAIN_KEY = 'l26-turret-v1', SHELL_SPEED = 1.4, HIT_RADIUS = 0.05, LEARN_RATE = 0.05, WINDOW = 40;
 const turret = {
-  level: 1, xp: 0, shots: 0, hits: 0, kills: 0,
-  leadGain: 0.35,   // starts under-leading moving targets; learns toward optimal 1.0!
-  jitterDeg: 18.0,  // starts noisy; tightens toward 1.2 deg as it learns!
-  cooldown: 0,
-  priorityId: null,
+  learn: true, side: [0, 0, 0, 0], out: [0, 0, 0, 0], // weights for sideways and outward movement
+  lessons: 0, shots: 0, hits: 0, kills: 0, recent: [], curve: [], cooldown: 0, priorityId: null,
 };
+try {
+  const b = JSON.parse(localStorage.getItem(BRAIN_KEY));
+  if (b && [...b.side, ...b.out].length === 8 && [...b.side, ...b.out, b.lessons].every(Number.isFinite)) Object.assign(turret, { side: b.side, out: b.out, lessons: b.lessons, curve: b.curve.filter(Number.isFinite).slice(-60) });
+} catch {}
+function saveBrain() { try { localStorage.setItem(BRAIN_KEY, JSON.stringify({ side: turret.side, out: turret.out, lessons: turret.lessons, curve: turret.curve })); } catch {} }
+function forget() {
+  Object.assign(turret, { side: [0, 0, 0, 0], out: [0, 0, 0, 0], lessons: 0, shots: 0, hits: 0, kills: 0, recent: [], curve: [] }); shells = [];
+  try { localStorage.removeItem(BRAIN_KEY); } catch {}
+}
+let shells = [];
 
 const dragsByPtr = new Map();
 const handCursors = new Map();
@@ -204,13 +214,12 @@ function spawnFriendly() {
   });
 }
 
-// Hostiles always outgun the turret. ourPower is its best-case damage per second right now
-// (lead error ignored, so it flatters us); they send at least 10% more hull than that, at every level.
-function ourPower() {
-  const tol = (0.11 + turret.level * 0.012) * 180 / Math.PI;
-  return Math.min(1, tol / turret.jitterDeg) / Math.max(0.28, 1.05 - turret.level * 0.075);
-}
-function theirPower() { return ourPower() * (1.10 + lvl * 0.01); }
+// Hostiles always outgun the turret: they send at least 10% more hull than it could destroy even if every shot hit.
+// The barrel gets faster with the game level. That part is a fixed schedule; only the aim is learned.
+function fireRate() { return Math.min(3.3, 0.4 + (lvl - 1) * 0.25); }
+function hitRate() { return turret.recent.length ? turret.recent.reduce((n, h) => n + h, 0) / turret.recent.length : 0; }
+function ourPower() { return fireRate() * hitRate(); }
+function theirPower() { return fireRate() * (1.10 + lvl * 0.01); }
 let advPool = 0, hullSent = 0;
 
 function spawnAdversaries(dt) {
@@ -220,53 +229,71 @@ function spawnAdversaries(dt) {
   advPool -= hp; hullSent += hp;
   const ang = Math.random() * Math.PI * 2;
   const spd = 0.068 + lvl * 0.005;
+  // Divers come straight in, curvers circle in, weavers swing side to side. Higher levels swing harder and dodge more often.
+  const kind = Math.random(), swing = Math.min(0.34, 0.15 + lvl * 0.004) * (Math.random() < 0.5 ? -1 : 1);
   advs.push({
+    drift: kind < 0.2 ? 0 : kind < 0.6 ? swing : 0, weave: kind < 0.6 ? 0 : swing, beat: 1.4 + Math.random() * 0.8, phase: Math.random() * 6.283, jink: nextJink(), track: [],
     id: 'ADV' + nextId++, nx: Math.cos(ang) * 1.12, ny: Math.sin(ang) * 1.12, alt: 1 + (Math.random() < 0.5 ? 1 : 0),
     vx: -Math.cos(ang) * spd, vy: -Math.sin(ang) * spd, speed: spd, hp, maxHp: hp,
   });
 }
 
+function nextJink() { return Math.max(1.6, 4 - lvl * 0.02) * (0.5 + Math.random()); }
+// Moves a hostile inward at its own speed while it swings sideways, and records the track the turret sees.
+function moveHostile(a, dt) {
+  const r = Math.hypot(a.nx, a.ny), ux = a.nx / r, uy = a.ny / r;
+  a.phase += a.beat * dt;
+  if ((a.jink -= dt) <= 0) { a.jink = nextJink(); a.drift *= -1; a.phase += Math.PI; } // sudden dodge: nothing gives it away
+  const across = (a.drift + a.weave * Math.sin(a.phase)) * Math.min(1, r / 0.35);
+  a.vx = -ux * a.speed - uy * across; a.vy = -uy * a.speed + ux * across;
+  a.nx += a.vx * dt; a.ny += a.vy * dt;
+  a.track.push([a.nx, a.ny]); if (a.track.length > 25) a.track.shift();
+}
+
+// What the turret can see, from positions alone: sideways speed, sideways acceleration and closing speed, scaled by shell flight time.
+function sense(a, t) {
+  const k = a.track, n = k.length - 1, r = Math.hypot(a.nx, a.ny), ux = a.nx / r, uy = a.ny / r;
+  const speed = (i, j) => [(k[i][0] - k[j][0]) / (i - j) * 60, (k[i][1] - k[j][1]) / (i - j) * 60];
+  const now = speed(n, n - 6), old = speed(n - 18, n - 24), side = now[1] * ux - now[0] * uy, was = old[1] * ux - old[0] * uy;
+  return { ux, uy, f: [side * t, (side - was) / 0.3 * t * t, side * t * t * t, (now[0] * ux + now[1] * uy) * t] };
+}
+const dot = (w, f) => w.reduce((n, v, i) => n + v * f[i], 0);
+
 function fireTurret(dt) {
+  landShells(dt);
   if (turret.cooldown > 0) { turret.cooldown -= dt; return; }
-  if (!advs.length) return;
-  // Pick Hand-tagged priority adversary or closest hostile to the starport core
-  let tgt = advs.find((a) => a.id === turret.priorityId) || null;
-  if (!tgt) {
-    tgt = advs.reduce((best, a) => Math.hypot(a.nx, a.ny) < Math.hypot(best.nx, best.ny) ? a : best, advs[0]);
-  }
-  const dist = Math.hypot(tgt.nx, tgt.ny);
-  if (dist > 0.92) return; // inside planetary defense envelope
+  // Hand-tagged hostile first, otherwise the closest one in range
+  const inRange = advs.filter((a) => a.track.length > 24 && Math.hypot(a.nx, a.ny) < 0.92);
+  if (!inRange.length) return;
+  const tgt = inRange.find((a) => a.id === turret.priorityId) || inRange.reduce((b, a) => Math.hypot(a.nx, a.ny) < Math.hypot(b.nx, b.ny) ? a : b);
+  turret.cooldown = 1 / fireRate();
+  const t = Math.hypot(tgt.nx, tgt.ny) / SHELL_SPEED, { ux, uy, f } = sense(tgt, t), side = dot(turret.side, f), out = dot(turret.out, f);
+  const x = tgt.nx + ux * out - uy * side, y = tgt.ny + uy * out + ux * side;
+  shells.push({ id: tgt.id, fromX: tgt.nx, fromY: tgt.ny, ux, uy, f, side, out, x, y, alt: tgt.alt, t: 0, flight: t });
+}
 
-  turret.shots++;
-  const reload = Math.max(0.28, 1.05 - turret.level * 0.075);
-  turret.cooldown = reload;
-
-  // Turret aims with its learned leadGain + current angular jitter
-  const tFlight = dist / 1.4;
-  const predX = tgt.nx + tgt.vx * tFlight * turret.leadGain;
-  const predY = tgt.ny + tgt.vy * tFlight * turret.leadGain;
-  const trueAng = Math.atan2(tgt.ny + tgt.vy * tFlight, tgt.nx + tgt.vx * tFlight);
-  const aimAng = Math.atan2(predY, predX) + ((Math.random() - 0.5) * 2 * turret.jitterDeg * Math.PI / 180);
-  const errRad = Math.abs(Math.atan2(Math.sin(aimAng - trueAng), Math.cos(aimAng - trueAng)));
-  const hit = errRad < (0.11 + turret.level * 0.012);
-
-  const p0 = project3D(0, 0, 0.4);
-  const endNx = Math.cos(aimAng) * dist, endNy = Math.sin(aimAng) * dist;
-  const p1 = project3D(endNx, endNy, tgt.alt);
-  beams.push({ x0: p0.x, y0: p0.y, x1: p1.x, y1: p1.y, alpha: 1, col: hit ? '#34d399' : '#fbbf24' });
-
-  // Online learning step: every shot teaches leadGain -> 1.0 and tightens jitterDeg!
-  turret.leadGain = Math.min(1.0, turret.leadGain + (hit ? 0.035 : 0.02));
-  turret.jitterDeg = Math.max(1.2, turret.jitterDeg * (hit ? 0.94 : 0.97));
-  turret.xp += hit ? 15 : 5;
-  turret.level = Math.min(10, 1 + Math.floor(turret.xp / 45));
-
-  if (hit) {
-    turret.hits++;
-    tgt.hp--;
+function landShells(dt) {
+  for (let i = shells.length - 1; i >= 0; i--) {
+    const s = shells[i]; s.t += dt;
+    if (s.t < s.flight) continue;
+    shells.splice(i, 1);
+    const tgt = advs.find((a) => a.id === s.id);
+    if (!tgt) continue; // already gone, nothing to learn from
+    const hit = Math.hypot(tgt.nx - s.x, tgt.ny - s.y) < HIT_RADIUS;
+    const p0 = project3D(0, 0, 0.4), p1 = project3D(s.x, s.y, s.alt);
+    beams.push({ x0: p0.x, y0: p0.y, x1: p1.x, y1: p1.y, alpha: 1, col: hit ? '#34d399' : '#fbbf24' });
+    turret.shots++; turret.recent.push(hit ? 1 : 0); if (turret.recent.length > WINDOW) turret.recent.shift();
+    if (turret.learn) {
+      const dx = tgt.nx - s.fromX, dy = tgt.ny - s.fromY, size = 0.002 + dot(s.f, s.f);
+      const sideMiss = dy * s.ux - dx * s.uy - s.side, outMiss = dx * s.ux + dy * s.uy - s.out;
+      s.f.forEach((v, k) => { turret.side[k] += LEARN_RATE * sideMiss * v / size; turret.out[k] += LEARN_RATE * outMiss * v / size; });
+      turret.lessons++;
+    }
+    if (turret.shots % 20 === 0) { turret.curve.push(Math.round(hitRate() * 100)); if (turret.curve.length > 60) turret.curve.shift(); saveBrain(); }
+    if (!hit) continue;
+    turret.hits++; tgt.hp--;
     if (tgt.hp <= 0) {
-      turret.kills++;
-      score += 120;
+      turret.kills++; score += 120;
       const bp = project3D(tgt.nx, tgt.ny, tgt.alt);
       bursts.push({ x: bp.x, y: bp.y, r: 6, alpha: 1, label: 'PDS KILL +120', col: '#fbbf24' });
       advs = advs.filter((a) => a.id !== tgt.id);
@@ -282,10 +309,11 @@ function syncHud() {
   document.getElementById('active').textContent = String(ships.length);
   document.getElementById('advCount').textContent = String(advs.length);
   document.getElementById('lives').textContent = String(lives);
-  const acc = turret.shots ? Math.round((turret.hits / turret.shots) * 100) : 50;
-  document.getElementById('pdsLvl').textContent = 'L' + turret.level + ' · ' + acc + '%';
-  document.getElementById('pdsStats').textContent = turret.kills + ' kills · err ' + turret.jitterDeg.toFixed(1) + '°';
-  document.getElementById('pdsBar').style.width = Math.min(100, turret.level * 10) + '%';
+  const acc = turret.recent.length ? Math.round(hitRate() * 100) + '%' : '-';
+  document.getElementById('pdsLvl').textContent = acc;
+  document.getElementById('pdsStats').textContent = acc + ' · ' + turret.lessons.toLocaleString() + ' lessons';
+  const pts = turret.curve.map((v, i) => (turret.curve.length > 1 ? i / (turret.curve.length - 1) * 300 : 0).toFixed(1) + ',' + (39 - v * 0.38).toFixed(1));
+  document.getElementById('pdsCurve').setAttribute('points', pts.join(' '));
   const pw = document.getElementById('power');
   pw.textContent = 'US ' + ourPower().toFixed(2) + ' < THEM ' + theirPower().toFixed(2);
   pw.dataset.sent = hullSent; pw.dataset.dealt = turret.hits;
@@ -341,7 +369,7 @@ document.querySelectorAll('.maps button').forEach((b) => {
 
 function resetGame() {
   lvl = 1; landed = 0; score = 0; lives = 8; gameOver = false;
-  ships = []; advs = []; beams = []; bursts = []; advPool = 0;
+  ships = []; advs = []; beams = []; bursts = []; shells = []; advPool = 0;
   dragsByPtr.clear(); handCursors.clear();
   document.getElementById('over').classList.remove('show');
   for (let i = 0; i < 4; i++) spawnFriendly();
@@ -349,6 +377,7 @@ function resetGame() {
 }
 document.getElementById('restartBtn').onclick = () => document.querySelector('.maps button[data-map="0"]').click();
 document.getElementById('resetSmall').onclick = resetGame;
+document.getElementById('forgetBtn').onclick = () => { forget(); syncHud(); };
 
 canvas.onpointerdown = (e) => {
   if (gameOver) return;
@@ -410,13 +439,13 @@ function frame() {
     // Move adversaries toward starport core
     for (let i = advs.length - 1; i >= 0; i--) {
       const a = advs[i];
-      a.nx += a.vx * dt; a.ny += a.vy * dt;
+      moveHostile(a, dt);
       if (Math.hypot(a.nx, a.ny) < 0.09) {
         lives = Math.max(0, lives - 1);
         const bp = project3D(0, 0, 0);
         bursts.push({ x: bp.x, y: bp.y, r: 8, alpha: 1, label: 'CORE HIT!', col: '#f43f5e' });
         advs.splice(i, 1);
-        if (lives <= 0) { gameOver = true; document.getElementById('overStats').textContent = 'Lvl ' + lvl + ' · ' + landed + ' Landed · Score ' + score + ' · PDS L' + turret.level; document.getElementById('over').classList.add('show'); }
+        if (lives <= 0) { gameOver = true; document.getElementById('overStats').textContent = 'Lvl ' + lvl + ' · ' + landed + ' Landed · Score ' + score + ' · turret hits ' + Math.round(hitRate() * 100) + '%'; document.getElementById('over').classList.add('show'); }
       }
     }
 
@@ -548,7 +577,7 @@ function frame() {
   ctx.strokeStyle = 'rgba(251,191,36,0.45)'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(core.x, core.y, 14, 0, Math.PI * 2); ctx.stroke();
   ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 9px ui-monospace,monospace';
-  ctx.fillText('PDS-L' + turret.level, core.x - 18, core.y + 24);
+  ctx.fillText('PDS ' + Math.round(hitRate() * 100) + '%', core.x - 18, core.y + 24);
 
   // Pads (GND)
   for (const pad of curMap().pads) {
@@ -595,7 +624,14 @@ function frame() {
     ctx.fillText(a.id + ' ' + a.hp + '/' + a.maxHp, p.x + 9, p.y + 3);
   }
 
-  // Turret railgun beams
+  // Shells in flight, and the point each one is aimed at
+  for (const s of shells) {
+    const k = s.t / s.flight, p = project3D(s.x * k, s.y * k, 0.4 + (s.alt - 0.4) * k), q = project3D(s.x, s.y, s.alt);
+    ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(253,230,138,0.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(q.x - 5, q.y); ctx.lineTo(q.x + 5, q.y); ctx.moveTo(q.x, q.y - 5); ctx.lineTo(q.x, q.y + 5); ctx.stroke();
+  }
+
+  // Turret hit and miss flashes
   for (let i = beams.length - 1; i >= 0; i--) {
     const b = beams[i]; b.alpha -= 0.08;
     if (b.alpha <= 0) { beams.splice(i, 1); continue; }

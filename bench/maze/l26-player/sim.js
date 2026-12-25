@@ -11,14 +11,14 @@ cut('function renderStrips() {', "stripsEl.addEventListener('click'", 'function 
 cut('function syncHud() {', 'function renderStrips()', 'function syncHud() { __hud(); }\n');
 cut('syncCareer();\naddEventListener', 'let nextId', '');                                  // no network
 src = src.replace('resetGame();\nframe();', 'resetGame();\n') + `
-;return { frame, canvas, project3D, resetGame, state: () => ({ lvl, landed, lives, score, mapIdx, gameOver, ships, advs, turret, storms }) };`;
+;return { power: ourPower, theirs: theirPower, frame, canvas, project3D, resetGame, state: () => ({ lvl, landed, lives, score, mapIdx, gameOver, ships, advs, turret, storms }) };`;
 for (const [k, l] of [['core', 'CORE HIT!'], ['fuel', 'BINGO FUEL'], ['crash', 'MID-AIR'], ['storm', 'WIND SHEAR ↑']]) { if (!src.includes(`label: '${l}'`)) throw Error('page changed: ' + l); src = src.replaceAll(`label: '${l}'`, `label: (__c.${k}++, '${l}')`); }
 const make = new Function('__c', 'document', 'window', 'performance', 'requestAnimationFrame', 'crypto', 'Math', 'fetch', 'navigator', 'addEventListener', 'setTimeout', '__strips', '__hud', src);
 const rng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 export const TIMING = JSON.parse(readFileSync(here + 'timing.json', 'utf8'));
 const W = 1004, H = 752, RX = Math.min(W, H) * .44, CX = W / 2, CY = H * .54;
 
-export function run(create, seed, { maxMs = 1200000, timing = TIMING, cap = Infinity } = {}) {
+export function run(create, seed, { maxMs = 1200000, timing = TIMING, cap = Infinity, learn = true, brain } = {}) {
   const noise = rng(seed ^ 0x5bd1e995);
   const M = Object.create(Math, { random: { value: rng(seed) } });
   for (const k of Object.getOwnPropertyNames(Math)) if (k !== 'random') Object.defineProperty(M, k, { value: Math[k] });
@@ -37,9 +37,10 @@ export function run(create, seed, { maxMs = 1200000, timing = TIMING, cap = Infi
     const rows = [...hostiles.map(o => ({ id: o.id, h: ha })), ...ships.map(o => ({ id: o.id, h: hs }))].map(r => { const o = { ...r, y }; y += r.h + 4; return o; });
     strips = { ships, hostiles, rows, gen: strips.gen + 1 };
   };
-  const readHud = () => { if (!g) return; const s = g.state(); hud = { lvl: s.lvl, landed: s.landed, shield: s.lives, active: s.ships.length, hostileCount: s.advs.length, map: s.mapIdx, turret: s.turret.level }; };
+  const readHud = () => { if (!g) return; const s = g.state(); hud = { lvl: s.lvl, landed: s.landed, shield: s.lives, active: s.ships.length, hostileCount: s.advs.length, map: s.mapIdx, dps: +g.power().toFixed(2) }; };
   const causes = { core: 0, fuel: 0, crash: 0, storm: 0 }, marks = [];
   g = make(causes, document, win, { now: () => ms }, () => 0, { randomUUID: () => 'x' }, M, () => new Promise(() => {}), {}, () => {}, () => 0, snap, readHud);
+  g.state().turret.learn = learn; if (brain) Object.assign(g.state().turret, structuredClone(brain));   // learn: false freezes the turret's aim
   g.resetGame();
   const adv = d => { ms += d; acc += d * timing.fps / 1000; while (acc >= 1) { acc--; if (!g.state().gameOver) g.frame(); } };
   const jit = d => { const u = noise(); return u < .9 ? d[0] * (.85 + u / 3) : d[1]; };   // [p50, p90]
@@ -79,5 +80,5 @@ export function run(create, seed, { maxMs = 1200000, timing = TIMING, cap = Infi
     adv(timing.wait);
   }
   const s = g.state();
-  return { seed, landed: s.landed, lvl: s.lvl, sec: +(ms / 1000).toFixed(1), acts, missed, lost, ...causes, marks, threw, ended: s.gameOver, cpuMs: +cpu.toFixed(1) };
+  return { shots: s.turret.shots, turretHits: s.turret.hits, curve: s.turret.curve, brain: { side: s.turret.side, out: s.turret.out }, seed, landed: s.landed, lvl: s.lvl, sec: +(ms / 1000).toFixed(1), acts, missed, lost, ...causes, marks, threw, ended: s.gameOver, cpuMs: +cpu.toFixed(1) };
 }

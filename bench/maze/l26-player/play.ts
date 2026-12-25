@@ -47,7 +47,7 @@ const read = () =>
       hostileCount: n('advCount'),
       career: text('totalCareer'),
       map: Number(document.querySelector('.maps .active')!.getAttribute('data-map')),
-      pds: Number(text('pdsLvl').match(/L(\d+)/)![1]),
+      dps: Number(text('power').match(/US ([\d.]+)/)![1]),
       hostiles: [...document.querySelectorAll('[data-adv]')].map((e) => ({
         id: at(e, 'adv'),
         x: +at(e, 'x'),
@@ -159,7 +159,7 @@ while (performance.now() < end) {
     shield: s.lives,
     active: s.active,
     map: s.map,
-    turret: s.pds,
+    dps: s.dps,
     hostileCount: s.hostileCount,
     storms: storms.map((q) => ({ ...q })),
     pads: padsFor(s.map),
