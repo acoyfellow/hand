@@ -98,8 +98,12 @@ describe('pipelined browser outline', () => {
       },
     };
     await browserCandidates(cdp, { width: 1280, height: 720 });
-    expect(expressions).toHaveLength(2);
+    const scans = expressions.filter((expression) => expression.includes('nearView'));
+    expect(scans).toHaveLength(2);
     const element = (top: number) => ({
+      localName: 'div',
+      matches: (selector: string) => selector.startsWith('a,'),
+      getClientRects: () => [1],
       closest: () => null,
       onclick: () => {},
       hasAttribute: () => false,
@@ -107,12 +111,62 @@ describe('pipelined browser outline', () => {
     });
     const inside = element(100);
     const justBelow = element(800);
-    const page = { querySelectorAll: () => [inside, justBelow, element(5000), element(-5000)] };
-    for (const expression of expressions) {
+    const page = { createTreeWalker: () => ({ nextNode: () => null }), querySelectorAll: () => [inside, justBelow, element(5000), element(-5000)] };
+    for (const expression of scans) {
       const scan = new Function('document', 'innerWidth', 'innerHeight', 'getComputedStyle', `return ${expression}`);
       const kept = scan(page, 1280, 720, () => ({ visibility: 'visible', display: 'block', cursor: 'auto' }));
-      expect(kept).toEqual([inside, justBelow]);
+      expect([...kept]).toEqual([inside, justBelow]);
     }
+  });
+
+  const scannedPage = (searchCount: number, vanished = 0) => {
+    const calls: string[] = [];
+    let failures = vanished;
+    const cdp: Cdp = {
+      async send(method, params = {}) {
+        calls.push(method);
+        if (method === 'Runtime.evaluate')
+          return String(params.expression).includes('wholeTree') ? { result: { objectId: 'controls' } } : { result: { value: false } };
+        if (method === 'DOM.performSearch') return { searchId: 's', resultCount: searchCount };
+        if (method === 'Runtime.getProperties')
+          return {
+            result: [
+              { name: '0', value: { objectId: 'one' } },
+              { name: 'length', value: { value: 1 } },
+              { name: 'size', value: { value: 7 } },
+              { name: 'wholeTree', value: { value: false } },
+            ],
+          };
+        if (method === 'Accessibility.getPartialAXTree') {
+          if (failures > 0) return { nodes: [{ ignored: true, role: { value: 'none' } }] };
+          return { nodes: [{ backendDOMNodeId: 1, role: { value: 'button' }, name: { value: 'Seen' } }] };
+        }
+        if (method === 'Accessibility.getFullAXTree')
+          return { nodes: [1, 2].map((n) => ({ backendDOMNodeId: n, role: { value: 'button' }, name: { value: n === 1 ? 'Seen' : 'In closed root' } })) };
+        if (method === 'Runtime.callFunctionOn') return { result: { value: failures-- <= 0 } };
+        if (method === 'DOM.getBoxModel') return { model: { border: [0, 0, 50, 0, 50, 20, 0, 20] } };
+        return {};
+      },
+    };
+    return { cdp, count: (method: string) => calls.filter((call) => call === method).length };
+  };
+
+  test('controls in view are read one by one when the scan saw the whole page', async () => {
+    const { cdp, count } = scannedPage(7);
+    expect((await browserCandidates(cdp, { width: 1280, height: 720 })).map((c) => c.name)).toEqual(['Seen']);
+    expect(count('Accessibility.getFullAXTree')).toBe(0);
+  });
+
+  test('the whole tree is read when the page holds elements the scan could not see', async () => {
+    const { cdp, count } = scannedPage(8);
+    expect((await browserCandidates(cdp, { width: 1280, height: 720 })).map((c) => c.name)).toEqual(['Seen', 'In closed root']);
+    expect(count('Accessibility.getPartialAXTree')).toBe(0);
+  });
+
+  test('a control that vanishes before it is read causes another read', async () => {
+    const { cdp, count } = scannedPage(7, 1);
+    expect((await browserCandidates(cdp, { width: 1280, height: 720 })).map((c) => c.name)).toEqual(['Seen']);
+    expect(count('Accessibility.getPartialAXTree')).toBe(2);
   });
 
   const rebuildingPage = (connected: boolean, rebuilds: number) => {

@@ -172,6 +172,42 @@ const CLICKABLE_SCAN = `(() => {
   });
 })()`;
 
+const CONTROL_SCAN = `(() => {
+  ${NEAR_VIEW}
+  const control = 'a,button,input,select,textarea,option,summary,[role],[tabindex],[contenteditable]';
+  const hidden = 'area,video[controls],audio[controls],input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=week]';
+  const found = [];
+  found.size = 0;
+  found.wholeTree = document.designMode === 'on';
+  const measure = (root) => {
+    found.size += root.querySelectorAll('*').length;
+    const text = document.createTreeWalker(root, 4 | 8 | 128);
+    while (text.nextNode()) if (text.currentNode.data.includes('<')) found.size++;
+  };
+  const measureFrame = (root) => {
+    measure(root);
+    for (const el of root.querySelectorAll('*')) {
+      if (el.shadowRoot) measureFrame(el.shadowRoot);
+      if (el.contentDocument) measureFrame(el.contentDocument);
+    }
+  };
+  const visit = (root) => {
+    measure(root);
+    for (const el of root.querySelectorAll('*')) {
+      if (el.contentDocument) measureFrame(el.contentDocument);
+      const custom = el.localName.includes('-');
+      if (el.shadowRoot) visit(el.shadowRoot);
+      const r = el.getBoundingClientRect();
+      if (!nearView(r)) { if (el.localName === 'area') found.wholeTree = true; continue; }
+      if (el.matches(hidden)) found.wholeTree = true;
+      if ((custom || el.matches(control)) && el.getClientRects().length) found.push(el);
+      if ((el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight) && !/^(none|normal)?$/.test(getComputedStyle(el, '::scroll-button(right)').content + getComputedStyle(el, '::scroll-marker-group').content.replace(/none|normal/g, ''))) found.wholeTree = true;
+    }
+  };
+  visit(document);
+  return found;
+})()`;
+
 const NEAR_LABEL = `function(){
   const own = (this.getAttribute('placeholder') || this.getAttribute('title') || '').trim();
   if (own) return own;
@@ -192,6 +228,10 @@ const SHAPE_NAME = `function(){
   const fill = this.getAttribute('fill');
   const shape = ['circle', 'rect', 'polygon', 'path', 'ellipse', 'line'].includes(this.tagName.toLowerCase()) ? this.tagName.toLowerCase() : '';
   return [label, shape, fill && fill !== 'none' ? fill : ''].filter(Boolean).join(' ') || this.tagName.toLowerCase();
+}`;
+
+const LISTENER_NAME = `function(){
+  return this.closest('a[href],button,input,select,textarea,[role]') || this === document.body ? null : (${SHAPE_NAME}).call(this);
 }`;
 
 const PIPELINE = 64;
@@ -223,24 +263,58 @@ async function clickableNodes(cdp: Cdp): Promise<number[]> {
 }
 
 async function listenerNodes(cdp: Cdp): Promise<number[]> {
-  const queue = await cdp.send('Runtime.evaluate', {
-    expression: `(() => {
-      ${NEAR_VIEW}
-      return [...document.querySelectorAll('body *')].filter((el) => {
-        if (el.closest('a[href],button,input,select,textarea,[role]')) return false;
-        const r = el.getBoundingClientRect();
-        return r.width >= 4 && nearView(r);
-      });
-    })()`,
-    returnByValue: false,
-  });
-  if (!queue.result?.objectId) return [];
-  const ids = await pipelined(await elementObjects(cdp, queue.result.objectId), async (objectId) => {
-    const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId, depth: 0 });
-    if (!(listeners as { type: string }[]).some((listener) => CLICK_EVENTS.has(listener.type))) return undefined;
-    return backendIdOf(cdp, objectId);
-  });
-  return ids.filter((id): id is number => id !== undefined);
+  const { result } = await cdp.send('Runtime.evaluate', { expression: 'document.body', returnByValue: false });
+  if (!result?.objectId) return [];
+  const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId: result.objectId, depth: -1 });
+  const ids = (listeners as { type: string; backendNodeId?: number }[])
+    .filter((l) => CLICK_EVENTS.has(l.type) && l.backendNodeId)
+    .map((l) => l.backendNodeId as number);
+  return [...new Set(ids)];
+}
+
+interface AxNode {
+  readonly ignored?: boolean;
+  readonly backendDOMNodeId?: number;
+  readonly role?: { readonly value?: string };
+  readonly name?: { readonly value?: unknown };
+}
+
+// This search also walks closed shadow roots, which page scripts cannot see. A count that differs from CONTROL_SCAN's means the scan missed something.
+async function nodeCount(cdp: Cdp): Promise<number> {
+  const { searchId, resultCount } = await cdp.send('DOM.performSearch', { query: '<' });
+  await cdp.send('DOM.discardSearchResults', { searchId });
+  return resultCount;
+}
+
+async function controlNodes(cdp: Cdp): Promise<{ nodes: AxNode[]; lost: boolean }> {
+  const wholeTree = async () => ({ nodes: (await cdp.send('Accessibility.getFullAXTree')).nodes as AxNode[], lost: false });
+  const searched = nodeCount(cdp).catch(() => -1);
+  const listed = await cdp.send('Runtime.evaluate', { expression: CONTROL_SCAN, returnByValue: false });
+  if (!listed.result?.objectId) return wholeTree();
+  const { result } = await cdp.send('Runtime.getProperties', { objectId: listed.result.objectId, ownProperties: true });
+  const properties = result as { name: string; value?: { value?: unknown; objectId?: string } }[];
+  const named = (name: string) => properties.find((property) => property.name === name)?.value;
+  if (named('wholeTree')?.value !== false) return wholeTree();
+  if (named('size')?.value !== (await searched)) return wholeTree();
+  const objects = properties
+    .filter((property) => /^\d+$/.test(property.name) && property.value?.objectId)
+    .map((property) => property.value?.objectId as string);
+  const read = pipelined(
+    objects,
+    async (objectId) => ((await cdp.send('Accessibility.getPartialAXTree', { objectId, fetchRelatives: false })).nodes as AxNode[])[0],
+  );
+  try {
+    const nodes = (await read).filter((node) => node !== undefined);
+    // Chrome describes a removed element as ignored instead of failing, so ask the page whether all of them are still there.
+    const { result: attached } = await cdp.send('Runtime.callFunctionOn', {
+      objectId: listed.result.objectId,
+      functionDeclaration: 'function(){ return this.every((el) => el.isConnected); }',
+      returnByValue: true,
+    });
+    return { nodes, lost: attached?.value !== true };
+  } catch {
+    return { nodes: [], lost: true };
+  }
 }
 
 const inView = (box: Box, viewport: { width: number; height: number }) =>
@@ -256,19 +330,21 @@ const MAX_READS = 3;
 
 export async function browserCandidates(cdp: Cdp, viewport: { width: number; height: number }): Promise<Candidate[]> {
   for (let read = 1; ; read++) {
-    const { candidates, unplaced } = await readCandidates(cdp, viewport);
-    if (read === MAX_READS || !unplaced.length) return candidates;
+    const { candidates, unplaced, lost } = await readCandidates(cdp, viewport);
+    if (read === MAX_READS) return candidates;
+    if (lost) continue;
+    if (!unplaced.length) return candidates;
     const gone = await pipelined(unplaced, (backendNodeId) => isGone(cdp, backendNodeId));
     if (!gone.includes(true)) return candidates;
   }
 }
 
-async function readCandidates(cdp: Cdp, viewport: { width: number; height: number }): Promise<{ candidates: Candidate[]; unplaced: number[] }> {
+async function readCandidates(cdp: Cdp, viewport: { width: number; height: number }): Promise<{ candidates: Candidate[]; unplaced: number[]; lost: boolean }> {
   const unplaced: number[] = [];
   await cdp.send('DOM.getDocument', { depth: 0 });
   const scans = Promise.all([clickableNodes(cdp).catch(() => []), listenerNodes(cdp).catch(() => [])]);
-  const [{ nodes }, dialog] = await Promise.all([
-    cdp.send('Accessibility.getFullAXTree'),
+  const [controls, dialog] = await Promise.all([
+    controlNodes(cdp),
     evaluate(
       cdp,
       '[...document.querySelectorAll("[role=dialog]")].some((el) => { const st = getComputedStyle(el); const r = el.getBoundingClientRect(); return st.display !== "none" && st.visibility !== "hidden" && r.width > 0 && r.height > 0; })',
@@ -277,9 +353,7 @@ async function readCandidates(cdp: Cdp, viewport: { width: number; height: numbe
   const modal = dialog === true;
   const found: Candidate[] = [];
   const seen = new Set<number>();
-  const axNodes = (nodes as { ignored?: boolean; backendDOMNodeId?: number; role?: { value?: string }; name?: { value?: unknown } }[]).filter(
-    (node) => !node.ignored && node.backendDOMNodeId && INTERACTIVE.has(node.role?.value as string),
-  );
+  const axNodes = controls.nodes.filter((node) => !node.ignored && node.backendDOMNodeId && INTERACTIVE.has(node.role?.value as string));
   const axRows = await pipelined(axNodes, async (node) => {
     const backendNodeId = node.backendDOMNodeId as number;
     const role = node.role?.value as string;
@@ -299,14 +373,20 @@ async function readCandidates(cdp: Cdp, viewport: { width: number; height: numbe
     found.push(row);
   }
   const [clickable, listened] = await scans;
+  const pointed = new Set(clickable);
   const extra = [...new Set([...clickable, ...listened])].filter((backendNodeId) => !seen.has(backendNodeId));
+  const boxless: number[] = [];
   const extraRows = await pipelined(extra, async (backendNodeId) => {
+    const listenerOnly = !pointed.has(backendNodeId);
     const box = await boxOf(cdp, backendNodeId);
-    if (!box) unplaced.push(backendNodeId);
-    if (!box || !inView(box, viewport)) return undefined;
-    const name = String(await callOn(cdp, backendNodeId, SHAPE_NAME).catch(() => '')).slice(0, 80);
-    return { id: '', role: 'clickable', name, backendNodeId, ...box } as Candidate;
+    if (!box) (listenerOnly ? boxless : unplaced).push(backendNodeId);
+    if (!box || !inView(box, viewport) || (listenerOnly && box.w < 4)) return undefined;
+    const name = await callOn(cdp, backendNodeId, listenerOnly ? LISTENER_NAME : SHAPE_NAME).catch(() => '');
+    if (name === null) return undefined;
+    return { id: '', role: 'clickable', name: String(name).slice(0, 80), backendNodeId, ...box } as Candidate;
   });
+  const stillListening = boxless.length ? new Set(await listenerNodes(cdp).catch(() => [])) : undefined;
+  const lost = controls.lost || boxless.some((backendNodeId) => !stillListening?.has(backendNodeId));
   for (const row of extraRows) {
     if (!row || seen.has(row.backendNodeId)) continue;
     seen.add(row.backendNodeId);
@@ -328,7 +408,7 @@ async function readCandidates(cdp: Cdp, viewport: { width: number; height: numbe
   const kept = found.filter((c) => !insideOther(c));
   const visible = modal ? (await Promise.all(kept.map(async (c) => ((await insideDialog(cdp, c.backendNodeId)) ? c : null)))).filter((c) => c !== null) : kept;
   visible.sort((a, b) => a.y - b.y || a.x - b.x);
-  return { candidates: visible.map((c, i) => ({ ...c, id: `e${i + 1}` })), unplaced };
+  return { candidates: visible.map((c, i) => ({ ...c, id: `e${i + 1}` })), unplaced, lost };
 }
 
 export async function browserScreenshot(cdp: Cdp, clip?: Box, quality = 80): Promise<string> {
