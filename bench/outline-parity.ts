@@ -66,6 +66,20 @@ const fixtures: Record<string, string> = {
   'listener inside an editable area': `<div contenteditable><p id=a>Inside</p></div>${script("a.addEventListener('click',()=>{})")}`,
   'click listener on an svg shape': `<svg width=80 height=80 viewBox="0 0 40 40"><circle id=a cx=20 cy=20 r=10 fill=red stroke=black stroke-width=4 /></svg>${script("a.addEventListener('click',()=>{})")}`,
   'click listener on a thick svg line': `<svg width=80 height=80><line id=a x1=40 y1=5 x2=40 y2=70 stroke=black stroke-width=12 /></svg>${script("a.addEventListener('click',()=>{})")}`,
+  'every date and time input':
+    '<input type=date value=2026-12-25><input type=time value=10:30:15 step=1><input type=datetime-local><input type=month><input type=week>',
+  'disabled and readonly dates': '<input type=date disabled><input type=date readonly value=2026-01-02>',
+  'right to left date': '<div dir=rtl lang=ar><input type=date></div>',
+  'date input without a picker': '<style>input::-webkit-calendar-picker-indicator{display:none}</style><input type=date>',
+  'date input in a shadow root': `<div id=a></div>${script("a.attachShadow({mode:'open'}).innerHTML='<label>In <input type=date></label>'")}`,
+  'hidden dates and videos':
+    '<input type=date style=visibility:hidden><input type=date style=display:none><video controls style=visibility:hidden></video><input type=date style=opacity:0>',
+  'video in a clickable card': '<div style=cursor:pointer><video controls width=300 height=160></video>Watch</div>',
+  'video half out of view': '<div style=height:640px></div><video controls width=400 height=300></video>',
+  'narrow video': '<video controls width=90 height=60></video><audio controls style=width:120px></audio>',
+  'date among many buttons': `${Array.from({ length: 40 }, (_, i) => `<button>B${i}</button>`).join('')}<input type=date><p>after</p><a href=#a>Last</a>`,
+  'visible child of a hidden parent': '<div style=visibility:hidden><button>Gone</button><button style=visibility:visible>Here</button></div>',
+  'tiny real checkbox': '<label><input type=checkbox style="width:1px;height:1px;opacity:0">Styled</label>',
   'zoomed controls': '<div style=zoom:1.5><button>Zoomed</button><a href=#a>Zoomed link that is long</a></div>',
   'controls in columns':
     '<div style="columns:3;width:400px"><a href=#a>A link long enough to break across two columns of this narrow box, or so</a><p>x<p>y</div>',

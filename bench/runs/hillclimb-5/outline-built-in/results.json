@@ -1,0 +1,97 @@
+{
+  "generatedAt": "2026-12-25T13:37:13.528Z",
+  "chrome": "159.0.8154.113",
+  "repeats": 40,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "rows": [
+    {
+      "url": "https://www.w3schools.com/html/html5_video.asp",
+      "scroll": 0,
+      "controls": 78,
+      "identical": "39/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 10.05,
+        "p95": 17.66,
+        "mean": 10.66
+      },
+      "after": {
+        "median": 10.62,
+        "p95": 16.14,
+        "mean": 11.28
+      }
+    },
+    {
+      "url": "https://www.w3schools.com/html/html5_video.asp",
+      "scroll": 1500,
+      "controls": 61,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 8.97,
+        "p95": 10.51,
+        "mean": 9.06
+      },
+      "after": {
+        "median": 9.5,
+        "p95": 21.08,
+        "mean": 10.2
+      }
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/video",
+      "scroll": 0,
+      "controls": 70,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 13.4,
+        "p95": 17.45,
+        "mean": 13.68
+      },
+      "after": {
+        "median": 12.96,
+        "p95": 17.59,
+        "mean": 13.54
+      }
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/video",
+      "scroll": 1500,
+      "controls": 65,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 12.49,
+        "p95": 17.1,
+        "mean": 13.04
+      },
+      "after": {
+        "median": 12.61,
+        "p95": 16.96,
+        "mean": 13.26
+      }
+    },
+    {
+      "url": "https://www.selenium.dev/selenium/web/web-form.html",
+      "scroll": 0,
+      "controls": 16,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 1.4,
+        "p95": 4.03,
+        "mean": 1.66
+      },
+      "after": {
+        "median": 1.44,
+        "p95": 2.87,
+        "mean": 1.59
+      }
+    }
+  ],
+  "sha256": "e98f182ad5bf61dfe0cb8b367a43b674af8c69ffd5cb2112ccb345b5d36dce06"
+}

@@ -1,0 +1,1323 @@
+{
+  "generatedAt": "2026-12-25T13:39:19.602Z",
+  "fixtures": 70,
+  "sites": [
+    "https://github.com/microsoft/playwright-mcp",
+    "https://github.com/trycua/cua/issues",
+    "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input",
+    "https://en.wikipedia.org/wiki/Web_browser",
+    "https://www.cloudflare.com/",
+    "https://developers.cloudflare.com/workers/",
+    "https://stripe.com/",
+    "https://www.npmjs.com/package/playwright",
+    "https://react.dev/",
+    "https://svelte.dev/",
+    "https://tailwindcss.com/",
+    "https://arxiv.org/list/cs.AI/recent",
+    "https://stackoverflow.com/questions",
+    "https://www.apple.com/",
+    "https://duckduckgo.com/?q=browser",
+    "https://shoelace.style/components/button",
+    "https://material-web.dev/components/button/",
+    "https://www.youtube.com/",
+    "https://hand.coey.dev/docs/",
+    "https://hand.coey.dev/maze/",
+    "https://maze.customer0.dev/l12",
+    "https://maze.customer0.dev/l22",
+    "https://www.w3schools.com/html/html5_video.asp",
+    "https://www.selenium.dev/selenium/web/web-form.html"
+  ],
+  "counts": {
+    "same": 141,
+    "different": 0,
+    "unstable": 1,
+    "failed": 0
+  },
+  "rows": [
+    {
+      "name": "open shadow root",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "nested open shadow roots",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "closed shadow root on a custom element",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": true,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "closed shadow root on a div",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": true,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "closed shadow root on a div with slotted text",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": true,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "closed shadow root on a zero-size custom element",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": true,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "closed shadow root on a display:contents custom element",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": true,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "open shadow root in a display:contents host",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "closed shadow root inside an open one",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": true,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "custom element with an internal role",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "date input",
+      "scroll": 0,
+      "result": "same",
+      "controls": 4,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "time input",
+      "scroll": 0,
+      "result": "same",
+      "controls": 4,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "number input",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "search input with text",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "file input",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "color input",
+      "scroll": 0,
+      "result": "same",
+      "controls": 0,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "range input",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "password input",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "input with a datalist",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "video with controls",
+      "scroll": 0,
+      "result": "unstable",
+      "controls": 0,
+      "wholeTree": false,
+      "missing": [],
+      "added": [
+        "button \"play\" 8,136,48,48",
+        "button \"mute\" 264,136,48,48",
+        "button \"enter full screen\" 312,136,48,48",
+        "button \"show more media controls\" 360,136,48,48",
+        "slider \"video time scrubber\" 8,184,400,24"
+      ]
+    },
+    {
+      "name": "audio with controls",
+      "scroll": 0,
+      "result": "same",
+      "controls": 4,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "image map",
+      "scroll": 0,
+      "result": "same",
+      "controls": 0,
+      "wholeTree": true,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "details and summary",
+      "scroll": 0,
+      "result": "same",
+      "controls": 0,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "closed select",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "open list select",
+      "scroll": 0,
+      "result": "same",
+      "controls": 4,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "select drawn by the page",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "contenteditable",
+      "scroll": 0,
+      "result": "same",
+      "controls": 0,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "contenteditable plaintext",
+      "scroll": 0,
+      "result": "same",
+      "controls": 0,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "whole page editable",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": true,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "focusable div",
+      "scroll": 0,
+      "result": "same",
+      "controls": 0,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "svg link",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "link wrapping over lines",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "link around a block",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "button with display:contents",
+      "scroll": 0,
+      "result": "same",
+      "controls": 0,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "disabled, hidden, inert and aria-hidden",
+      "scroll": 0,
+      "result": "same",
+      "controls": 2,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "aria roles",
+      "scroll": 0,
+      "result": "same",
+      "controls": 4,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "aria-owns order",
+      "scroll": 0,
+      "result": "same",
+      "controls": 3,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "open dialog",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "popover",
+      "scroll": 0,
+      "result": "same",
+      "controls": 2,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "top layer modal",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "same-origin iframe",
+      "scroll": 0,
+      "result": "same",
+      "controls": 0,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "nested same-origin iframes",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "text with angle brackets",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "css carousel",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": true,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "css carousel, left button only",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": true,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "click listeners",
+      "scroll": 0,
+      "result": "same",
+      "controls": 4,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "click listeners when the page defines getEventListeners",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "listener inside an editable area",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "click listener on an svg shape",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "click listener on a thick svg line",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "every date and time input",
+      "scroll": 0,
+      "result": "same",
+      "controls": 22,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "disabled and readonly dates",
+      "scroll": 0,
+      "result": "same",
+      "controls": 6,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "right to left date",
+      "scroll": 0,
+      "result": "same",
+      "controls": 4,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "date input without a picker",
+      "scroll": 0,
+      "result": "same",
+      "controls": 3,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "date input in a shadow root",
+      "scroll": 0,
+      "result": "same",
+      "controls": 4,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "hidden dates and videos",
+      "scroll": 0,
+      "result": "same",
+      "controls": 4,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "video in a clickable card",
+      "scroll": 0,
+      "result": "same",
+      "controls": 7,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "video half out of view",
+      "scroll": 0,
+      "result": "same",
+      "controls": 0,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "narrow video",
+      "scroll": 0,
+      "result": "same",
+      "controls": 5,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "date among many buttons",
+      "scroll": 0,
+      "result": "same",
+      "controls": 45,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "visible child of a hidden parent",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "tiny real checkbox",
+      "scroll": 0,
+      "result": "same",
+      "controls": 0,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "zoomed controls",
+      "scroll": 0,
+      "result": "same",
+      "controls": 2,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "controls in columns",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "3d transform",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "listener on a hidden element",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "transformed controls",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "scrolled container",
+      "scroll": 0,
+      "result": "same",
+      "controls": 2,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "controls just outside the view",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "more than one word of hidden text",
+      "scroll": 0,
+      "result": "same",
+      "controls": 1,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://github.com/microsoft/playwright-mcp",
+      "scroll": 0,
+      "result": "same",
+      "controls": 92,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://github.com/microsoft/playwright-mcp",
+      "scroll": 900,
+      "result": "same",
+      "controls": 95,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://github.com/microsoft/playwright-mcp",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 23,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://github.com/trycua/cua/issues",
+      "scroll": 0,
+      "result": "same",
+      "controls": 58,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://github.com/trycua/cua/issues",
+      "scroll": 900,
+      "result": "same",
+      "controls": 33,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://github.com/trycua/cua/issues",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 47,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input",
+      "scroll": 0,
+      "result": "same",
+      "controls": 70,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input",
+      "scroll": 900,
+      "result": "same",
+      "controls": 60,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 62,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://en.wikipedia.org/wiki/Web_browser",
+      "scroll": 0,
+      "result": "same",
+      "controls": 78,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://en.wikipedia.org/wiki/Web_browser",
+      "scroll": 900,
+      "result": "same",
+      "controls": 60,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://en.wikipedia.org/wiki/Web_browser",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 58,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.cloudflare.com/",
+      "scroll": 0,
+      "result": "same",
+      "controls": 5,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.cloudflare.com/",
+      "scroll": 900,
+      "result": "same",
+      "controls": 5,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.cloudflare.com/",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 5,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://developers.cloudflare.com/workers/",
+      "scroll": 0,
+      "result": "same",
+      "controls": 5,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://developers.cloudflare.com/workers/",
+      "scroll": 900,
+      "result": "same",
+      "controls": 5,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://developers.cloudflare.com/workers/",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 5,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://stripe.com/",
+      "scroll": 0,
+      "result": "same",
+      "controls": 18,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://stripe.com/",
+      "scroll": 900,
+      "result": "same",
+      "controls": 6,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://stripe.com/",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 3,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.npmjs.com/package/playwright",
+      "scroll": 0,
+      "result": "same",
+      "controls": 31,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.npmjs.com/package/playwright",
+      "scroll": 900,
+      "result": "same",
+      "controls": 18,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.npmjs.com/package/playwright",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 4,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://react.dev/",
+      "scroll": 0,
+      "result": "same",
+      "controls": 13,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://react.dev/",
+      "scroll": 900,
+      "result": "same",
+      "controls": 12,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://react.dev/",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 11,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://svelte.dev/",
+      "scroll": 0,
+      "result": "same",
+      "controls": 22,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://svelte.dev/",
+      "scroll": 900,
+      "result": "same",
+      "controls": 19,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://svelte.dev/",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 117,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://tailwindcss.com/",
+      "scroll": 0,
+      "result": "same",
+      "controls": 12,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://tailwindcss.com/",
+      "scroll": 900,
+      "result": "same",
+      "controls": 15,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://tailwindcss.com/",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 19,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://arxiv.org/list/cs.AI/recent",
+      "scroll": 0,
+      "result": "same",
+      "controls": 43,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://arxiv.org/list/cs.AI/recent",
+      "scroll": 900,
+      "result": "same",
+      "controls": 89,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://arxiv.org/list/cs.AI/recent",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 94,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://stackoverflow.com/questions",
+      "scroll": 0,
+      "result": "same",
+      "controls": 4,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://stackoverflow.com/questions",
+      "scroll": 900,
+      "result": "same",
+      "controls": 4,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://stackoverflow.com/questions",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 4,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.apple.com/",
+      "scroll": 0,
+      "result": "same",
+      "controls": 28,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.apple.com/",
+      "scroll": 900,
+      "result": "same",
+      "controls": 31,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.apple.com/",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 34,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://duckduckgo.com/?q=browser",
+      "scroll": 0,
+      "result": "same",
+      "controls": 33,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://duckduckgo.com/?q=browser",
+      "scroll": 900,
+      "result": "same",
+      "controls": 23,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://duckduckgo.com/?q=browser",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 23,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://shoelace.style/components/button",
+      "scroll": 0,
+      "result": "same",
+      "controls": 64,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://shoelace.style/components/button",
+      "scroll": 900,
+      "result": "same",
+      "controls": 72,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://shoelace.style/components/button",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 64,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://material-web.dev/components/button/",
+      "scroll": 0,
+      "result": "same",
+      "controls": 22,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://material-web.dev/components/button/",
+      "scroll": 900,
+      "result": "same",
+      "controls": 22,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://material-web.dev/components/button/",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 22,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.youtube.com/",
+      "scroll": 0,
+      "result": "same",
+      "controls": 12,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.youtube.com/",
+      "scroll": 900,
+      "result": "same",
+      "controls": 12,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.youtube.com/",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 12,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://hand.coey.dev/docs/",
+      "scroll": 0,
+      "result": "same",
+      "controls": 24,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://hand.coey.dev/docs/",
+      "scroll": 900,
+      "result": "same",
+      "controls": 26,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://hand.coey.dev/docs/",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 24,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://hand.coey.dev/maze/",
+      "scroll": 0,
+      "result": "same",
+      "controls": 8,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://hand.coey.dev/maze/",
+      "scroll": 900,
+      "result": "same",
+      "controls": 10,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://hand.coey.dev/maze/",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 14,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://maze.customer0.dev/l12",
+      "scroll": 0,
+      "result": "same",
+      "controls": 18,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://maze.customer0.dev/l12",
+      "scroll": 900,
+      "result": "same",
+      "controls": 18,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://maze.customer0.dev/l12",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 18,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://maze.customer0.dev/l22",
+      "scroll": 0,
+      "result": "same",
+      "controls": 15,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://maze.customer0.dev/l22",
+      "scroll": 900,
+      "result": "same",
+      "controls": 15,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://maze.customer0.dev/l22",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 15,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.w3schools.com/html/html5_video.asp",
+      "scroll": 0,
+      "result": "same",
+      "controls": 78,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.w3schools.com/html/html5_video.asp",
+      "scroll": 900,
+      "result": "same",
+      "controls": 67,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.w3schools.com/html/html5_video.asp",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 62,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.selenium.dev/selenium/web/web-form.html",
+      "scroll": 0,
+      "result": "same",
+      "controls": 16,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.selenium.dev/selenium/web/web-form.html",
+      "scroll": 900,
+      "result": "same",
+      "controls": 16,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    },
+    {
+      "name": "https://www.selenium.dev/selenium/web/web-form.html",
+      "scroll": 2500,
+      "result": "same",
+      "controls": 16,
+      "wholeTree": false,
+      "missing": [],
+      "added": []
+    }
+  ],
+  "sha256": "e17009a55dd4f0bc5c435c7a0ce6b6d18a6d363f092066b8dca49b5a2d120623"
+}

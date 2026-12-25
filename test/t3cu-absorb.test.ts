@@ -183,6 +183,49 @@ describe('pipelined browser outline', () => {
     expect(count('Accessibility.getPartialAXTree')).toBe(2);
   });
 
+  test('fields Chrome draws inside a date input are read without the whole tree, and again if Chrome redraws them', async () => {
+    let describes = 0;
+    const calls: string[] = [];
+    const cdp: Cdp = {
+      async send(method, params = {}) {
+        calls.push(method);
+        if (method === 'Runtime.evaluate') return { result: { objectId: 'scan' } };
+        if (method === 'DOM.performSearch') return { searchId: 's', resultCount: 7 };
+        if (method === 'Runtime.getProperties')
+          return {
+            result:
+              params.objectId === 'builtIn'
+                ? [{ name: '0', value: { objectId: 'date' } }]
+                : params.objectId === 'scan'
+                  ? [
+                      { name: 'builtIn', value: { objectId: 'builtIn' } },
+                      { name: 'size', value: { value: 7 } },
+                      { name: 'wholeTree', value: { value: false } },
+                    ]
+                  : [],
+          };
+        if (method === 'DOM.describeNode') {
+          const field = describes++ === 0 ? 10 : 20;
+          return {
+            node: {
+              backendNodeId: 1,
+              shadowRoots: [{ backendNodeId: 2, children: [{ backendNodeId: field, localName: 'span', attributes: ['role', 'spinbutton'] }] }],
+            },
+          };
+        }
+        if (method === 'Accessibility.getPartialAXTree')
+          return {
+            nodes: [{ backendDOMNodeId: params.backendNodeId, ignored: params.backendNodeId === 10, role: { value: 'spinbutton' }, name: { value: 'Day' } }],
+          };
+        if (method === 'Runtime.callFunctionOn') return { result: { value: { attached: true, controls: [], extras: [] } } };
+        if (method === 'DOM.getBoxModel') return { model: { border: [0, 0, 50, 0, 50, 20, 0, 20] } };
+        return {};
+      },
+    };
+    expect((await browserCandidates(cdp, { width: 1280, height: 720 })).map((c) => [c.name, c.backendNodeId])).toEqual([['Day', 20]]);
+    expect(calls).not.toContain('Accessibility.getFullAXTree');
+  });
+
   const rebuildingPage = (connected: boolean, rebuilds: number) => {
     let reads = 0;
     const cdp: Cdp = {

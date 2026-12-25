@@ -1,0 +1,114 @@
+{
+  "generatedAt": "2026-12-25T13:43:28.907Z",
+  "chrome": "159.0.8154.113",
+  "repeats": 40,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "rows": [
+    {
+      "url": "https://www.w3schools.com/html/html5_video.asp",
+      "scroll": 800,
+      "controls": 67,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 26.87,
+        "p95": 30.65,
+        "mean": 27.55
+      },
+      "after": {
+        "median": 11.76,
+        "p95": 13.65,
+        "mean": 12.04
+      }
+    },
+    {
+      "url": "https://www.w3schools.com/html/html5_video.asp",
+      "scroll": 2350,
+      "controls": 62,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 9.11,
+        "p95": 12.25,
+        "mean": 9.61
+      },
+      "after": {
+        "median": 9.37,
+        "p95": 13.32,
+        "mean": 9.75
+      }
+    },
+    {
+      "url": "https://www.w3schools.com/html/html5_audio.asp",
+      "scroll": 800,
+      "controls": 69,
+      "identical": "39/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 25.07,
+        "p95": 33.82,
+        "mean": 26.38
+      },
+      "after": {
+        "median": 11.03,
+        "p95": 14.71,
+        "mean": 11.46
+      }
+    },
+    {
+      "url": "https://www.w3schools.com/html/html5_audio.asp",
+      "scroll": 2350,
+      "controls": 61,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 9.03,
+        "p95": 16.64,
+        "mean": 9.94
+      },
+      "after": {
+        "median": 9.47,
+        "p95": 17.15,
+        "mean": 10.29
+      }
+    },
+    {
+      "url": "https://web.dev/articles/video-and-source-tags",
+      "scroll": 800,
+      "controls": 49,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 5.04,
+        "p95": 8.38,
+        "mean": 5.45
+      },
+      "after": {
+        "median": 5.16,
+        "p95": 10.18,
+        "mean": 5.51
+      }
+    },
+    {
+      "url": "https://web.dev/articles/video-and-source-tags",
+      "scroll": 2350,
+      "controls": 48,
+      "identical": "40/40",
+      "controlIdentical": "40/40",
+      "before": {
+        "median": 14.37,
+        "p95": 17.67,
+        "mean": 14.92
+      },
+      "after": {
+        "median": 6.52,
+        "p95": 9.18,
+        "mean": 6.91
+      }
+    }
+  ],
+  "sha256": "46ad410e8d48097e2328612c46b7b162ff0383d8f5c286390861ea5ccf033d28"
+}

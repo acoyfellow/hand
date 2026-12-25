@@ -1,0 +1,25 @@
+{
+  "generatedAt": "2026-12-25T13:41:00.829Z",
+  "page": "six date inputs, rebuilt every 40 ms",
+  "rows": [
+    {
+      "arm": "before",
+      "reads": 6000,
+      "incomplete": 0,
+      "buttonsInIncomplete": [],
+      "medianMs": 2.39,
+      "p99Ms": 8.44,
+      "maxMs": 14.78
+    },
+    {
+      "arm": "after",
+      "reads": 6000,
+      "incomplete": 0,
+      "buttonsInIncomplete": [],
+      "medianMs": 2.82,
+      "p99Ms": 12.68,
+      "maxMs": 33.23
+    }
+  ],
+  "sha256": "6052b2dfbb797aea8422804a69fde50783f88d2f6b7dab9691cb4722778b10ec"
+}

@@ -9,7 +9,7 @@ const { browserCandidates: before } = (await import(base)) as { browserCandidate
 const out = process.env.HAND_OUT ?? 'bench/runs/outline-ab';
 const N = Number(process.env.HAND_REPEATS ?? 40);
 const viewport = { width: 1280, height: 720 };
-const urls = [
+const urls = process.env.HAND_SITES?.split(',') ?? [
   'https://maze.customer0.dev/l21',
   'https://maze.customer0.dev/l24',
   'https://hand.coey.dev/',
@@ -27,7 +27,7 @@ const stats = (values: number[]) => {
 const browser = await chromium.launch({ headless: true, channel: 'chrome' });
 const rows = [];
 for (const url of urls) {
-  for (const scroll of [0, 1500]) {
+  for (const scroll of (process.env.HAND_SCROLLS ?? '0,1500').split(',').map(Number)) {
     const page = await (await browser.newContext({ viewport })).newPage();
     await page.goto(url, { waitUntil: 'load' });
     await page.waitForTimeout(1000);
