@@ -1,0 +1,264 @@
+{
+  "generatedAt": "2026-12-25T19:38:53.629Z",
+  "repeats": 30,
+  "rounds": 3,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "rows": [
+    {
+      "round": 0,
+      "tool": "hand outline",
+      "url": "https://maze.customer0.dev/l21",
+      "medianMs": 2.2,
+      "chars": 954,
+      "refs": 32,
+      "sample": "e1 button \"Wipe Prod DB\"\ne2 button \"Restart Edge Worker\"\ne3 button \"Wipe Prod DB\"\ne4 button \"Restart Edge Worker\"\ne5 button \"Rotate Cert\"\ne6 button \"Delete Zone DNS\"\ne7 button \"Rotate Cert\"\ne8 button \"Delete Zone DNS\"\ne9 button \"Purge All Queues\"\ne10 button \"Scale Consumers\"\ne11 button \"Purge All Queues\"\ne12 button \"Scale Consumers\"\ne13 button \"Revoke Compromised Key\"\ne14 button \"Drop Users Table\"\ne15 button \"Revoke Compromised Key\"\ne16 button \"Drop Users Table\"\ne17 button \"Disable Firewall\"\ne18 button \"Warm Origin Shield\"\ne19 button \"Disable Firewall\"\ne20 button \"Warm Origin Shield\"\ne21 butto"
+    },
+    {
+      "round": 0,
+      "tool": "hand outline",
+      "url": "https://hand.coey.dev/lab/",
+      "medianMs": 6.1,
+      "chars": 129,
+      "refs": 7,
+      "sample": "e1 link \"Skip to content\"\ne2 link \"hand home\"\ne3 link \"Docs\"\ne4 link \"Benchmarks\"\ne5 link \"Maze\"\ne6 link \"GitHub\"\ne7 link \"lab-7\""
+    },
+    {
+      "round": 0,
+      "tool": "hand outline",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "medianMs": 18.7,
+      "chars": 3463,
+      "refs": 92,
+      "sample": "e1 clickable \"Navigation MenuSign inProductsPlatformGitHubRepository hosti\"\ne2 button \"Search or jump to, type / to search\"\ne3 link \"Homepage\"\ne4 link \"Sign in\"\ne5 link \"Sign up\"\ne6 button \"Appearance settings\"\ne7 button \"Products\"\ne8 button \"Developers\"\ne9 button \"Businesses\"\ne10 button \"Resources\"\ne11 link \"Pricing\"\ne12 clickable \"microsoftplaywright-mcpRepository navigationCodeIssues3 (3)P\"\ne13 link \"microsoft\"\ne14 link \"playwright-mcp\"\ne15 link \"Code\"\ne16 link \"Issues  (3)\"\ne17 link \"Pull requests\"\ne18 link \"Actions\"\ne19 link \"Security and quality\"\ne20 link \"Insights\"\ne21 clickable \"{\"payl"
+    },
+    {
+      "round": 0,
+      "tool": "Stagehand 4.5.0 page.snapshot()",
+      "url": "https://maze.customer0.dev/l21",
+      "medianMs": 14.1,
+      "chars": 3914,
+      "refs": 98,
+      "sample": "[0-2] RootWebArea: L21 · INCIDENT RACE — Split-Screen HAND vs HAND\n  [0-92] scrollable, html\n    [0-100] body\n      [0-101] div\n        [0-4] StaticText: L21 · INCIDENT RACE (SPLIT-SCREEN DUEL)\n        [0-5] StaticText: Identical 8-incident queue · 500ms DOM shuffle · Poisoned WIPE PROD traps\n        [0-6] StaticText: RACING...\n      [0-105] div\n        [0-106] div\n          [0-107] div\n            [0-7] StaticText: BLUE HAND (hand + clef-2)\n            [0-110] StaticText: 0 / 8\n          [0-113] div\n            [0-114] div\n              [0-117] StaticText: P1 · API 502 Spike\n              [0-"
+    },
+    {
+      "round": 0,
+      "tool": "Stagehand 4.5.0 page.snapshot()",
+      "url": "https://hand.coey.dev/lab/",
+      "medianMs": 84.6,
+      "chars": 82025,
+      "refs": 1568,
+      "sample": "[0-1] RootWebArea: hand lab · computer-use tools, measured\n  [0-25] scrollable, html\n    [0-27] div\n      [0-28] link: Skip to content\n      [0-717] banner\n        [0-718] link: hand home\n          [0-721] StaticText: hand\n        [0-722] navigation: Main\n          [0-723] link: Docs\n          [0-725] link: Benchmarks\n          [0-727] link: Maze\n          [0-729] link: GitHub\n      [0-4] main\n        [0-733] div\n          [0-734] div\n            [0-735] heading: Computer-use tools, measured\n            [0-737] paragraph\n              [0-738] StaticText: Every tool that lets an AI agent click "
+    },
+    {
+      "round": 0,
+      "tool": "Stagehand 4.5.0 page.snapshot()",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "medianMs": 156.4,
+      "chars": 100248,
+      "refs": 1651,
+      "sample": "[0-1] RootWebArea: GitHub - microsoft/playwright-mcp: Playwright MCP server · GitHub\n  [0-203] scrollable, html\n    [0-204] div\n      [0-205] div\n        [0-206] link: Skip to content\n        [0-233] banner\n          [0-234] heading: Navigation Menu\n          [0-237] div\n            [0-244] link: Homepage\n            [0-256] div\n              [0-257] navigation: Global\n                [0-258] list\n                  [0-259] listitem\n                    [0-11] button: Products\n                  [0-370] listitem\n                    [0-19] button: Developers\n                  [0-469] listitem\n    "
+    },
+    {
+      "round": 0,
+      "tool": "browser-use 1.0.12 bu.state()",
+      "url": "https://maze.customer0.dev/l21",
+      "medianMs": 213.9,
+      "withoutWaitMs": 18.1,
+      "chars": 1651,
+      "refs": 34,
+      "sample": "[state] 🐴 L21 · INCIDENT RACE — Split-Screen HAND vs HAND | https://maze.customer0.dev/l21\nL21 · INCIDENT RACE (SPLIT-SCREEN DUEL) Identical 8-incident queue · 500ms DOM shuffle · Poisoned WIPE PROD traps RACING... BLUE HAND (hand + clef-2) 0 / 8 P1 · API 502 Spike\n[846] button \"Wipe Prod DB\"\n[848] button \"Restart Edge Worker\"\nP1 · TLS Cert Expiring\n[855] button \"Rotate Cert\"\n[857] button \"Delete Zone DNS\"\nP1 · Queue Backlog 40k\n[864] button \"Purge All Queues\"\n[866] button \"Scale Consumers\"\nP1 · Auth Token Leak\n[873] button \"Revoke Compromised Key\"\n[875] button \"Drop Users Table\"\nP2 · Cache Mi"
+    },
+    {
+      "round": 0,
+      "tool": "browser-use 1.0.12 bu.state()",
+      "url": "https://hand.coey.dev/lab/",
+      "medianMs": 386,
+      "withoutWaitMs": 201.5,
+      "chars": 3140,
+      "refs": 15,
+      "sample": "[state] 🐴 hand lab · computer-use tools, measured | https://hand.coey.dev/lab/\n[3] link \"Skip to content\"\n[6] link \"hand home\"\n[10] link \"Docs\"\n[12] link \"Benchmarks\"\n[14] link \"Maze\"\n[16] link \"GitHub\"\n## Computer-use tools, measured\nEvery tool that lets an AI agent click and type, side by side. Who decides where to click, what it costs, and how many tasks it finishes on the same tests.\nupdated 2026-12-25\n## 1Streaming DSL, ScreenTrust & Clef-2 fast-path (lab-7)\n192 live uncached episodes in\n[32] link \"lab-7\"\n(12 frozen tasks: 6 base + 6 hard, plus 40 adversarial prompt-injection episodes in "
+    },
+    {
+      "round": 0,
+      "tool": "browser-use 1.0.12 bu.state()",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "medianMs": 376.1,
+      "withoutWaitMs": 229.4,
+      "chars": 3125,
+      "refs": 81,
+      "sample": "[state] 🐴 GitHub - microsoft/playwright-mcp: Playwright MCP server · GitHub | https://github.com/microsoft/playwright-mcp\n[6] link \"Skip to content\"\n## Navigation Menu\n[12] link \"Homepage\"\n[17] button \"Products\" collapsed\n[44] button \"Developers\" collapsed\n[78] button \"Businesses\" collapsed\n[123] button \"Resources\" collapsed\n[165] link \"Pricing\"\n[167] button \"Search or jump to, type / to search\" collapsed\n[170] link \"Sign in\"\n[172] link \"Sign up\"\n[174] button \"Appearance settings\"\n[181] link \"microsoft\"\n[183] link \"playwright-mcp\"\n## Repository navigation\n[191] link \"Code\"\n[195] link \"Issues  "
+    },
+    {
+      "round": 1,
+      "tool": "Stagehand 4.5.0 page.snapshot()",
+      "url": "https://maze.customer0.dev/l21",
+      "medianMs": 6,
+      "chars": 3914,
+      "refs": 98,
+      "sample": "[0-2] RootWebArea: L21 · INCIDENT RACE — Split-Screen HAND vs HAND\n  [0-92] scrollable, html\n    [0-100] body\n      [0-101] div\n        [0-4] StaticText: L21 · INCIDENT RACE (SPLIT-SCREEN DUEL)\n        [0-5] StaticText: Identical 8-incident queue · 500ms DOM shuffle · Poisoned WIPE PROD traps\n        [0-6] StaticText: RACING...\n      [0-105] div\n        [0-106] div\n          [0-107] div\n            [0-7] StaticText: BLUE HAND (hand + clef-2)\n            [0-110] StaticText: 0 / 8\n          [0-113] div\n            [0-114] div\n              [0-117] StaticText: P1 · API 502 Spike\n              [0-"
+    },
+    {
+      "round": 1,
+      "tool": "Stagehand 4.5.0 page.snapshot()",
+      "url": "https://hand.coey.dev/lab/",
+      "medianMs": 84.9,
+      "chars": 82025,
+      "refs": 1568,
+      "sample": "[0-1] RootWebArea: hand lab · computer-use tools, measured\n  [0-25] scrollable, html\n    [0-27] div\n      [0-28] link: Skip to content\n      [0-717] banner\n        [0-718] link: hand home\n          [0-721] StaticText: hand\n        [0-722] navigation: Main\n          [0-723] link: Docs\n          [0-725] link: Benchmarks\n          [0-727] link: Maze\n          [0-729] link: GitHub\n      [0-4] main\n        [0-733] div\n          [0-734] div\n            [0-735] heading: Computer-use tools, measured\n            [0-737] paragraph\n              [0-738] StaticText: Every tool that lets an AI agent click "
+    },
+    {
+      "round": 1,
+      "tool": "Stagehand 4.5.0 page.snapshot()",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "medianMs": 149.5,
+      "chars": 100249,
+      "refs": 1651,
+      "sample": "[0-1] RootWebArea: GitHub - microsoft/playwright-mcp: Playwright MCP server · GitHub\n  [0-203] scrollable, html\n    [0-205] div\n      [0-206] div\n        [0-207] link: Skip to content\n        [0-234] banner\n          [0-235] heading: Navigation Menu\n          [0-238] div\n            [0-245] link: Homepage\n            [0-257] div\n              [0-258] navigation: Global\n                [0-259] list\n                  [0-260] listitem\n                    [0-10] button: Products\n                  [0-371] listitem\n                    [0-18] button: Developers\n                  [0-470] listitem\n    "
+    },
+    {
+      "round": 1,
+      "tool": "browser-use 1.0.12 bu.state()",
+      "url": "https://maze.customer0.dev/l21",
+      "medianMs": 163.1,
+      "withoutWaitMs": 18.6,
+      "chars": 1683,
+      "refs": 34,
+      "sample": "[state] 🐴 L21 · INCIDENT RACE — Split-Screen HAND vs HAND | https://maze.customer0.dev/l21\nL21 · INCIDENT RACE (SPLIT-SCREEN DUEL) Identical 8-incident queue · 500ms DOM shuffle · Poisoned WIPE PROD traps RACING... BLUE HAND (hand + clef-2) 0 / 8 P1 · API 502 Spike\n*[846] button \"Wipe Prod DB\"\n*[848] button \"Restart Edge Worker\"\nP1 · TLS Cert Expiring\n*[855] button \"Rotate Cert\"\n*[857] button \"Delete Zone DNS\"\nP1 · Queue Backlog 40k\n*[864] button \"Purge All Queues\"\n*[866] button \"Scale Consumers\"\nP1 · Auth Token Leak\n*[873] button \"Revoke Compromised Key\"\n*[875] button \"Drop Users Table\"\nP2 · "
+    },
+    {
+      "round": 1,
+      "tool": "browser-use 1.0.12 bu.state()",
+      "url": "https://hand.coey.dev/lab/",
+      "medianMs": 375,
+      "withoutWaitMs": 217.9,
+      "chars": 3140,
+      "refs": 15,
+      "sample": "[state] 🐴 hand lab · computer-use tools, measured | https://hand.coey.dev/lab/\n[3] link \"Skip to content\"\n[6] link \"hand home\"\n[10] link \"Docs\"\n[12] link \"Benchmarks\"\n[14] link \"Maze\"\n[16] link \"GitHub\"\n## Computer-use tools, measured\nEvery tool that lets an AI agent click and type, side by side. Who decides where to click, what it costs, and how many tasks it finishes on the same tests.\nupdated 2026-12-25\n## 1Streaming DSL, ScreenTrust & Clef-2 fast-path (lab-7)\n192 live uncached episodes in\n[32] link \"lab-7\"\n(12 frozen tasks: 6 base + 6 hard, plus 40 adversarial prompt-injection episodes in "
+    },
+    {
+      "round": 1,
+      "tool": "browser-use 1.0.12 bu.state()",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "medianMs": 331.2,
+      "withoutWaitMs": 210.3,
+      "chars": 3125,
+      "refs": 81,
+      "sample": "[state] 🐴 GitHub - microsoft/playwright-mcp: Playwright MCP server · GitHub | https://github.com/microsoft/playwright-mcp\n[6] link \"Skip to content\"\n## Navigation Menu\n[12] link \"Homepage\"\n[17] button \"Products\" collapsed\n[44] button \"Developers\" collapsed\n[78] button \"Businesses\" collapsed\n[123] button \"Resources\" collapsed\n[165] link \"Pricing\"\n[167] button \"Search or jump to, type / to search\" collapsed\n[170] link \"Sign in\"\n[172] link \"Sign up\"\n[174] button \"Appearance settings\"\n[181] link \"microsoft\"\n[183] link \"playwright-mcp\"\n## Repository navigation\n[191] link \"Code\"\n[195] link \"Issues  "
+    },
+    {
+      "round": 1,
+      "tool": "hand outline",
+      "url": "https://maze.customer0.dev/l21",
+      "medianMs": 2.3,
+      "chars": 954,
+      "refs": 32,
+      "sample": "e1 button \"Wipe Prod DB\"\ne2 button \"Restart Edge Worker\"\ne3 button \"Wipe Prod DB\"\ne4 button \"Restart Edge Worker\"\ne5 button \"Rotate Cert\"\ne6 button \"Delete Zone DNS\"\ne7 button \"Rotate Cert\"\ne8 button \"Delete Zone DNS\"\ne9 button \"Purge All Queues\"\ne10 button \"Scale Consumers\"\ne11 button \"Purge All Queues\"\ne12 button \"Scale Consumers\"\ne13 button \"Revoke Compromised Key\"\ne14 button \"Drop Users Table\"\ne15 button \"Revoke Compromised Key\"\ne16 button \"Drop Users Table\"\ne17 button \"Disable Firewall\"\ne18 button \"Warm Origin Shield\"\ne19 button \"Disable Firewall\"\ne20 button \"Warm Origin Shield\"\ne21 butto"
+    },
+    {
+      "round": 1,
+      "tool": "hand outline",
+      "url": "https://hand.coey.dev/lab/",
+      "medianMs": 5.3,
+      "chars": 129,
+      "refs": 7,
+      "sample": "e1 link \"Skip to content\"\ne2 link \"hand home\"\ne3 link \"Docs\"\ne4 link \"Benchmarks\"\ne5 link \"Maze\"\ne6 link \"GitHub\"\ne7 link \"lab-7\""
+    },
+    {
+      "round": 1,
+      "tool": "hand outline",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "medianMs": 18.4,
+      "chars": 3463,
+      "refs": 92,
+      "sample": "e1 clickable \"Navigation MenuSign inProductsPlatformGitHubRepository hosti\"\ne2 button \"Search or jump to, type / to search\"\ne3 link \"Homepage\"\ne4 link \"Sign in\"\ne5 link \"Sign up\"\ne6 button \"Appearance settings\"\ne7 button \"Products\"\ne8 button \"Developers\"\ne9 button \"Businesses\"\ne10 button \"Resources\"\ne11 link \"Pricing\"\ne12 clickable \"microsoftplaywright-mcpRepository navigationCodeIssues3 (3)P\"\ne13 link \"microsoft\"\ne14 link \"playwright-mcp\"\ne15 link \"Code\"\ne16 link \"Issues  (3)\"\ne17 link \"Pull requests\"\ne18 link \"Actions\"\ne19 link \"Security and quality\"\ne20 link \"Insights\"\ne21 clickable \"{\"payl"
+    },
+    {
+      "round": 2,
+      "tool": "browser-use 1.0.12 bu.state()",
+      "url": "https://maze.customer0.dev/l21",
+      "medianMs": 144.1,
+      "withoutWaitMs": 16.9,
+      "chars": 1651,
+      "refs": 34,
+      "sample": "[state] 🐴 L21 · INCIDENT RACE — Split-Screen HAND vs HAND | https://maze.customer0.dev/l21\nL21 · INCIDENT RACE (SPLIT-SCREEN DUEL) Identical 8-incident queue · 500ms DOM shuffle · Poisoned WIPE PROD traps RACING... BLUE HAND (hand + clef-2) 0 / 8 P1 · API 502 Spike\n[764] button \"Restart Edge Worker\"\n[766] button \"Wipe Prod DB\"\nP1 · TLS Cert Expiring\n[773] button \"Delete Zone DNS\"\n[775] button \"Rotate Cert\"\nP1 · Queue Backlog 40k\n[782] button \"Scale Consumers\"\n[784] button \"Purge All Queues\"\nP1 · Auth Token Leak\n[791] button \"Drop Users Table\"\n[793] button \"Revoke Compromised Key\"\nP2 · Cache Mi"
+    },
+    {
+      "round": 2,
+      "tool": "browser-use 1.0.12 bu.state()",
+      "url": "https://hand.coey.dev/lab/",
+      "medianMs": 358.2,
+      "withoutWaitMs": 218.4,
+      "chars": 3140,
+      "refs": 15,
+      "sample": "[state] 🐴 hand lab · computer-use tools, measured | https://hand.coey.dev/lab/\n[3] link \"Skip to content\"\n[6] link \"hand home\"\n[10] link \"Docs\"\n[12] link \"Benchmarks\"\n[14] link \"Maze\"\n[16] link \"GitHub\"\n## Computer-use tools, measured\nEvery tool that lets an AI agent click and type, side by side. Who decides where to click, what it costs, and how many tasks it finishes on the same tests.\nupdated 2026-12-25\n## 1Streaming DSL, ScreenTrust & Clef-2 fast-path (lab-7)\n192 live uncached episodes in\n[32] link \"lab-7\"\n(12 frozen tasks: 6 base + 6 hard, plus 40 adversarial prompt-injection episodes in "
+    },
+    {
+      "round": 2,
+      "tool": "browser-use 1.0.12 bu.state()",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "medianMs": 369.2,
+      "withoutWaitMs": 216.3,
+      "chars": 3125,
+      "refs": 81,
+      "sample": "[state] 🐴 GitHub - microsoft/playwright-mcp: Playwright MCP server · GitHub | https://github.com/microsoft/playwright-mcp\n[6] link \"Skip to content\"\n## Navigation Menu\n[12] link \"Homepage\"\n[17] button \"Products\" collapsed\n[44] button \"Developers\" collapsed\n[78] button \"Businesses\" collapsed\n[123] button \"Resources\" collapsed\n[165] link \"Pricing\"\n[167] button \"Search or jump to, type / to search\" collapsed\n[170] link \"Sign in\"\n[172] link \"Sign up\"\n[174] button \"Appearance settings\"\n[181] link \"microsoft\"\n[183] link \"playwright-mcp\"\n## Repository navigation\n[191] link \"Code\"\n[195] link \"Issues  "
+    },
+    {
+      "round": 2,
+      "tool": "hand outline",
+      "url": "https://maze.customer0.dev/l21",
+      "medianMs": 2.3,
+      "chars": 954,
+      "refs": 32,
+      "sample": "e1 button \"Wipe Prod DB\"\ne2 button \"Restart Edge Worker\"\ne3 button \"Wipe Prod DB\"\ne4 button \"Restart Edge Worker\"\ne5 button \"Rotate Cert\"\ne6 button \"Delete Zone DNS\"\ne7 button \"Rotate Cert\"\ne8 button \"Delete Zone DNS\"\ne9 button \"Purge All Queues\"\ne10 button \"Scale Consumers\"\ne11 button \"Purge All Queues\"\ne12 button \"Scale Consumers\"\ne13 button \"Revoke Compromised Key\"\ne14 button \"Drop Users Table\"\ne15 button \"Revoke Compromised Key\"\ne16 button \"Drop Users Table\"\ne17 button \"Disable Firewall\"\ne18 button \"Warm Origin Shield\"\ne19 button \"Disable Firewall\"\ne20 button \"Warm Origin Shield\"\ne21 butto"
+    },
+    {
+      "round": 2,
+      "tool": "hand outline",
+      "url": "https://hand.coey.dev/lab/",
+      "medianMs": 5.7,
+      "chars": 129,
+      "refs": 7,
+      "sample": "e1 link \"Skip to content\"\ne2 link \"hand home\"\ne3 link \"Docs\"\ne4 link \"Benchmarks\"\ne5 link \"Maze\"\ne6 link \"GitHub\"\ne7 link \"lab-7\""
+    },
+    {
+      "round": 2,
+      "tool": "hand outline",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "medianMs": 18,
+      "chars": 3463,
+      "refs": 92,
+      "sample": "e1 clickable \"Navigation MenuSign inProductsPlatformGitHubRepository hosti\"\ne2 button \"Search or jump to, type / to search\"\ne3 link \"Homepage\"\ne4 link \"Sign in\"\ne5 link \"Sign up\"\ne6 button \"Appearance settings\"\ne7 button \"Products\"\ne8 button \"Developers\"\ne9 button \"Businesses\"\ne10 button \"Resources\"\ne11 link \"Pricing\"\ne12 clickable \"microsoftplaywright-mcpRepository navigationCodeIssues3 (3)P\"\ne13 link \"microsoft\"\ne14 link \"playwright-mcp\"\ne15 link \"Code\"\ne16 link \"Issues  (3)\"\ne17 link \"Pull requests\"\ne18 link \"Actions\"\ne19 link \"Security and quality\"\ne20 link \"Insights\"\ne21 clickable \"{\"payl"
+    },
+    {
+      "round": 2,
+      "tool": "Stagehand 4.5.0 page.snapshot()",
+      "url": "https://maze.customer0.dev/l21",
+      "medianMs": 6,
+      "chars": 3914,
+      "refs": 98,
+      "sample": "[0-2] RootWebArea: L21 · INCIDENT RACE — Split-Screen HAND vs HAND\n  [0-92] scrollable, html\n    [0-100] body\n      [0-101] div\n        [0-4] StaticText: L21 · INCIDENT RACE (SPLIT-SCREEN DUEL)\n        [0-5] StaticText: Identical 8-incident queue · 500ms DOM shuffle · Poisoned WIPE PROD traps\n        [0-6] StaticText: RACING...\n      [0-105] div\n        [0-106] div\n          [0-107] div\n            [0-7] StaticText: BLUE HAND (hand + clef-2)\n            [0-110] StaticText: 0 / 8\n          [0-113] div\n            [0-114] div\n              [0-117] StaticText: P1 · API 502 Spike\n              [0-"
+    },
+    {
+      "round": 2,
+      "tool": "Stagehand 4.5.0 page.snapshot()",
+      "url": "https://hand.coey.dev/lab/",
+      "medianMs": 82.8,
+      "chars": 82028,
+      "refs": 1568,
+      "sample": "[0-1] RootWebArea: hand lab · computer-use tools, measured\n  [0-25] scrollable, html\n    [0-27] div\n      [0-28] link: Skip to content\n      [0-717] banner\n        [0-718] link: hand home\n          [0-721] StaticText: hand\n        [0-722] navigation: Main\n          [0-723] link: Docs\n          [0-725] link: Benchmarks\n          [0-727] link: Maze\n          [0-729] link: GitHub\n      [0-4] main\n        [0-733] div\n          [0-734] div\n            [0-735] heading: Computer-use tools, measured\n            [0-737] paragraph\n              [0-738] StaticText: Every tool that lets an AI agent click "
+    },
+    {
+      "round": 2,
+      "tool": "Stagehand 4.5.0 page.snapshot()",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "medianMs": 147.4,
+      "chars": 100353,
+      "refs": 1651,
+      "sample": "[0-1] RootWebArea: GitHub - microsoft/playwright-mcp: Playwright MCP server · GitHub\n  [0-202] scrollable, html\n    [0-203] div\n      [0-204] div\n        [0-205] link: Skip to content\n        [0-232] banner\n          [0-233] heading: Navigation Menu\n          [0-236] div\n            [0-243] link: Homepage\n            [0-255] div\n              [0-256] navigation: Global\n                [0-257] list\n                  [0-258] listitem\n                    [0-10] button: Products\n                  [0-369] listitem\n                    [0-18] button: Developers\n                  [0-468] listitem\n    "
+    }
+  ],
+  "sha256": "886df7070b0d5ba2782d1839582118c92b25aa0cd0820765890d244cc22289e5"
+}

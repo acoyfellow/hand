@@ -459,6 +459,13 @@
   ],
   "benchmarks": [
     {
+      "id": "page-read-bu-stagehand",
+      "name": "browser-use 1.0.12 and Stagehand 4.5.0 vs hand: reading a page",
+      "repo": "browser-use/browser-use",
+      "status": "measured",
+      "note": "Page reads only, no model. Median of 30 reads, three runs. GitHub README: hand 18.0 to 18.7 ms, Stagehand 147 to 156 ms, browser-use 331 to 376 ms. hand lab page: 5.3 to 6.1, 83 to 85, 358 to 386 ms. Maze L21: 2.2 to 2.3, 6.0 to 14.1, 144 to 214 ms. browser-use first waits for the page to go quiet; without that wait it takes 210 to 229, 202 to 218 and 17 to 19 ms. They do more: Stagehand returns the whole page, and browser-use returns page text with the controls, cut to about 3,000 characters. hand returns only the controls in view."
+    },
+    {
       "id": "outline-players",
       "name": "hand: pages with video and audio players",
       "repo": "acoyfellow/hand",
