@@ -167,7 +167,7 @@ Ask a yes/no question about what is on screen now. Returns p(yes).
 - HAND_KEYS_UNICODE_EVENTS: Advanced: type with Unicode key events instead of System Events.
 - HAND_LOCAL_URL: Loopback URL of your local offline Clef / Clairic server (for example http://127.0.0.1:8788/v1/clef).
 - HAND_OFFLINE: Set to 1 to lock hand strictly to offline local mode (skips Cloudflare credentials and refuses non-loopback endpoints).
-- HAND_PLANNER: Swappable default planner model (default "deepseek-v4.1-flash"; accepts any model in LLM_MODELS such as glm-5.3, kimi-k3.1-pro, glm-5.3-flash, or qwen3.8-27b).
+- HAND_PLANNER: Swappable default planner model (default "deepseek-v4.1-flash"; accepts any model in LLM_MODELS such as glm-5.3 or qwen3.8-27b).
 - HAND_SKIP_CACHE: Set to 1 to skip the AI Gateway cache. Used for benchmarks.
 - HAND_TOKEN: Cloudflare API token. When set it wins over the sign-in.
 
