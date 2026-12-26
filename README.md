@@ -146,7 +146,7 @@ screen ──► device lists controls ──► Clef: "which one?" + probabilit
 | `hand/devices/macos` | `macosDevice`, `MacosDevice`, `MacosDeviceOptions` |
 | `hand/clef` | `ask`, `gatewayTransport`, `checkRequest`, `CLEF_MODELS`, `Transport`, `ClefModel` |
 | `hand/clairic` | `extract`, `ClairicField` |
-| `hand/writer` | `Writer`, `llmWriter`, `fallbackWriter`, `clefInvolvement`, `writerFromSpec`, `WRITER_PROMPTS` |
+| `hand/writer` | `Writer`, `llmWriter`, `fallbackWriter`, `clefInvolvement`, `writerFromSpec`, `textForFields`, `needsNewText`, `WRITER_PROMPTS` |
 | `hand/steer` | `pickTarget`, `verify`, `risky`, `injection`, `Screen`, `Method` |
 | `hand/pipeline` | `runSpeculativePipeline`, `classifyStep`, `PipelineBlackboard`, `PipelineStep`, `S2Verdict` |
 | `hand/async-tools` | `AsyncToolRuntime`, `AsyncToolHandle`, `AsyncToolResult`: run slow reads in the background while the pipeline keeps acting |

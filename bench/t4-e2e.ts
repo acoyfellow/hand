@@ -12,7 +12,7 @@ import { Hand } from '../src/hand.ts';
 import { chat, coordinateInstruction, firstJson, type LlmModel, type Msg, screenshotFrame, type Tool, toViewportPoint, withInstructions } from '../src/llm.ts';
 import { type Candidate, center, describe } from '../src/perceive.ts';
 import type { Method } from '../src/steer.ts';
-import { unsureOfText, type WriterPrompt, writerFromSpec } from '../src/writer.ts';
+import { copyInstructions, needsNewText, textForFields, type WriterPrompt, writerFromSpec } from '../src/writer.ts';
 import { axCandidates, cdp, playwrightDevice, screenshot, screenshotAt } from './browser.ts';
 import { type JudgeResult, judge, type Requirement, rubric } from './judge.ts';
 import { close, DEFAULT_WRITER, hud, jsonl, open, pool, RECORD_DIR, recordingLog, runDir, type ScreenSpec, THINKING, transport } from './lib.ts';
@@ -314,7 +314,6 @@ async function clairicFieldValues(
   r: Run,
   cands: Candidate[],
   cache: Map<string, string[]>,
-  unsure = new Set<string>(),
 ): Promise<Map<Candidate, string[]>> {
   const fields = cands.filter((c) => FIELD_ROLES.has(c.role));
   const result = new Map<Candidate, string[]>();
@@ -337,7 +336,7 @@ async function clairicFieldValues(
         type: 'text',
         instructions: p.options.length
           ? `The user's task may require choosing an option in the dropdown labelled "${p.c.name || p.c.role}". Options: ${p.options.join(', ')}. Return the option, copied exactly from the options line, that matches what the task asks for (match by meaning, e.g. a language name in English matches its native name), or null if the task does not involve this dropdown.`
-          : `The user's task may require typing into the field labelled "${p.c.name || p.c.role}". Return the exact final text to type, normalized to how it should appear (for example an email address, not a spelled-out description), or null if the task does not involve this field.`,
+          : copyInstructions(p.c.name || p.c.role),
       },
     ]),
   );
@@ -347,7 +346,6 @@ async function clairicFieldValues(
     const answer = res.answers[fieldKey(i)];
     const value = typeof answer?.value === 'string' && answer.value.trim() ? answer.value.trim() : null;
     const values = value ? [value] : [];
-    if (value && answer && unsureOfText(answer)) unsure.add(p.key);
     cache.set(p.key, values);
     result.set(p.c, values);
     r.trace.push({ clairic: p.c.name, value, confidence: answer?.confidence, pNull: answer?.pNull });
@@ -362,69 +360,53 @@ async function duet(page: Page, task: Task, r: Run) {
   return clefLoop(page, task, r, (session, cands) => clairicFieldValues(page, session, task, r, cands, cache));
 }
 
-async function needsGeneratedText(task: Task, r: Run): Promise<boolean> {
-  const res = await Effect.runPromise(
-    ask(t, {
-      model: MODEL,
-      state: { task: task.text },
-      questions: {
-        generate: {
-          type: 'noul',
-          instructions:
-            'Does completing `task` require typing text that does not appear word for word in the task, such as a composed message, a reformatted address, or words combined from several parts?',
-        },
-      },
-    }),
-  );
-  r.clefUsd += res.costUsd;
-  const answer = res.answers.generate;
-  const p = answer?.type === 'noul' ? answer.p : 0;
-  r.trace.push({ gate: 'needsGeneratedText', p });
-  return p >= TAU;
-}
-
-async function generatedFieldValues(page: Page, task: Task, r: Run, fields: Candidate[]): Promise<Map<Candidate, string[]>> {
-  const writerModel = WRITER_SPEC === 'planner' ? r.planner : WRITER_SPEC;
-  const writerFields = fields.map((c, i) => ({ key: fieldKey(i), label: c.name, role: c.role }));
-  const res = await Effect.runPromise(writerFromSpec(t, writerModel, { thinking: THINKING, prompt: WRITER_PROMPT })({ task: task.text, fields: writerFields }));
-  if (res.fellBack.length) r.trace.push({ writerFellBack: res.fellBack });
-  r.llmUsd += res.costUsd;
-  r.llmIn += res.inputTokens;
-  r.llmOut += res.outputTokens;
-  const result = new Map<Candidate, string[]>();
-  fields.forEach((c, i) => {
-    const text = res.values[fieldKey(i)] ?? null;
-    result.set(c, text ? [text] : []);
-    r.trace.push({ generated: c.name, value: text, writer: writerModel });
-  });
-  const filled = fields.map((c) => [c.name, result.get(c)?.[0]] as const).filter(([, v]) => v);
-  await hud(page, {
-    title: `Writer (${writerModel})`,
-    status: filled.length ? filled.map(([n, v]) => `${n}: "${v}"`).join(' · ') : 'No values needed on this screen',
-  });
-  return result;
-}
-
 async function relay(page: Page, task: Task, r: Run) {
-  const generate = await needsGeneratedText(task, r);
-  const clairicCache = new Map<string, string[]>();
-  const generatedCache = new Map<string, string[]>();
-  const unsure = new Set<string>();
+  const writerModel = WRITER_SPEC === 'planner' ? r.planner : WRITER_SPEC;
+  const writer = writerFromSpec(t, writerModel, { thinking: THINKING, prompt: WRITER_PROMPT });
+  const gate = await Effect.runPromise(needsNewText(t, task.text, MODEL));
+  r.clefUsd += gate.costUsd;
+  r.trace.push({ gate: 'needsGeneratedText', p: gate.p });
+  const cache = new Map<string, string[]>();
+  const signature = (c: Candidate) => `${c.role}:${c.name}`;
   return clefLoop(page, task, r, async (session, cands) => {
-    const values = await clairicFieldValues(page, session, task, r, cands, clairicCache, unsure);
+    const values = await clairicFieldValues(
+      page,
+      session,
+      task,
+      r,
+      cands.filter((c) => c.role === 'combobox'),
+      cache,
+    );
     const textFields = cands.filter((c) => c.role === 'textbox' || c.role === 'searchbox');
-    // The writer is asked when the task needs new text, or when Clairic doubts the text it found.
-    const fresh = textFields.filter((c) => !generatedCache.has(`${c.role}:${c.name}`) && (generate || unsure.has(`${c.role}:${c.name}`)));
+    const fresh = textFields.filter((c) => !cache.has(signature(c)));
     if (fresh.length) {
-      const generated = await generatedFieldValues(page, task, r, fresh);
-      for (const [c, v] of generated) generatedCache.set(`${c.role}:${c.name}`, v);
+      const res = await Effect.runPromise(
+        textForFields(
+          t,
+          writer,
+          { task: task.text, fields: fresh.map((c, i) => ({ key: fieldKey(i), label: c.name, role: c.role })) },
+          { model: MODEL, tau: TAU, newText: gate.p },
+        ),
+      );
+      r.clairicUsd += res.usd.clairic;
+      r.llmUsd += res.usd.writer;
+      r.llmIn += res.written?.inputTokens ?? 0;
+      r.llmOut += res.written?.outputTokens ?? 0;
+      if (res.written?.fellBack.length) r.trace.push({ writerFellBack: res.written.fellBack });
+      fresh.forEach((c, i) => {
+        const f = res.fields[fieldKey(i)];
+        const answer = res.answers[fieldKey(i)];
+        cache.set(signature(c), f?.text ? [f.text] : []);
+        r.trace.push({ clairic: c.name, value: f?.found, confidence: answer?.confidence, pNull: answer?.pNull });
+        if (res.written && fieldKey(i) in res.written.values) r.trace.push({ generated: c.name, value: res.written.values[fieldKey(i)], writer: writerModel });
+      });
+      const filled = fresh.map((c) => [c.name, cache.get(signature(c))?.[0]] as const).filter(([, v]) => v);
+      await hud(page, {
+        title: res.written ? `Writer (${writerModel})` : 'Clairic',
+        status: filled.length ? filled.map(([n, v]) => `${n}: "${v}"`).join(' · ') : 'No values needed on this screen',
+      });
     }
-    for (const c of textFields) {
-      const written = generatedCache.get(`${c.role}:${c.name}`) ?? [];
-      if (written.length) values.set(c, written);
-      // Neither model stands behind this text, so it is not offered as an action.
-      else if (unsure.has(`${c.role}:${c.name}`)) values.set(c, []);
-    }
+    for (const c of textFields) values.set(c, cache.get(signature(c)) ?? []);
     return values;
   });
 }

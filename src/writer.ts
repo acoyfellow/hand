@@ -1,5 +1,5 @@
 import { Effect } from 'effect';
-import type { ClairicAnswer } from './clairic.ts';
+import { type ClairicAnswer, type ClairicError, extract } from './clairic.ts';
 import { ask, type ClefError, type ClefModel, type Transport } from './clef.ts';
 import { chat, firstJson, LlmError, type LlmModel, type Msg } from './llm.ts';
 
@@ -93,11 +93,13 @@ export function clefInvolvement(transport: Transport, model: ClefModel = 'clef',
     );
 }
 
+export type FallbackResult = WriterResult & { readonly fellBack: readonly string[] };
+
 export function fallbackWriter(
   primary: Writer,
   backup: Writer,
   involved: FieldInvolvement,
-): (request: WriterRequest) => Effect.Effect<WriterResult & { readonly fellBack: readonly string[] }, LlmError | ClefError> {
+): (request: WriterRequest) => Effect.Effect<FallbackResult, LlmError | ClefError> {
   return (request) =>
     Effect.gen(function* () {
       const first = yield* primary(request);
@@ -124,4 +126,76 @@ export function writerFromSpec(transport: Transport, spec: string, opts: { think
   const first = llmWriter(transport, primary, opts);
   if (!backup) return (request: WriterRequest) => first(request).pipe(Effect.map((res) => ({ ...res, fellBack: [] as readonly string[] })));
   return fallbackWriter(first, llmWriter(transport, backup, opts), clefInvolvement(transport));
+}
+
+/** Where a field's text came from. null text: leave the field alone. */
+export interface FieldText {
+  readonly text: string | null;
+  readonly from: 'copied' | 'written' | 'none';
+  /** What Clairic found in the task, and how unsure it was which text is right. */
+  readonly found: string | null;
+  readonly unsure: boolean;
+}
+
+export interface FieldTextResult {
+  readonly fields: Readonly<Record<string, FieldText>>;
+  readonly newText: number;
+  readonly answers: Readonly<Record<string, ClairicAnswer>>;
+  readonly written: FallbackResult | null;
+  readonly usd: { readonly clef: number; readonly clairic: number; readonly writer: number };
+}
+
+/** The instructions Clairic gets for one text field. */
+export const copyInstructions = (label: string): string =>
+  `The user's task may require typing into the field labelled "${label}". Return the exact final text to type, normalized to how it should appear (for example an email address, not a spelled-out description), or null if the task does not involve this field.`;
+
+export function needsNewText(transport: Transport, task: string, model: ClefModel = 'clef-2'): Effect.Effect<{ p: number; costUsd: number }, ClefError> {
+  return ask(transport, {
+    model,
+    state: { task },
+    questions: {
+      generate: {
+        type: 'noul',
+        instructions: NEEDS_NEW_TEXT,
+      },
+    },
+  }).pipe(Effect.map((res) => ({ p: res.answers.generate?.type === 'noul' ? res.answers.generate.p : 0, costUsd: res.costUsd })));
+}
+
+/**
+ * The text a task wants in each field. Clairic copies it from the task. The writer is asked when the task
+ * needs new text, or when Clairic doubts what it found; if the writer then has nothing, the doubtful text is dropped.
+ * Pass `newText` to reuse the answer of `needsNewText` for a later screen of the same task.
+ */
+export function textForFields(
+  transport: Transport,
+  writer: (request: WriterRequest) => Effect.Effect<FallbackResult, LlmError | ClefError>,
+  request: WriterRequest,
+  opts: { model?: ClefModel; tau?: number; newText?: number } = {},
+): Effect.Effect<FieldTextResult, LlmError | ClefError | ClairicError> {
+  return Effect.gen(function* () {
+    const gate = opts.newText === undefined ? yield* needsNewText(transport, request.task, opts.model) : { p: opts.newText, costUsd: 0 };
+    if (!request.fields.length) return { fields: {}, newText: gate.p, answers: {}, written: null, usd: { clef: gate.costUsd, clairic: 0, writer: 0 } };
+    const copied = yield* extract(
+      transport,
+      `Task: ${request.task}`,
+      Object.fromEntries(request.fields.map((f) => [f.key, { type: 'text' as const, instructions: copyInstructions(f.label || f.role) }])),
+    );
+    const found = request.fields.map((field) => {
+      const answer = copied.answers[field.key];
+      const text = typeof answer?.value === 'string' && answer.value.trim() ? answer.value.trim() : null;
+      return { field, text, unsure: text !== null && answer !== undefined && unsureOfText(answer) };
+    });
+    const toWrite = found.filter((f) => gate.p >= (opts.tau ?? 0.5) || f.unsure).map((f) => f.field);
+    const written = toWrite.length ? yield* writer({ task: request.task, fields: toWrite }) : null;
+    const fields = Object.fromEntries(
+      found.map(({ field, text, unsure }): [string, FieldText] => {
+        const fromWriter = written?.values[field.key] ?? null;
+        if (fromWriter) return [field.key, { text: fromWriter, from: 'written', found: text, unsure }];
+        if (text === null || unsure) return [field.key, { text: null, from: 'none', found: text, unsure }];
+        return [field.key, { text, from: 'copied', found: text, unsure }];
+      }),
+    );
+    return { fields, newText: gate.p, answers: copied.answers, written, usd: { clef: gate.costUsd, clairic: copied.costUsd, writer: written?.costUsd ?? 0 } };
+  });
 }

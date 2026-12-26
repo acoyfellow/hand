@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { Effect } from 'effect';
-import { llmWriter, parseWriterValues, unsureOfText } from '../src/writer.ts';
+import { type FallbackResult, llmWriter, parseWriterValues, textForFields, unsureOfText, type WriterRequest } from '../src/writer.ts';
 import { WRITER_CASES } from './writer-cases.ts';
 import { type CaseResult, scoreCase, summarize } from './writer-eval.ts';
 
@@ -115,4 +115,47 @@ test('doubt about which text is different from doubt that the field is needed', 
   expect(unsureOfText({ confidence: 0.63, pNull: 0.05 })).toBe(true);
   expect(unsureOfText({ confidence: 0.6, pNull: 0.39 })).toBe(false);
   expect(unsureOfText({ confidence: 0.97, pNull: 0.03 })).toBe(false);
+});
+
+// Clef says how much the task needs new text; Clairic answers one field with the given text and scores.
+const fieldText = async (o: { gate: number; found: string | null; confidence: number; pNull: number; writes: string | null; newText?: number }) => {
+  const asked: string[] = [];
+  const transport = async (id: string) => {
+    asked.push(id);
+    const json = id.includes('clairic')
+      ? { answers: { f0: { value: o.found, confidence: o.confidence, p_null: o.pNull } }, usage: { input_tokens: 10 } }
+      : { answers: { generate: { type: 'noul', noul: o.gate } }, usage: { input_tokens: 10 } };
+    return { status: 200, json, text: '' };
+  };
+  const requests: WriterRequest[] = [];
+  const writer = (request: WriterRequest) => {
+    requests.push(request);
+    return Effect.succeed<FallbackResult>({ values: { f0: o.writes }, costUsd: 1, ms: 1, inputTokens: 1, outputTokens: 1, fellBack: [] });
+  };
+  const res = await Effect.runPromise(
+    textForFields(transport, writer, { task: 'use the code', fields: [{ key: 'f0', label: 'Code', role: 'textbox' }] }, { newText: o.newText }),
+  );
+  return { f0: res.fields.f0, writerCalls: requests.length, modelCalls: asked.length };
+};
+
+test('text Clairic is sure of is typed without asking the writer', async () => {
+  const r = await fieldText({ gate: 0.1, found: 'SAVE10', confidence: 0.98, pNull: 0.01, writes: 'wrong' });
+  expect(r).toMatchObject({ f0: { text: 'SAVE10', from: 'copied' }, writerCalls: 0 });
+});
+
+test('text Clairic doubts goes to the writer, and is dropped if the writer has nothing', async () => {
+  const doubtful = { gate: 0.1, found: 'SAVE', confidence: 0.63, pNull: 0.05 };
+  expect(await fieldText({ ...doubtful, writes: 'SAVE10' })).toMatchObject({ f0: { text: 'SAVE10', from: 'written' }, writerCalls: 1 });
+  expect(await fieldText({ ...doubtful, writes: null })).toMatchObject({ f0: { text: null, from: 'none', found: 'SAVE' }, writerCalls: 1 });
+});
+
+test('a task that needs new text asks the writer, and keeps sure text if the writer has nothing', async () => {
+  const sure = { gate: 0.9, found: 'Jordan', confidence: 0.98, pNull: 0.01 };
+  expect(await fieldText({ ...sure, writes: 'Jordan C' })).toMatchObject({ f0: { text: 'Jordan C' }, writerCalls: 1 });
+  expect(await fieldText({ ...sure, writes: null })).toMatchObject({ f0: { text: 'Jordan', from: 'copied' }, writerCalls: 1 });
+});
+
+test('a known newText answer is reused instead of asking Clef again', async () => {
+  const r = await fieldText({ gate: 0.9, found: 'Jordan', confidence: 0.98, pNull: 0.01, writes: 'x', newText: 0.1 });
+  expect(r).toMatchObject({ f0: { text: 'Jordan', from: 'copied' }, writerCalls: 0, modelCalls: 1 });
 });

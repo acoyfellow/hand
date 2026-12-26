@@ -4,8 +4,7 @@ import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { Effect } from 'effect';
 import { extract } from '../src/clairic.ts';
-import { ask } from '../src/clef.ts';
-import { UNSURE_TEXT, writerFromSpec } from '../src/writer.ts';
+import { copyInstructions, needsNewText, textForFields, UNSURE_TEXT, writerFromSpec } from '../src/writer.ts';
 import { DOUBT_CASES } from './doubt-cases.ts';
 import { DEFAULT_WRITER, pool, transport } from './lib.ts';
 
@@ -27,6 +26,8 @@ interface Row {
   readonly kind: string;
   readonly repeat: number;
   readonly gate: number;
+  /** textForFields itself, on its own calls. */
+  readonly shipped: { readonly pass: boolean; readonly asked: boolean; readonly usd: number };
   readonly usd: { readonly gate: number; readonly clairic: number; readonly writer: number };
   readonly fields: readonly FieldRow[];
 }
@@ -38,41 +39,30 @@ const jobs = Array.from({ length: repeats }, (_, repeat) => DOUBT_CASES.map((c) 
 await pool(jobs, 6, async ({ c, repeat }) => {
   const labels = Object.keys(c.fields);
   const role = (label: string) => (label.startsWith('Search') ? 'searchbox' : 'textbox');
-  const gate = await Effect.runPromise(
-    ask(t, {
-      model: 'clef-2',
-      state: { task: c.task },
-      questions: {
-        generate: {
-          type: 'noul',
-          instructions:
-            'Does completing `task` require typing text that does not appear word for word in the task, such as a composed message, a reformatted address, or words combined from several parts?',
-        },
-      },
-    }),
-  );
+  const gate = await Effect.runPromise(needsNewText(t, c.task));
   const clairic = await Effect.runPromise(
     extract(
       t,
       `Task: ${c.task}`,
-      Object.fromEntries(
-        labels.map((label, i) => [
-          `field_${i}`,
-          {
-            type: 'text' as const,
-            instructions: `The user's task may require typing into the field labelled "${label}". Return the exact final text to type, normalized to how it should appear (for example an email address, not a spelled-out description), or null if the task does not involve this field.`,
-          },
-        ]),
-      ),
+      Object.fromEntries(labels.map((label, i) => [`field_${i}`, { type: 'text' as const, instructions: copyInstructions(label) }])),
     ),
   );
-  const written = await Effect.runPromise(writerFromSpec(t, DEFAULT_WRITER)({ task: c.task, fields: labels.map((label, i) => ({ key: `field_${i}`, label, role: role(label) })) }));
-  const p = gate.answers.generate;
+  const written = await Effect.runPromise(
+    writerFromSpec(t, DEFAULT_WRITER)({ task: c.task, fields: labels.map((label, i) => ({ key: `field_${i}`, label, role: role(label) })) }),
+  );
+  const shipped = await Effect.runPromise(
+    textForFields(t, writerFromSpec(t, DEFAULT_WRITER), { task: c.task, fields: labels.map((label, i) => ({ key: `field_${i}`, label, role: role(label) })) }),
+  );
   rows.push({
     id: c.id,
     kind: c.kind,
     repeat,
-    gate: p?.type === 'noul' ? p.p : 0,
+    gate: gate.p,
+    shipped: {
+      pass: labels.every((label, i) => right(shipped.fields[`field_${i}`]?.text ?? null, c.fields[label] ?? null)),
+      asked: shipped.written !== null,
+      usd: shipped.usd.clef + shipped.usd.clairic + shipped.usd.writer,
+    },
     usd: { gate: gate.costUsd, clairic: clairic.costUsd, writer: written.costUsd },
     fields: labels.map((label, i) => {
       const want = c.fields[label] ?? null;
@@ -106,6 +96,7 @@ const relay = (cutoff: number) => (row: Row) => {
 const policies: Record<string, (row: Row) => { pass: boolean; asked: boolean; usd: number }> = {
   'before: no doubt rule': relay(Number.POSITIVE_INFINITY),
   [`now: doubt over ${UNSURE_TEXT}`]: relay(UNSURE_TEXT),
+  'textForFields in src/writer.ts': (row) => row.shipped,
   'doubt over 0.05': relay(0.05),
   'doubt over 0.2': relay(0.2),
   'always the writer, no Clairic or gate': (row) => ({ pass: row.fields.every((f) => f.writerRight), asked: true, usd: row.usd.writer }),
@@ -133,7 +124,10 @@ const summary = Object.fromEntries(
   }),
 );
 const git = (args: string) => execSync(`git ${args}`, { encoding: 'utf8' }).trim();
-const spendUsd = rows.reduce((sum, r) => sum + r.usd.gate + r.usd.clairic + r.usd.writer, 0);
-writeFileSync(`${dir}/summary.json`, `${JSON.stringify({ run, commit: git('rev-parse HEAD'), writer: DEFAULT_WRITER, cases: DOUBT_CASES.length, repeats, spendUsd, policies: summary }, null, 2)}\n`);
+const spendUsd = rows.reduce((sum, r) => sum + r.usd.gate + r.usd.clairic + r.usd.writer + r.shipped.usd, 0);
+writeFileSync(
+  `${dir}/summary.json`,
+  `${JSON.stringify({ run, commit: git('rev-parse HEAD'), writer: DEFAULT_WRITER, cases: DOUBT_CASES.length, repeats, spendUsd, policies: summary }, null, 2)}\n`,
+);
 console.log(JSON.stringify(summary, null, 1));
 console.log(`spend $${spendUsd.toFixed(4)}`);
