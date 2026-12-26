@@ -58,7 +58,7 @@ export const ENV_NOTES: Record<string, string> = {
   HAND_CURSOR_SOCKET: 'Socket the overlay listens on. Default /tmp/hand-cursor.sock.',
   HAND_CURSOR_WAIT_MS: 'Pause after moving the cursor, before acting. For demos and recordings.',
   HAND_EFFORT: 'Effort for the optional writer model: low, medium or high. Default low.',
-  HAND_PLANNER: 'Swappable default planner model (default "deepseek-v4.1-flash"; accepts any model in LLM_MODELS such as glm-5.3, kimi-k3.1-pro, glm-5.3-flash, or qwen3.8-27b).',
+  HAND_PLANNER: 'Swappable default planner model (default "deepseek-v4.1-flash"; accepts any model in LLM_MODELS such as glm-5.3 or qwen3.8-27b).',
   HAND_OFFLINE: 'Set to 1 to lock hand strictly to offline local mode (skips Cloudflare credentials and refuses non-loopback endpoints).',
   HAND_LOCAL_URL: 'Loopback URL of your local offline Clef / Clairic server (for example http://127.0.0.1:8788/v1/clef).',
   HAND_GATEWAY: 'AI Gateway name. Default "default". Not used when you sign in, which calls Workers AI directly.',

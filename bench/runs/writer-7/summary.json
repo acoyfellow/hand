@@ -1,0 +1,215 @@
+{
+  "writers": {
+    "deepseek-v4.1-flash": {
+      "n": 44,
+      "passed": 40,
+      "accuracy": 0.9090909090909091,
+      "byKind": {
+        "abstain": {
+          "n": 5,
+          "passed": 4
+        },
+        "combine": {
+          "n": 8,
+          "passed": 8
+        },
+        "normalize": {
+          "n": 16,
+          "passed": 14
+        },
+        "compose": {
+          "n": 11,
+          "passed": 10
+        },
+        "extract": {
+          "n": 4,
+          "passed": 4
+        }
+      },
+      "usdPerCase": 0.00012887045454545458,
+      "medianMs": 1058.7442089999986,
+      "errors": 0
+    },
+    "deepseek-v4.1-flash>glm-5.3": {
+      "n": 44,
+      "passed": 43,
+      "accuracy": 0.9772727272727273,
+      "byKind": {
+        "abstain": {
+          "n": 5,
+          "passed": 5
+        },
+        "combine": {
+          "n": 8,
+          "passed": 8
+        },
+        "normalize": {
+          "n": 16,
+          "passed": 15
+        },
+        "compose": {
+          "n": 11,
+          "passed": 11
+        },
+        "extract": {
+          "n": 4,
+          "passed": 4
+        }
+      },
+      "usdPerCase": 0.00018392500000000007,
+      "medianMs": 1083.2710830000015,
+      "errors": 0
+    },
+    "gemma-4-26b": {
+      "n": 44,
+      "passed": 39,
+      "accuracy": 0.8863636363636364,
+      "byKind": {
+        "abstain": {
+          "n": 5,
+          "passed": 4
+        },
+        "combine": {
+          "n": 8,
+          "passed": 8
+        },
+        "normalize": {
+          "n": 16,
+          "passed": 14
+        },
+        "compose": {
+          "n": 11,
+          "passed": 9
+        },
+        "extract": {
+          "n": 4,
+          "passed": 4
+        }
+      },
+      "usdPerCase": 0.000064975,
+      "medianMs": 3507.495458999998,
+      "errors": 0
+    },
+    "glm-5.3": {
+      "n": 44,
+      "passed": 42,
+      "accuracy": 0.9545454545454546,
+      "byKind": {
+        "abstain": {
+          "n": 5,
+          "passed": 4
+        },
+        "combine": {
+          "n": 8,
+          "passed": 8
+        },
+        "normalize": {
+          "n": 16,
+          "passed": 15
+        },
+        "compose": {
+          "n": 11,
+          "passed": 11
+        },
+        "extract": {
+          "n": 4,
+          "passed": 4
+        }
+      },
+      "usdPerCase": 0.0001966227272727273,
+      "medianMs": 621.2837499999999,
+      "errors": 0
+    },
+    "glm-5.3>deepseek-v4.1-flash": {
+      "n": 44,
+      "passed": 42,
+      "accuracy": 0.9545454545454546,
+      "byKind": {
+        "abstain": {
+          "n": 5,
+          "passed": 4
+        },
+        "combine": {
+          "n": 8,
+          "passed": 8
+        },
+        "normalize": {
+          "n": 16,
+          "passed": 15
+        },
+        "compose": {
+          "n": 11,
+          "passed": 11
+        },
+        "extract": {
+          "n": 4,
+          "passed": 4
+        }
+      },
+      "usdPerCase": 0.00022301318181818184,
+      "medianMs": 591.0946669999994,
+      "errors": 0
+    },
+    "granite-4.0-micro": {
+      "n": 44,
+      "passed": 34,
+      "accuracy": 0.7727272727272727,
+      "byKind": {
+        "abstain": {
+          "n": 5,
+          "passed": 3
+        },
+        "combine": {
+          "n": 8,
+          "passed": 7
+        },
+        "normalize": {
+          "n": 16,
+          "passed": 13
+        },
+        "compose": {
+          "n": 11,
+          "passed": 7
+        },
+        "extract": {
+          "n": 4,
+          "passed": 4
+        }
+      },
+      "usdPerCase": 0.0000032524772727272717,
+      "medianMs": 1364.0407919999998,
+      "errors": 0
+    },
+    "qwen3.8-27b": {
+      "n": 44,
+      "passed": 39,
+      "accuracy": 0.8863636363636364,
+      "byKind": {
+        "abstain": {
+          "n": 5,
+          "passed": 4
+        },
+        "combine": {
+          "n": 8,
+          "passed": 7
+        },
+        "normalize": {
+          "n": 16,
+          "passed": 14
+        },
+        "compose": {
+          "n": 11,
+          "passed": 10
+        },
+        "extract": {
+          "n": 4,
+          "passed": 4
+        }
+      },
+      "usdPerCase": 0.0005107329545454546,
+      "medianMs": 2666.134874999996,
+      "errors": 0
+    }
+  },
+  "spendUsd": 0.05770123899999999
+}

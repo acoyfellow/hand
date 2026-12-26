@@ -1,0 +1,34 @@
+{
+  "run": "bench-9",
+  "commit": "bcce3c0059c360b2902950c737db834a41084e24",
+  "dirty": false,
+  "srcCommit": "f77e79024a18dd9d2ad954ce6afceb1bf4fa440c",
+  "mock": false,
+  "settings": {
+    "HAND_ARMS": "relay:deepseek-v4.1-flash,duet",
+    "HAND_ONLY_TESTS": "t4-e2e",
+    "HAND_REPEATS": "3",
+    "HAND_SKIP_CACHE": "1",
+    "HAND_TASK_SET": "all",
+    "HAND_WRITER": "deepseek-v4.1-flash"
+  },
+  "clefModels": {
+    "clef-2": "@cf/cloudflare/clef-2",
+    "clef": "@cf/cloudflare/clef",
+    "clef-flash": "@cf/cloudflare/clef-flash",
+    "clef-omni": "@cf/cloudflare/clef-omni"
+  },
+  "llmModels": {
+    "deepseek-v4.1-flash": "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
+    "glm-5.3": "@cf/zai-org/glm-5.3",
+    "kimi-k3.1-pro": "@cf/moonshotai/kimi-k3.1-pro",
+    "kimi-k2.6": "@cf/moonshotai/kimi-k2.6",
+    "qwen3.8-27b": "@cf/qwen/qwen3.8-27b",
+    "glm-5.3-flash": "@cf/zai-org/glm-5.3-flash",
+    "gemma-4-26b": "@cf/google/gemma-4-26b-a4b-it",
+    "llama-3.2-3b": "@cf/meta/llama-3.2-3b-instruct",
+    "granite-4.0-micro": "@cf/ibm-granite/granite-4.0-h-micro",
+    "claude-opus-5-5": "claude-opus-5-5"
+  },
+  "fixture": "bench/fixtures/app.html"
+}

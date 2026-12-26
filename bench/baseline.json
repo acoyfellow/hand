@@ -1,30 +1,22 @@
 {
-  "run": "bench-8",
+  "run": "bench-9",
   "arms": {
-    "relay:kimi-k2.6": {
-      "minSuccess": 30,
+    "relay:deepseek-v4.1-flash": {
+      "minSuccess": 29,
       "maxUsdPerTask": 0.002
     },
     "duet": {
-      "minSuccess": 25,
+      "minSuccess": 24,
       "maxUsdPerTask": 0.002
     }
   },
   "writer": {
-    "run": "writer-5",
+    "run": "writer-7",
     "minCases": 44,
     "writers": {
-      "glm-5.3-flash>kimi-k2.6": {
-        "minAccuracy": 0.95,
-        "maxUsdPerCase": 0.0001
-      },
-      "kimi-k2.6": {
+      "deepseek-v4.1-flash": {
         "minAccuracy": 0.9,
         "maxUsdPerCase": 0.0003
-      },
-      "glm-5.3-flash": {
-        "minAccuracy": 0.85,
-        "maxUsdPerCase": 0.0001
       }
     }
   }

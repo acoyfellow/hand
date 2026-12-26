@@ -89,7 +89,7 @@ const hero = (h: H, model: Model): Html =>
   );
 
 const STATS: readonly (readonly [string, string])[] = [
-  ['30/30', 'tasks finished'],
+  ['29/30', 'tasks finished'],
   ['$0.0016', 'per task'],
   ['0', 'unwanted deletes'],
 ];
@@ -100,7 +100,7 @@ const results = (h: H): Html =>
     [
       h.p(
         [h.Class('m-0 mb-8 text-center text-[1.35rem] leading-[1.3] font-medium tracking-[-0.015em] md:text-[1.75rem]')],
-        ['It finished ', h.strong([h.Class('font-[650]')], ['all 30 tasks']), ', three times over, for ', h.strong([h.Class('font-[650]')], ['a sixth of a cent']), ' each.'],
+        ['It finished ', h.strong([h.Class('font-[650]')], ['29 of 30 tasks']), ' in each of three runs, for ', h.strong([h.Class('font-[650]')], ['a sixth of a cent']), ' each.'],
       ),
       h.dl(
         [h.Class('m-0 grid grid-cols-3 gap-2 md:gap-4')],
@@ -119,7 +119,7 @@ const results = (h: H): Html =>
         [
           'In a macOS virtual machine, across Chrome web apps and native Mac apps, hand finished ',
           h.strong([h.Class('font-[650]')], ['15 of 15 tasks']),
-          ' with gpt-6.1 and with Claude Sonnet, for under 3 cents a task with gpt-6.1. ',
+          ' with gpt-6.1 and with Claude Sonnet, for under 3 cents a task with gpt-6.1. The 7 native tasks were ones it had passed before; on a wider set of 20 it passed 9 with a cheaper model. ',
           h.a([h.Href('/lab/#desk-4')], ['See desk-4']),
           '. On frontier models (lab-7), ',
           h.strong([h.Class('font-[650]')], ['hand (stream DSL)']),
@@ -371,8 +371,8 @@ const RESULT_ROWS: readonly (readonly [string, string, string, string, boolean])
   ['hand (Clef-2 + Gemini 4 Hydrogen)', 'lab-6: fast-path safe refs + text-only injection (7.2s, faster than agent-browser)', '12/12', '$0.00141', true],
   ['hand (Clef-2 + Gemini 4 Neon)', 'lab-6: beats agent-browser ($0.0043, 16.1s) & Playwright MCP ($0.0119); 5/6 vs 0/6 on canvas', '12/12', '$0.0039', true],
   ['hand (Clef-2 + gpt-6.3-astra)', 'lab-6: beats agent-browser (11/12, $0.0188) and Playwright MCP (10/12, $0.0440)', '12/12', '$0.0115', true],
-  ['hand (Clef + writer)', 'hand-30 baseline: Clef picks every action; a writer fills fields when needed', '30.0/30', '$0.0016', false],
-  ['Clef + copier', 'hand-30 baseline: Clef picks every action; Clairic copies values from the task', '25.0/30', '$0.0015', false],
+  ['hand (Clef + writer)', 'hand-30 baseline: Clef picks every action; a writer fills fields when needed', '29.0/30', '$0.0016', false],
+  ['Clef + copier', 'hand-30 baseline: Clef picks every action; Clairic copies values from the task', '24.0/30', '$0.0018', false],
 ];
 
 const CELL = 'border-b border-line px-2.5 py-2 text-left align-top';
@@ -420,9 +420,9 @@ const details = (h: H): Html =>
       h.p(
         [h.Class(DIM)],
         [
-          'Scored alone on 44 messy requests. The default pairs a cheap model with a backup: ',
-          h.strong([h.Class('text-text')], ['glm-5.3-flash, with frontier fallback']),
-          ' for any field it leaves empty. 42–43 of 44 across runs, at $0.00009 a request. ',
+          'Scored alone on 44 messy requests. The benchmark uses ',
+          h.strong([h.Class('text-text')], ['deepseek-v4.1-flash']),
+          ': 43 and 40 of 44 in two runs, at $0.00013 a request. ',
           h.a([h.Href(`${GITHUB}#writers`)], ['All writers']),
           '.',
         ],

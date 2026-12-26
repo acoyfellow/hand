@@ -1,0 +1,18 @@
+{
+  "run": "writer-6",
+  "mock": false,
+  "commit": "fc3971482e0f9f0f092d646a4f90a28e52d57d3b",
+  "srcCommit": "f77e79024a18dd9d2ad954ce6afceb1bf4fa440c",
+  "dirty": true,
+  "writers": [
+    "glm-5.3",
+    "deepseek-v4.1-flash",
+    "glm-5.3>deepseek-v4.1-flash",
+    "deepseek-v4.1-flash>glm-5.3",
+    "gemma-4-26b",
+    "qwen3.8-27b",
+    "granite-4.0-micro"
+  ],
+  "prompt": "plain",
+  "cases": 44
+}
