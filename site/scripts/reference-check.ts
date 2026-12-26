@@ -47,6 +47,7 @@ const lines = [
   '## Reply words',
   '- UNSURE: nothing was done; Clef could not tell which control was meant.',
   '- BLOCKED: nothing was done; the control looks destructive. Retry with confirm only if the user asked.',
+  '- FAILED: the action did not work. The reply says why, for example what covers the control.',
   '',
   '## Error codes',
   ...reference.codes.map((name) => `- ${name}: ${CODE_NOTES[name]}`),

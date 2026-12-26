@@ -496,6 +496,27 @@
       "note": "Enter did nothing in Chrome: it submitted no form, pressed no button and added no new line. All three now work. On crates.io and pub.dev, typing a search and pressing Enter changed the page 0 of 10 times before and 10 of 10 after."
     },
     {
+      "id": "click-aim",
+      "name": "hand: clicks that reach their control",
+      "repo": "acoyfellow/hand",
+      "status": "measured",
+      "note": "hand used to click the middle of the box around a control, even if something else was there. It now looks for a point that reaches the control, scrolls if needed, and refuses if something covers it. All 728 controls listed on 12 views of six real sites: 608 to 711 clicks reached their control, and none got worse. The new version refused 4 and still missed 13. GitHub: 163 to 210 of 210. Finding the point takes about 0.8 ms (median)."
+    },
+    {
+      "id": "igg",
+      "name": "IGG: Interactive GUI Grounding",
+      "repo": "kaist-ami/IGG",
+      "status": "not started",
+      "note": "601 tasks where the target is hidden, covered, off screen or late, and must be brought into view before the click (EMNLP 2026, arXiv 2610.32536, MIT; 481 tasks are public). Not run by hand. Accuracy reported by its authors: people 94.6%, GPT-5.5 79.4%, best open vision model 31.6%."
+    },
+    {
+      "id": "duplexgui",
+      "name": "DuplexGUI",
+      "repo": "arXiv 2612.26760",
+      "status": "not started",
+      "note": "2,831 cases on web, mobile and desktop where the user keeps talking and changing the request while the agent works. The paper links no code. Not run by hand. Its authors report that agents with a separate talking model carried out only 18.18% to 34.48% of the updates they understood correctly."
+    },
+    {
       "id": "automationbench-gui",
       "name": "AutomationBench-GUI",
       "repo": "yuchenwang3/automationbench-gui",

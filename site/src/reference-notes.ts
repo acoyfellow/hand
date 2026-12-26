@@ -97,7 +97,7 @@ export const MEMBER_NOTES: Record<string, string> = {
   typeFocused: 'Type directly into the currently focused field without resolving a target.',
   drag: 'Smooth interpolated pointer drag between two screen coordinates (3D camera orbit, canvas panning, sliders).',
   holdDrag: 'Hold pointer down and stream continuously through multiple screen waypoints (3D gravity wells, freehand paths).',
-  batch: 'Execute a burst of type, select, key, act, and wait steps in order; stops on STALE_REF, BLOCKED, or errors.',
+  batch: 'Execute a burst of type, select, key, act, and wait steps in order; stops on STALE_REF, BLOCKED, FAILED, or errors.',
 };
 
 export const OPTION_NOTES: Record<string, string> = {
@@ -189,6 +189,7 @@ export const FIELD_NOTES: Record<string, Record<string, string>> = {
   },
   'Device extends Screen': {
     drag: 'Smooth interpolated pointer drag between two screen points (3D orbit, canvas pan, sliders).',
+    aim: 'Find a point where a click reaches a control, scrolling if needed, or name what covers it.',
     holdDrag: 'Hold pointer down and stream through multiple waypoints without releasing.',
     candidates: 'Everything on screen that can be acted on.',
     click: 'Click a point. Only used in headed mode.',

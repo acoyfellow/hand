@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { Device, DragOptions } from '../hand.ts';
 import { type Box, type Candidate, center } from '../perceive.ts';
 import { candidateFingerprint, waitUntilSettled } from '../settle.ts';
+import { browserAim } from './aim.ts';
 import { parseKey, UnknownKeyError } from './keys.ts';
 
 export interface Cdp {
@@ -564,7 +565,10 @@ export async function browserHoldDrag(cdp: Cdp, points: ReadonlyArray<{ readonly
 
 export async function browserType(cdp: Cdp, c: Candidate, text: string): Promise<void> {
   const focused = await callOn(cdp, c.backendNodeId, FOCUS_AND_SELECT);
-  if (focused !== true) await browserClick(cdp, center(c));
+  if (focused !== true) {
+    const aim = await browserAim(cdp, c);
+    await browserClick(cdp, aim && 'point' in aim ? aim.point : center(c));
+  }
   await cdp.send('Input.insertText', { text });
   if (String(await callOn(cdp, c.backendNodeId, READ_VALUE)).includes(text)) return;
   await browserSetValue(cdp, c, text);
@@ -701,6 +705,7 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
       return { img, cells };
     },
     candidates: readCandidates,
+    aim: (c) => browserAim(cdp, c),
     click: acting((point) => browserClick(cdp, point)),
     drag: acting((from, to, dragOpts) => browserDrag(cdp, from, to, dragOpts)),
     holdDrag: acting((points, dragOpts) => browserHoldDrag(cdp, points, dragOpts)),

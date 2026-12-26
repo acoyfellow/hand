@@ -878,6 +878,12 @@
           "doc": ""
         },
         {
+          "name": "aim(c: Candidate)",
+          "type": "Promise<Aim | undefined>",
+          "optional": true,
+          "doc": ""
+        },
+        {
           "name": "drag(from: { x: number; y: number }, to: { x: number; y: number }, opts?: DragOptions)",
           "type": "Promise<void>",
           "optional": true,

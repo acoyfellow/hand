@@ -2,6 +2,7 @@
 // It perceives, asks Clef, gates on probability and risk, acts, verifies, and returns a short text receipt.
 // The planner never receives an image.
 import type { ClefModel, Transport } from './clef.ts';
+import type { Aim } from './devices/aim.ts';
 import { pressesFocused, splitChord, UnknownKeyError } from './devices/keys.ts';
 import { type Candidate, center, compactOutline, describe } from './perceive.ts';
 import { deniedText, keyVerdict, localRisk } from './policy.ts';
@@ -33,6 +34,8 @@ export interface DragOptions {
 export interface Device extends Screen {
   candidates(): Promise<Candidate[]>;
   click(p: { x: number; y: number }): Promise<void>;
+  /** Finds a point where a click reaches the control. Undefined: click the middle of its box. */
+  aim?(c: Candidate): Promise<Aim | undefined>;
   drag?(from: { x: number; y: number }, to: { x: number; y: number }, opts?: DragOptions): Promise<void>;
   holdDrag?(points: ReadonlyArray<{ readonly x: number; readonly y: number }>, opts?: DragOptions): Promise<void>;
   press?(c: Candidate): Promise<void>;
@@ -290,6 +293,9 @@ export class Hand {
   private injectionByText = new Map<string, { p: number; costUsd: number }>();
   private outlined = new Map<string, string>();
   private outlinedAt = new Map<string, string>();
+  private outlinedNode = new Map<string, number>();
+  /** A click scrolled the page since the last outline, so an [id] may now belong to another control. */
+  private scrolledSince = false;
   private lastOutlined: Candidate[] = [];
   constructor(
     private readonly t: Transport,
@@ -354,6 +360,8 @@ export class Hand {
     const cands = await this.d.candidates();
     this.lastOutlined = cands;
     this.outlined = new Map(cands.map((c) => [c.id, describe(c)]));
+    this.outlinedNode = new Map(cands.map((c) => [c.id, c.backendNodeId]));
+    this.scrolledSince = false;
     this.outlinedAt = new Map(cands.flatMap((c) => (stableKeyOf(c) ? [[c.id, stableKeyOf(c) as string] as const] : [])));
     const lines = opts.compact
       ? compactOutline(cands, { viewport: this.d.viewport(), coordinates: opts.coordinates })
@@ -404,6 +412,16 @@ export class Hand {
     return { note: this.formatInjectionWarning(shot, r.p), cost: r.costUsd };
   }
 
+  private async aimAt(c: Candidate): Promise<Aim | undefined> {
+    const aim = await this.d.aim?.(c);
+    if (aim && ('coveredBy' in aim || aim.scrolled)) this.scrolledSince = true;
+    return aim;
+  }
+
+  private movedAway(now: Candidate): boolean {
+    return this.scrolledSince && this.outlinedNode.has(now.id) && this.outlinedNode.get(now.id) !== now.backendNodeId;
+  }
+
   private async choose(intent: string, cands: Candidate[], shot: string) {
     const named = refOf(intent);
     const byRef = named ? cands.find((c) => c.id === named) : undefined;
@@ -413,7 +431,7 @@ export class Hand {
       const stable = this.outlinedAt.get(now.id);
       return TEXT_ROLES.has(now.role) && stable !== undefined && stable === stableKeyOf(now);
     };
-    if (named && (!byRef || (this.outlined.has(named) && !sameControl(byRef))))
+    if (named && (!byRef || this.movedAway(byRef) || (this.outlined.has(named) && !sameControl(byRef))))
       throw new StaleRef(named, this.outlined.get(named), byRef ? describe(byRef) : undefined);
     if (byRef) {
       const pick = {
@@ -468,7 +486,7 @@ export class Hand {
     if (actionOpts?.idempotencyKey) {
       this.d.withNextIdempotencyKey?.(actionOpts.idempotencyKey);
     }
-    const [cands, textBefore] = await Promise.all([this.d.candidates(), this.screenText()]);
+    let [cands, textBefore] = await Promise.all([this.d.candidates(), this.screenText()]);
     const named = refOf(intent);
     const byRef = named ? cands.find((c) => c.id === named) : undefined;
     const localKnown = !named && this.opts.localMatch ? matchCandidate(intent, cands)?.candidate : undefined;
@@ -747,14 +765,31 @@ export class Hand {
       }
     }
     const actStart = performance.now();
+    const aim = chosen ? await this.aimAt(chosen) : undefined;
+    if (aim && 'coveredBy' in aim) {
+      return this.log({
+        tool: 'act',
+        args: { intent, confirm },
+        result: `FAILED: did not click ${what}, because ${aim.coveredBy} covers it. Close or move that first.${inj.note}`,
+        clicked: undefined,
+        p: pick.p,
+        risky: rk.p,
+        costUsd: cost,
+        ms: performance.now() - t0,
+        timings: { perceiveMs, decideMs },
+      });
+    }
+    const point = aim?.point ?? pick.point;
+    // Scrolling changes what is in view. Without a new look, that would pass for the click's own effect.
+    if (aim?.scrolled && this.opts.verify) [cands, textBefore] = await Promise.all([this.d.candidates(), this.screenText()]);
     const evidence = this.opts.security?.evidence;
     const inFlightId = evidence?.beginInFlight('act', this.latestStateId());
-    await this.d.show?.({ ...pick.point, label: chosen ? describe(chosen) : intent, p: pick.p });
+    await this.d.show?.({ ...point, label: chosen ? describe(chosen) : intent, p: pick.p });
     const mouseFirst = Boolean(chosen && this.pressIgnored && this.d.pointerClick);
     try {
       if (chosen && mouseFirst && this.d.pointerClick) await this.d.pointerClick(chosen);
       else if (chosen && this.d.press) await this.d.press(chosen);
-      else await this.d.click(pick.point);
+      else await this.d.click(point);
       await this.d.settle();
     } catch (error) {
       if (evidence && inFlightId) {
@@ -805,7 +840,8 @@ export class Hand {
       }
     }
     const verifyMs = this.opts.verify ? performance.now() - verifyStart : 0;
-    const summaryText = `Clicked ${what} (p=${fmt(pick.p)}).${tail}${inj.note}`;
+    const scrolledNote = aim?.scrolled ? ' Scrolled to reach it, so call outline before using another [id].' : '';
+    const summaryText = `Clicked ${what} (p=${fmt(pick.p)}).${tail}${scrolledNote}${inj.note}`;
     let settledObsId: string | undefined;
     if (evidence && inFlightId) {
       const settled = evidence.settleInFlight(inFlightId, {
@@ -1380,6 +1416,11 @@ export class Hand {
         const chosen = targetIsRef
           ? resolveByRef(cands, step.target)
           : (cands.find((c) => c.name.trim() === step.target.trim()) ?? matchCandidate(step.target, cands)?.candidate);
+        if (chosen && targetIsRef && this.movedAway(chosen)) {
+          const msg = `STALE_REF at step ${i}: the page scrolled and ${step.target} is now another control; re-outline first.`;
+          results.push(msg);
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
         if (!chosen) {
           const msg = `Step ${i} failed: click target "${step.target}" not found on screen.`;
           results.push(msg);
@@ -1392,7 +1433,14 @@ export class Hand {
           this.log({ tool: 'batch', args: { steps: steps.length }, result: msg, blocked: true, costUsd: 0, ms: performance.now() - t0 });
           return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
         }
-        await this.d.click(center(chosen));
+        const aim = await this.aimAt(chosen);
+        if (aim && 'coveredBy' in aim) {
+          const msg = `FAILED at step ${i}: did not click ${describe(chosen)}, because ${aim.coveredBy} covers it. Close or move that first.`;
+          results.push(msg);
+          this.log({ tool: 'batch', args: { steps: steps.length }, result: msg, costUsd: 0, ms: performance.now() - t0 });
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        await this.d.click(aim?.point ?? center(chosen));
         if (step.relayout) {
           cachedCandidates = undefined;
           layoutMutated = true;
@@ -1411,7 +1459,7 @@ export class Hand {
         results.push(out);
         cachedCandidates = undefined;
         layoutMutated = true;
-        if (/^(?:BLOCKED|DENIED|UNSURE|STOP|STALE[_ ]REF|ERROR)/i.test(out)) {
+        if (/^(?:BLOCKED|DENIED|UNSURE|STOP|FAILED|STALE[_ ]REF|ERROR)/i.test(out)) {
           return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
         }
       }

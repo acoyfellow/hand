@@ -1,0 +1,4053 @@
+{
+ "generatedAt": "2026-12-26T13:57:24.714Z",
+ "tests": [
+  {
+   "page": "plain button",
+   "want": "target",
+   "runs": 10,
+   "before": {
+    "right": 10,
+    "medianMs": 230,
+    "got": "target",
+    "reply": "Clicked button \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   },
+   "after": {
+    "right": 10,
+    "medianMs": 234,
+    "got": "target",
+    "reply": "Clicked button \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   }
+  },
+  {
+   "page": "link over two lines",
+   "want": "target",
+   "runs": 10,
+   "before": {
+    "right": 0,
+    "medianMs": 250,
+    "got": "nothing",
+    "reply": "Clicked link \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   },
+   "after": {
+    "right": 10,
+    "medianMs": 243,
+    "got": "target",
+    "reply": "Clicked link \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   }
+  },
+  {
+   "page": "long link over two lines",
+   "want": "target",
+   "runs": 10,
+   "before": {
+    "right": 10,
+    "medianMs": 229,
+    "got": "target",
+    "reply": "Clicked link \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   },
+   "after": {
+    "right": 10,
+    "medianMs": 244,
+    "got": "target",
+    "reply": "Clicked link \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   }
+  },
+  {
+   "page": "button under a cookie bar",
+   "want": "nothing",
+   "runs": 10,
+   "before": {
+    "right": 0,
+    "medianMs": 228,
+    "got": "cover",
+    "reply": "Clicked button \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   },
+   "after": {
+    "right": 10,
+    "medianMs": 339,
+    "got": "nothing",
+    "reply": "FAILED: did not click button \"Go\", because div \"We use cookies\" covers it. Close or move that first."
+   }
+  },
+  {
+   "page": "button half under a cookie bar",
+   "want": "target",
+   "runs": 10,
+   "before": {
+    "right": 0,
+    "medianMs": 256,
+    "got": "cover",
+    "reply": "Clicked button \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   },
+   "after": {
+    "right": 10,
+    "medianMs": 263,
+    "got": "target",
+    "reply": "Clicked button \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   }
+  },
+  {
+   "page": "button under a fixed header, page can scroll",
+   "want": "target",
+   "runs": 10,
+   "before": {
+    "right": 0,
+    "medianMs": 248,
+    "got": "cover",
+    "reply": "Clicked button \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   },
+   "after": {
+    "right": 10,
+    "medianMs": 243,
+    "got": "target",
+    "reply": "Clicked button \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state. Scrolled to reach it, so call outline before using another [id]."
+   }
+  },
+  {
+   "page": "button in a web component, page can scroll",
+   "want": "target",
+   "runs": 10,
+   "before": {
+    "right": 0,
+    "medianMs": 232,
+    "got": "cover",
+    "reply": "Clicked button \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   },
+   "after": {
+    "right": 10,
+    "medianMs": 248,
+    "got": "target",
+    "reply": "Clicked button \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state. Scrolled to reach it, so call outline before using another [id]."
+   }
+  },
+  {
+   "page": "button half below the fold",
+   "want": "target",
+   "runs": 10,
+   "before": {
+    "right": 0,
+    "medianMs": 245,
+    "got": "nothing",
+    "reply": "Clicked button \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   },
+   "after": {
+    "right": 10,
+    "medianMs": 162,
+    "got": "target",
+    "reply": "Clicked button \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   }
+  },
+  {
+   "page": "cover that goes away after 300 ms",
+   "want": "target",
+   "runs": 10,
+   "before": {
+    "right": 0,
+    "medianMs": 249,
+    "got": "cover",
+    "reply": "Clicked button \"Go\" (p=1.00). Changed: gone: clickable \"We use cookies\"."
+   },
+   "after": {
+    "right": 10,
+    "medianMs": 596,
+    "got": "target",
+    "reply": "Clicked button \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state. Scrolled to reach it, so call outline before using another [id]."
+   }
+  },
+  {
+   "page": "check box drawn by its label",
+   "want": "target",
+   "runs": 10,
+   "before": {
+    "right": 10,
+    "medianMs": 261,
+    "got": "target",
+    "reply": "Clicked checkbox \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   },
+   "after": {
+    "right": 10,
+    "medianMs": 247,
+    "got": "target",
+    "reply": "Clicked checkbox \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   }
+  },
+  {
+   "page": "field with a drawn placeholder",
+   "want": "target",
+   "runs": 10,
+   "before": {
+    "right": 10,
+    "medianMs": 220,
+    "got": "target",
+    "reply": "Clicked textbox \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   },
+   "after": {
+    "right": 10,
+    "medianMs": 232,
+    "got": "target",
+    "reply": "Clicked textbox \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   }
+  },
+  {
+   "page": "card with a button in the middle",
+   "want": "target",
+   "runs": 10,
+   "before": {
+    "right": 0,
+    "medianMs": 309,
+    "got": "inner button",
+    "reply": "Clicked button \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   },
+   "after": {
+    "right": 10,
+    "medianMs": 263,
+    "got": "target",
+    "reply": "Clicked button \"Go\" (p=1.00). No change in the controls or text. For a check box use the check tool; use expect to read a state."
+   }
+  }
+ ],
+ "sites": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Alan_Turing",
+   "scroll": 0,
+   "before": {
+    "the control": 70,
+    "nothing clickable": 6,
+    "a control inside it": 1,
+    "another control": 1
+   },
+   "after": {
+    "the control": 75,
+    "nothing clickable": 1,
+    "refused": 2
+   },
+   "listed": 78,
+   "rows": [
+    {
+     "control": "link \"Wikipedia The Free Encyclopedia\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Main menu\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "searchbox \"Search Wikipedia\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Search\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Donate\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Create account\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Log in\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Main menu move to sidebar hide Navigatio\"",
+     "before": "nothing clickable",
+     "after": "nothing clickable"
+    },
+    {
+     "control": "button \"165 languages\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Article\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Talk\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Read\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"View source\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"View history\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Save\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Tools\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Contents move to sidebar hide (Top) 1 Ea\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Hide Contents\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Hide Appearance\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Tools move to sidebar hide Actions Read \"",
+     "before": "nothing clickable",
+     "after": "refused: div \"From Wikipedia, the free encyclopedia\""
+    },
+    {
+     "control": "link \"(Top)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"This is a good article. Click here for m\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Page semi-protected\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Early life and education\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Toggle Early life and education subsecti\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Alan Turing (sculpture)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "radio \"Small\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Career and research\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Toggle Career and research subsection\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Turing (disambiguation)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "radio \"Standard\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Personal life\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Toggle Personal life subsection\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"/ˈtjʊərɪŋ/\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "radio \"Large\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Death\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"[6]\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"logician\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"OBE\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"FRS\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Legacy and reception\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Toggle Legacy and reception subsection\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"[7]\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"theoretical computer science\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Further reading\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Toggle Further reading subsection\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"algorithm\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"computation\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "radio \"Standard\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"See also\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Toggle See also subsection\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Turing machine\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "radio \"Wide\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Notes\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"[8]\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"[9]\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"[10]\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"cryptanalysis\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"References\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Allies of World War II\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"External links\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Enigma machine\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "radio \"Automatic\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"philosophy of artificial intelligence\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Turing test\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Edit interlanguage links\"",
+     "before": "another control",
+     "after": "refused: div \"From Wikipedia, the free encyclopedia\""
+    },
+    {
+     "control": "link \"\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "radio \"Light\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"mathematical and theoretical biology\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Turing pattern\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "radio \"Dark\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"southern England\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"King's College, Cambridge\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"World War II\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Princeton University\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Government Code and Cypher School\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Bletchley Park\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"codebreaking\"",
+     "before": "the control",
+     "after": "the control"
+    }
+   ],
+   "aimMs": 0.7602499999920838
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Alan_Turing",
+   "scroll": 900,
+   "before": {
+    "the control": 65,
+    "a control inside it": 1,
+    "nothing clickable": 11
+   },
+   "after": {
+    "the control": 77
+   },
+   "listed": 77,
+   "rows": [
+    {
+     "control": "link \"Cryptanalysis of the Enigma\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Turing's proof\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Turing machine\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Contents move to sidebar hide (Top) 1 Ea\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Hide Contents\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Hide Appearance\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Computing Machine Laboratory\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Turing test\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Unorganized machine\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"(Top)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Turing reduction\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Turing pattern\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"[13]\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Manchester computers\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"The Chemical Basis of Morphogenesis\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Early life and education\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Toggle Early life and education subsecti\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "radio \"Small\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"mathematical biology\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Turing paradox\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Career and research\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Toggle Career and research subsection\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"[14]\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"[2]\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"chemical oscillators\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"morphogenesis\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "radio \"Standard\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Personal life\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Toggle Personal life subsection\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Joan Clarke\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "radio \"Large\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Death\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"[15]\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Legacy and reception\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Smith's Prize\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Toggle Legacy and reception subsection\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"gross indecency\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Further reading\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Toggle Further reading subsection\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"chemical castration\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "radio \"Standard\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Logic\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"See also\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Toggle See also subsection\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"cryptanalysis\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"computer science\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "radio \"Wide\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Notes\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"cyanide poisoning\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"mathematical and theoretical biology\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"References\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"[2]\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"External links\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"University of Manchester\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "radio \"Automatic\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Government Code and Cypher School\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Official Secrets Act\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "radio \"Light\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"National Physical Laboratory\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "radio \"Dark\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Systems of Logic Based on Ordinals\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"[15]\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Thesis\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"[3]\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Doctoral advisor\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Alonzo Church\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"[3]\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"[4]\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Robin Gandy\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Gordon Brown\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"[5]\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Beatrice Worsley\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Queen Elizabeth II\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"pardon\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Alan Turing law\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"[16]\"",
+     "before": "the control",
+     "after": "the control"
+    }
+   ],
+   "aimMs": 0.7985420000040904
+  },
+  {
+   "url": "https://github.com/oven-sh/bun",
+   "scroll": 0,
+   "before": {
+    "the control": 82,
+    "nothing clickable": 11,
+    "a control inside it": 10
+   },
+   "after": {
+    "the control": 103
+   },
+   "listed": 103,
+   "rows": [
+    {
+     "control": "clickable \"Navigation MenuSign inProductsPlatformGi\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Search or jump to, type / to search\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Homepage\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Sign in\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Sign up\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Appearance settings\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Products\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Developers\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Businesses\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Resources\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Pricing\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"oven-shbunRepository navigationCodeIssue\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"oven-sh\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"bun\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Code\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Issues  (2.3k)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Pull requests  (2.2k)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Discussions\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Actions\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Security and quality  (4)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Insights\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"{\"payload\":{\"codeViewRepoRoute\":{\"path\":\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"bunPublicNotificationsYou must be signed\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"You must be signed in to change notifica\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"You must be signed in to fork a reposito\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Star  (97.6k)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"bun\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"main branch\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"17968 Branches\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"269 Tags\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"d-flex FilesSearchBox__bU3lGO TextInput-\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Code\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "combobox \"Go to file\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"success\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"19,447 Commits\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"alii\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"commits by alii\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Commit f4d77ac\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Bun.CryptoHasher: Faster hashing of smal\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#51616\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".buildkite.buildkitemordant: stop the ba\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \".buildkite, (Directory)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"mordant: stop the baseline from causing \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#50843\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"bun.com\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".cargo.cargoRewrite Bun in Rust (#30412)\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \"bun\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"bundler\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"javascript\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \".cargo, (Directory)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Rewrite Bun in Rust (\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#30412\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".claude.claudebuild: run JSC's code gene\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \"javascriptcore\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"jsx\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"nodejs\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \".claude, (Directory)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"build: run JSC's code generators on Bun,\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#50869\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"npm\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"react\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"rust\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"rust-lang\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".cursor.cursorchore: convert .cursor/rul\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \".cursor, (Directory)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"chore: convert .cursor/rules to .claude/\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#25683\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"transpiler\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"typescript\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".github.githubmordant: stop the baseline\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \".github, (Directory)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"mordant: stop the baseline from causing \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#50843\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Readme\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".vscode.vscodeRevert \"Build JavaScriptCo\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \"License\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \".vscode, (Directory)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Revert \"Build JavaScriptCore and ICU fro\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"benchbenchstring_decoder: Port StringDec\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Code of conduct\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"bench, (Directory)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"string_decoder: Port StringDecoder from \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#51578\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Contributing\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"completionscompletionsbuild: default to \"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \"completions, (Directory)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"build: default to production (\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#50561\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Security policy\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"dockerhubdockerhubrelease: fix the Homeb\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Activity\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"dockerhub, (Directory)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"release: fix the Homebrew job and a flak\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#46498\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    }
+   ],
+   "aimMs": 0.8024169999989681
+  },
+  {
+   "url": "https://github.com/oven-sh/bun",
+   "scroll": 900,
+   "before": {
+    "nothing clickable": 8,
+    "the control": 81,
+    "a control inside it": 18
+   },
+   "after": {
+    "the control": 107
+   },
+   "listed": 107,
+   "rows": [
+    {
+     "control": "clickable \"{\"payload\":{\"codeViewRepoRoute\":{\"path\":\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"bunPublicNotificationsYou must be signed\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Releases\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"patchespatchesquic: update session ticke\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \"patches, (Directory)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"quic: update session ticket handling and\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#50807\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Bun v1.5 Latest last week\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"scriptsscriptsci: Run check, lint and fo\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \"scripts, (Directory)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"ci: Run check, lint and format tests in \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#51544\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"srcsrcBun.CryptoHasher: Faster hashing o\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \"+ 220 releases\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"src, (Directory)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Bun.CryptoHasher: Faster hashing of smal\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#51616\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"testtestBun.CryptoHasher: Faster hashing\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \"test, (Directory)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Bun.CryptoHasher: Faster hashing of smal\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#51616\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Used by\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"toolstoolsmordant: Fix a false warning a\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \"@btimothy-har @krisxsee @agent-teams-ai \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"tools, (Directory)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"mordant: Fix a false warning and a misse\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#51123\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".aikido.aikidoRemove the @types/bun alia\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \".aikido, (File)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Remove the @types/bun alias, pin the roo\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Contributors\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".bk.yaml.bk.yamlscripts: replace buildki\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \".bk.yaml, (File)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"scripts: replace buildkite-failures.ts w\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#…\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"@Jarred-Sumner\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"@robobun\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"@dylan-conway\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"@autofix-ci[bot]\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"@claude\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"@nektro\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".clang-tidy.clang-tidyReapply \"Convert b\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \".clang-tidy, (File)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Reapply \"Convert build scripts to CMake \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#13427\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"@alii\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"@cirospaciari\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"@Electroid\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"@sosukesuzuki\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"@colinhacks\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"@pfgithub\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".clangd.clangdmeta: fix disabling of cla\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \".clangd, (File)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"meta: fix disabling of clangd auto heade\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#17172\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"@alexlamsl\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"@zackradisic\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".coderabbit.yaml.coderabbit.yamlDisable \"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \".coderabbit.yaml, (File)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Disable coderabbit enrichment\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"+ 907 contributors\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".cursorignore.cursorignoreRemove dead co\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \".cursorignore, (File)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Remove dead code from bun-uws, the nativ\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".dockerignore.dockerignoreRemove dead co\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \".dockerignore, (File)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Remove dead code from bun-uws, the nativ\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".editorconfig.editorconfigBring uSockets\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \".editorconfig, (File)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Bring uSockets & uWebSockets forks into \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#4372\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Rust 79.2%\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"C++ 9.8%\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"TypeScript 8.5%\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Python 1.3%\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".git-blame-ignore-revs.git-blame-ignore-\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \".git-blame-ignore-revs, (File)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Update .git-blame-ignore-revs\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"JavaScript 0.6%\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"C 0.5%\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Other 0.1%\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".gitattributes.gitattributesmordant: fin\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \".gitattributes, (File)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"mordant: find embedded files and tables \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#…\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".gitignore.gitignorebun check: TypeScrip\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \".gitignore, (File)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \": TypeScript 7.1 and incremental checks \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#46383\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"bun check\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".lldbinit.lldbinitMove LLDB initializati\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \".lldbinit, (File)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Move LLDB initialization commands to mak\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#…\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".mailmap.mailmapdo not print duplicate c\"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "link \".mailmap, (File)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"do not print duplicate code (\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"#16231\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \")\"",
+     "before": "the control",
+     "after": "the control"
+    }
+   ],
+   "aimMs": 0.7665410000190604
+  },
+  {
+   "url": "https://developer.mozilla.org/en-US/docs/Web/CSS",
+   "scroll": 0,
+   "before": {
+    "the control": 45,
+    "nothing clickable": 2
+   },
+   "after": {
+    "the control": 47
+   },
+   "listed": 47,
+   "rows": [
+    {
+     "control": "link \"AD\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Don't want to see ads?\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"MDN\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"HTML\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"CSS\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"JavaScript\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Web APIs\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"All\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Learn\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Tools\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"About\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Blog\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Search the site\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Log in\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Switch color theme\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"English (US)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Web\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"CSS\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "textbox \"Filter sidebar\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Beginner's tutorials\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"CSS\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"stylesheet\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Guides\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"XML\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"SVG\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"MathML\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Guides\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"How to\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"XHTML\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Modules\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Tools\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Reference\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Anchor positioning\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"See also\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"W3C specifications (external)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Animations\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Backgrounds and borders\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Otari Control Your LLM Infrastructure Me\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"AD\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Borders and box decorations\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Box alignment\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"develop and release recommendations sepa\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Box model\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Box sizing\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"the latest stable state of the CSS speci\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Cascade\"",
+     "before": "the control",
+     "after": "the control"
+    }
+   ],
+   "aimMs": 0.8483330000017304
+  },
+  {
+   "url": "https://developer.mozilla.org/en-US/docs/Web/CSS",
+   "scroll": 900,
+   "before": {
+    "the control": 53,
+    "another control": 1,
+    "nothing clickable": 2
+   },
+   "after": {
+    "the control": 56
+   },
+   "listed": 56,
+   "rows": [
+    {
+     "control": "link \"MDN\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"HTML\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"CSS\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"JavaScript\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Web APIs\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"All\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Learn\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Tools\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"About\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Your first website: Styling the content\"",
+     "before": "another control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Blog\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Search the site\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Log in\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Switch color theme\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"English (US)\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Web\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"CSS\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "textbox \"Filter sidebar\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"CSS styling basics\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Beginner's tutorials\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"CSS\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Guides\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Guides\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"CSS text styling\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"How to\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Modules\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Tools\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Reference\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Anchor positioning\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"See also\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Animations\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"CSS layout\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Backgrounds and borders\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"ImageKit.io Image & Video API Real-time \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"AD\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Borders and box decorations\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Guides\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Box alignment\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Box model\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"CSS guides\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Box sizing\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"CSS syntax\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Cascade\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Specificity\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"inheritance\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"cascade\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Cascading variables\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Nesting\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"scoping\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"shadow parts\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Colors\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Media\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"container\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Don't want to see ads?\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Numeric\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"textual\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    }
+   ],
+   "aimMs": 0.8905830000003334
+  },
+  {
+   "url": "https://openlibrary.org/",
+   "scroll": 0,
+   "before": {
+    "the control": 34,
+    "a control inside it": 1,
+    "nothing clickable": 12,
+    "another control": 1
+   },
+   "after": {
+    "the control": 43,
+    "nothing clickable": 5
+   },
+   "listed": 48,
+   "rows": [
+    {
+     "control": "link \"Donate\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Change Website Language English\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Internet Archive logo\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Open Library logo\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Sign Up\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"My Books\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Browse\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Menu\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Log In\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Search\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Read Free Library Books Online Millions \"",
+     "before": "a control inside it",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Next page\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Read Free Library Books Online Millions \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Set a Yearly Reading Goal Learn how to s\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Keep Track of your Favorite Books Organi\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Try the virtual Library Explorer Digital\"",
+     "before": "nothing clickable",
+     "after": "nothing clickable"
+    },
+    {
+     "control": "button \"Next page\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Featured\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Thriller\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Fantasy\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Horror\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Drama\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Romance\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Sci-Fi\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Crime\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Mystery\"",
+     "before": "another control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Biography\"",
+     "before": "nothing clickable",
+     "after": "nothing clickable"
+    },
+    {
+     "control": "link \"What's new\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Books we love\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Classics\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Most wanted\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"See all Trending\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Next page\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"The Oresteia of Aeschylus by Aeschylus\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"The Oedipus Tyrannus by Sophocles\"",
+     "before": "nothing clickable",
+     "after": "nothing clickable"
+    },
+    {
+     "control": "link \"The Last Man by Mary Shelley\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Fathers and sons by Ivan Sergeevich Turg\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Richard III by William Shakespeare\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Plutarch's Lives by Plutarch\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Thucydides by Thucydides\"",
+     "before": "nothing clickable",
+     "after": "nothing clickable"
+    },
+    {
+     "control": "link \"The Christian's pattern by Thomas à Kemp\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Save The Oresteia of Aeschylus to your r\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Save The Oedipus Tyrannus to your readin\"",
+     "before": "nothing clickable",
+     "after": "nothing clickable"
+    },
+    {
+     "control": "button \"Save The Last Man to your reading log\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Save Fathers and sons to your reading lo\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Save Richard III to your reading log\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Save Plutarch's Lives to your reading lo\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Save The Christian's pattern to your rea\"",
+     "before": "the control",
+     "after": "the control"
+    }
+   ],
+   "aimMs": 0.8343750000058208
+  },
+  {
+   "url": "https://openlibrary.org/",
+   "scroll": 900,
+   "before": {
+    "nothing clickable": 17,
+    "the control": 18
+   },
+   "after": {
+    "the control": 33,
+    "nothing clickable": 2
+   },
+   "listed": 35,
+   "rows": [
+    {
+     "control": "button \"Next page\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Read\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Read\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Read\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Read\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Read\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Read\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Read\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Read\"",
+     "before": "nothing clickable",
+     "after": "nothing clickable"
+    },
+    {
+     "control": "link \"See all What's new\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Next page\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Vanishing Culture by Luca Messarra, Chri\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Learning statistics with Jamovi by Danie\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Being in shadow and light by Dina Zoe Be\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"半世紀的抗爭--香港2019年社運口述史Hong Kong's 2019 Pro\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Erased by Jevann Briller, Vanny Goodfell\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Imperialism and World Politics, Part 3 o\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Trans Technologies by Oliver L. Haimson\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"The Quintet by Michael E. Karpeles (Mek)\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Save Vanishing Culture to your reading l\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Save Learning statistics with Jamovi to \"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Save Being in shadow and light to your r\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Save 半世紀的抗爭--香港2019年社運口述史Hong Kong's 201\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Save Erased to your reading log\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Save Imperialism and World Politics, Par\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Save Trans Technologies to your reading \"",
+     "before": "nothing clickable",
+     "after": "nothing clickable"
+    },
+    {
+     "control": "link \"Read\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Read\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Read\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Read\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Read\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Listen\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Read\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Read\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"See all Classics\"",
+     "before": "the control",
+     "after": "the control"
+    }
+   ],
+   "aimMs": 0.7649169999931473
+  },
+  {
+   "url": "https://www.w3schools.com/html/",
+   "scroll": 0,
+   "before": {
+    "the control": 69,
+    "a control inside it": 2,
+    "nothing clickable": 3
+   },
+   "after": {
+    "the control": 71,
+    "a control inside it": 2,
+    "nothing clickable": 1
+   },
+   "listed": 74,
+   "rows": [
+    {
+     "control": "link \"Home link\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Menu\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Tutorials\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Exercises\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Certificates\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"HTML Tutorial HTML HOME HTML Introductio\"",
+     "before": "a control inside it",
+     "after": "a control inside it"
+    },
+    {
+     "control": "link \"Become a PLUS user and unlock powerful f\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"W3Schools Adventure App - iOS and Androi\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"W3Schools Paid Courses\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Sign in to your account\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "textbox \"Search field\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Turn on dark mode\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"All our services\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Button to search\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"❮ ❯ HTML CSS JAVASCRIPT SQL PYTHON JAVA \"",
+     "before": "a control inside it",
+     "after": "a control inside it"
+    },
+    {
+     "control": "link \"CSS\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"JAVASCRIPT\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"SQL\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"PYTHON\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"JAVA\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"C\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"C++\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"C#\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"PHP\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"AI\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"AWS\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"W3.CSS\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"MYSQL\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"EXCEL\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HOW TO\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"REACT\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"NUMPY\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"scroll_right_btn ❯\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"PANDAS\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"❯\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"HTML Tutorial ❮ Home Try Adventure Mode \"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \".ribbon-vid { font-size:12px; font-weigh\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"W3Schools courses - learn it, get certif\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML HOME\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Introduction \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Editors\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Basic \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Elements \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Attributes \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Headings \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Paragraphs \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Styles \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Project I\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"Click to add bookmark\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"-svg-icon -on\"",
+     "before": "nothing clickable",
+     "after": "nothing clickable"
+    },
+    {
+     "control": "clickable \"-svg-icon -off -active\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Formatting \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Quotations \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"❮ Home\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"TRY ADVENTURE MODE\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Next ❯\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Comments \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Colors \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"REMOVE ADS\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML CSS \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Project II\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Links \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Images \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Favicon \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Page Title \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Tables \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Lists \"",
+     "before": "the control",
+     "after": "the control"
+    }
+   ],
+   "aimMs": 0.7848750000121072
+  },
+  {
+   "url": "https://www.w3schools.com/html/",
+   "scroll": 900,
+   "before": {
+    "nothing clickable": 2,
+    "the control": 61,
+    "a control inside it": 2,
+    "another control": 4
+   },
+   "after": {
+    "the control": 67,
+    "a control inside it": 2
+   },
+   "listed": 69,
+   "rows": [
+    {
+     "control": "clickable \"HTML Tutorial ❮ Home Try Adventure Mode \"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Home link\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Menu\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Tutorials\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Exercises\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Certificates\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"HTML Tutorial HTML HOME HTML Introductio\"",
+     "before": "a control inside it",
+     "after": "a control inside it"
+    },
+    {
+     "control": "link \"Sign in with Google\"",
+     "before": "another control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Sign in with Facebook\"",
+     "before": "another control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Sign in with Github\"",
+     "before": "another control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Sign in\"",
+     "before": "another control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Become a PLUS user and unlock powerful f\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"W3Schools Adventure App - iOS and Androi\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"W3Schools Paid Courses\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Sign in to your account\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "textbox \"Search field\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Turn on dark mode\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"All our services\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Button to search\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"❮ ❯ HTML CSS JAVASCRIPT SQL PYTHON JAVA \"",
+     "before": "a control inside it",
+     "after": "a control inside it"
+    },
+    {
+     "control": "link \"CSS\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"JAVASCRIPT\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"SQL\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"PYTHON\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"JAVA\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"C\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"C++\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"C#\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"PHP\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"AI\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"AWS\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"W3.CSS\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"MYSQL\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"EXCEL\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HOW TO\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"REACT\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"NUMPY\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"scroll_right_btn ❯\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"PANDAS\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    },
+    {
+     "control": "clickable \"❯\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Share on X\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Share on Facebook\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Share on LinkedIn\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Copy link\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"REMOVE ADS\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML HOME\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Introduction \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Editors\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Basic \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Elements \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Attributes \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Headings \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Paragraphs \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Styles \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Project I\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Formatting \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Quotations \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Comments \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Colors \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML CSS \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Project II\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Try it Yourself »\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Links \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Images \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Favicon \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Page Title \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Tables \"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"HTML Lists \"",
+     "before": "the control",
+     "after": "the control"
+    }
+   ],
+   "aimMs": 0.8662910000421107
+  },
+  {
+   "url": "https://web.dev/articles",
+   "scroll": 0,
+   "before": {
+    "nothing clickable": 2,
+    "the control": 17
+   },
+   "after": {
+    "refused": 1,
+    "the control": 18
+   },
+   "listed": 19,
+   "rows": [
+    {
+     "control": "clickable \"devsite-sitemask\"",
+     "before": "nothing clickable",
+     "after": "refused: div \"Learn Privacy A course to help you build more privacy-preser\""
+    },
+    {
+     "control": "link \"web.dev\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Discover, selected\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Baseline\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "combobox \"Search\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Appearance: Light theme\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Language\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Sign in\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"arrow_drop_down Resources\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Dropdown menu for Extended Navigation\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "textbox \"Filter results\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Select all\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "checkbox \"Blog\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "checkbox \"Case Studies\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "checkbox \"Course\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Select all\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "checkbox \"AI\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "checkbox \"Baseline\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "checkbox \"New to the Web\"",
+     "before": "nothing clickable",
+     "after": "the control"
+    }
+   ],
+   "aimMs": 1.0652500000433065
+  },
+  {
+   "url": "https://web.dev/articles",
+   "scroll": 900,
+   "before": {
+    "nothing clickable": 1,
+    "the control": 13,
+    "another control": 1
+   },
+   "after": {
+    "refused": 1,
+    "the control": 14
+   },
+   "listed": 15,
+   "rows": [
+    {
+     "control": "clickable \"devsite-sitemask\"",
+     "before": "nothing clickable",
+     "after": "refused: div \"Learn Privacy A course to help you build more privacy-preser\""
+    },
+    {
+     "control": "link \"web.dev\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Discover, selected\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Baseline\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "combobox \"Search\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Appearance: Light theme\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Language\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Sign in\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "checkbox \"CSS\"",
+     "before": "another control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"arrow_drop_down Resources\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "button \"Dropdown menu for Extended Navigation\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "checkbox \"JavaScript\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Learn more - How to access contacts from\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Learn more - Learn Performance\"",
+     "before": "the control",
+     "after": "the control"
+    },
+    {
+     "control": "link \"Learn more - How to save a file\"",
+     "before": "the control",
+     "after": "the control"
+    }
+   ],
+   "aimMs": 0.4058330000261776
+  }
+ ],
+ "sha256": "95e037ac4f7a5cf495ebad5ac252a498315bc617f935349db68562be3d2ed982"
+}
