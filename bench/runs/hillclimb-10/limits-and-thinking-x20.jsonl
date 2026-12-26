@@ -1,0 +1,60 @@
+{"arm":"default2000","i":0,"status":200,"finish":"stop","inTok":110,"out":143,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":524,"ms":1879}
+{"arm":"default400","i":0,"status":200,"finish":"stop","inTok":110,"out":146,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":525,"ms":2105}
+{"arm":"none400","i":0,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":3171}
+{"arm":"default400","i":1,"status":200,"finish":"stop","inTok":110,"out":154,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":553,"ms":1514}
+{"arm":"default2000","i":1,"status":200,"finish":"stop","inTok":110,"out":169,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":615,"ms":1813}
+{"arm":"none400","i":1,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":801}
+{"arm":"none400","i":2,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":673}
+{"arm":"none400","i":3,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":492}
+{"arm":"default2000","i":2,"status":200,"finish":"stop","inTok":110,"out":144,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":521,"ms":1707}
+{"arm":"default400","i":2,"status":200,"finish":"stop","inTok":110,"out":146,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":525,"ms":1926}
+{"arm":"none400","i":4,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":471}
+{"arm":"none400","i":5,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":618}
+{"arm":"none400","i":6,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":640}
+{"arm":"default2000","i":3,"status":200,"finish":"stop","inTok":110,"out":144,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":521,"ms":1831}
+{"arm":"default400","i":3,"status":200,"finish":"stop","inTok":110,"out":168,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":614,"ms":2096}
+{"arm":"none400","i":7,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":809}
+{"arm":"none400","i":8,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":761}
+{"arm":"default2000","i":4,"status":200,"finish":"stop","inTok":110,"out":143,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":524,"ms":1593}
+{"arm":"default400","i":4,"status":200,"finish":"stop","inTok":110,"out":152,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":548,"ms":1571}
+{"arm":"none400","i":9,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":882}
+{"arm":"none400","i":10,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":517}
+{"arm":"none400","i":11,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":757}
+{"arm":"default2000","i":5,"status":200,"finish":"stop","inTok":110,"out":144,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":521,"ms":1993}
+{"arm":"none400","i":12,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":423}
+{"arm":"default400","i":5,"status":200,"finish":"stop","inTok":110,"out":183,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":687,"ms":1911}
+{"arm":"none400","i":13,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":822}
+{"arm":"none400","i":14,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":694}
+{"arm":"default400","i":6,"status":200,"finish":"stop","inTok":110,"out":147,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":520,"ms":1727}
+{"arm":"default2000","i":6,"status":200,"finish":"stop","inTok":110,"out":230,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":910,"ms":2175}
+{"arm":"none400","i":15,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":915}
+{"arm":"default2000","i":7,"status":200,"finish":"stop","inTok":110,"out":144,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":521,"ms":1486}
+{"arm":"none400","i":16,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":1026}
+{"arm":"default400","i":7,"status":200,"finish":"stop","inTok":110,"out":174,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":657,"ms":1691}
+{"arm":"none400","i":17,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":995}
+{"arm":"none400","i":18,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":693}
+{"arm":"default2000","i":8,"status":200,"finish":"stop","inTok":110,"out":168,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":610,"ms":1746}
+{"arm":"default400","i":8,"status":200,"finish":"stop","inTok":110,"out":145,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":499,"ms":2164}
+{"arm":"none400","i":19,"status":200,"finish":"stop","inTok":85,"out":16,"content":"{\"field_0\": null, \"field_1\": \"Thanks\"}","reasoningChars":0,"ms":910}
+{"arm":"default2000","i":9,"status":200,"finish":"stop","inTok":110,"out":143,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":524,"ms":1697}
+{"arm":"default400","i":9,"status":200,"finish":"stop","inTok":110,"out":146,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":525,"ms":1797}
+{"arm":"default2000","i":10,"status":200,"finish":"stop","inTok":110,"out":178,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":634,"ms":1846}
+{"arm":"default400","i":10,"status":200,"finish":"stop","inTok":110,"out":144,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":521,"ms":1810}
+{"arm":"default2000","i":11,"status":200,"finish":"stop","inTok":110,"out":190,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":697,"ms":1889}
+{"arm":"default400","i":11,"status":200,"finish":"stop","inTok":110,"out":163,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":612,"ms":1767}
+{"arm":"default2000","i":12,"status":200,"finish":"stop","inTok":110,"out":144,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":521,"ms":1700}
+{"arm":"default400","i":12,"status":200,"finish":"stop","inTok":110,"out":138,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":501,"ms":1388}
+{"arm":"default2000","i":13,"status":200,"finish":"stop","inTok":110,"out":160,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":587,"ms":1555}
+{"arm":"default400","i":13,"status":200,"finish":"stop","inTok":110,"out":147,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":528,"ms":1539}
+{"arm":"default400","i":14,"status":200,"finish":"stop","inTok":110,"out":144,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":521,"ms":1555}
+{"arm":"default2000","i":14,"status":200,"finish":"stop","inTok":110,"out":168,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":614,"ms":1792}
+{"arm":"default400","i":15,"status":200,"finish":"stop","inTok":110,"out":168,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":595,"ms":1845}
+{"arm":"default2000","i":15,"status":200,"finish":"stop","inTok":110,"out":189,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":729,"ms":1970}
+{"arm":"default2000","i":16,"status":200,"finish":"stop","inTok":110,"out":143,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":524,"ms":1576}
+{"arm":"default400","i":16,"status":200,"finish":"stop","inTok":110,"out":264,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":1016,"ms":2286}
+{"arm":"default2000","i":17,"status":200,"finish":"stop","inTok":110,"out":241,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":927,"ms":2026}
+{"arm":"default400","i":17,"status":200,"finish":"stop","inTok":110,"out":144,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":521,"ms":1738}
+{"arm":"default2000","i":18,"status":200,"finish":"stop","inTok":110,"out":146,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":525,"ms":1880}
+{"arm":"default400","i":18,"status":200,"finish":"stop","inTok":110,"out":138,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":501,"ms":1797}
+{"arm":"default2000","i":19,"status":200,"finish":"stop","inTok":110,"out":196,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":700,"ms":2487}
+{"arm":"default400","i":19,"status":200,"finish":"stop","inTok":110,"out":241,"content":"{\"field_0\":\"Dana Kim\",\"field_1\":\"Thanks\"}","reasoningChars":930,"ms":2407}

@@ -201,17 +201,17 @@ How the device acts:
 
 ## Results
 
-All 30 tasks, 3 repeats, on the `src/` at `f77e790` ([`bench/runs/bench-9/REPORT.md`](bench/runs/bench-9/REPORT.md)):
+All 30 tasks, 3 repeats, on the `src/` at `550c10a` ([`bench/runs/bench-11/REPORT.md`](bench/runs/bench-11/REPORT.md)):
 
-<!-- bench-run: bench-9 -->
+<!-- bench-run: bench-11 -->
 <!-- results:start -->
 | arm | what drives it | tasks finished (mean of 3) | per-repeat | cost per task | median time per task |
 |---|---|---|---|---|---|
-| `relay:deepseek-v4.1-flash` | Clef picks every action; a writer fills fields only when the task needs new text | **29.0/30** | 29, 29, 29 | $0.0016 | 2.9 s |
-| `duet` | Clef picks every action; Clairic copies values out of the task | 24.0/30 | 24, 24, 24 | $0.0018 | 2.4 s |
+| `relay:deepseek-v4.1-flash` | Clef picks every action; a writer fills fields when the task needs new text or Clairic doubts the text it found | **30.0/30** | 30, 30, 30 | $0.0016 | 3.5 s |
+| `duet` | Clef picks every action; Clairic copies values out of the task | 24.0/30 | 24, 24, 24 | $0.0018 | 2.7 s |
 <!-- results:end -->
 
-The run before it, [`bench-8`](bench/runs/bench-8/REPORT.md), scored 30 and 25 on older code. Its writers, `glm-5.3-flash` and `kimi-k2.6`, have since been retired by Workers AI, so it cannot be repeated. The task relay now misses is `h-shop-priciest-coupon`: Clef no longer asks the writer for the code "SAVE plus the number ten", types `SAVE`, and then reports the task as done.
+On the code before it, relay finished 86 of 90. It failed `h-shop-priciest-coupon` 3 of 3 times, typing `SAVE` for "SAVE plus the number ten", and `h-chat-first-name` 1 of 3 times, when the writer spent its whole token limit reasoning and hand read the empty reply as "no text needed". What changed, and how the cutoff for doubt was chosen, is in [`hillclimb-10`](bench/runs/hillclimb-10/REPORT.md). duet has no writer and still fails both.
 
 The same 30 tasks with Claude Opus are in [`bench-2`](bench/runs/bench-2/REPORT.md).
 
@@ -272,6 +272,7 @@ Runs [`writer-6`](bench/runs/writer-6/REPORT.md) and [`writer-7`](bench/runs/wri
 
 - **No accurate writer is safe from the planted instruction.** It only types the words; hand's risk check still guards the click that follows.
 - **The top four are within noise of each other.** DeepSeek is the default because it is the cheapest of them and is already hand's planner.
+- **The writer now retries a reply that was cut off by its token limit.** On that code, DeepSeek scored 44/44 ([`writer-8`](bench/runs/writer-8/REPORT.md), one run, $0.00015 per case). The other writers have not been rerun.
 - **Older runs `writer-1` to `writer-5` used models that no longer exist.** Their best pair scored 42 to 44.
 
 ## Lab
