@@ -115,10 +115,7 @@ export function listPlannerModels(): LlmModel[] {
   return Object.keys(LLM_MODELS) as LlmModel[];
 }
 
-export function resolvePlannerModel(
-  override?: string,
-  env: NodeJS.ProcessEnv = process.env,
-): LlmModel {
+export function resolvePlannerModel(override?: string, env: NodeJS.ProcessEnv = process.env): LlmModel {
   const raw = (override ?? env.HAND_PLANNER ?? env.LAB_PLANNER ?? DEFAULT_PLANNER_MODEL).trim();
   if (raw in LLM_MODELS) return raw as LlmModel;
   throw new Error(`Unknown planner model "${raw}". Valid models: ${listPlannerModels().join(', ')}`);
@@ -184,9 +181,11 @@ export interface LlmResult {
   outputTokens: number;
   costUsd: number;
   ms: number;
+  /** The model ran into the token limit, so the reply may be missing its end. */
+  truncated?: boolean;
 }
 
-function pick(json: unknown): { text: string; toolCalls: ToolCall[]; inTok: number; outTok: number } {
+function pick(json: unknown): { text: string; toolCalls: ToolCall[]; inTok: number; outTok: number; cutOff: boolean } {
   const r = ((json as { result?: unknown })?.result ?? json) as Record<string, any>;
   // Workers AI returns either { response, tool_calls, usage } or an OpenAI-shaped { choices, usage }.
   const choice = r?.choices?.[0]?.message;
@@ -204,7 +203,8 @@ function pick(json: unknown): { text: string; toolCalls: ToolCall[]; inTok: numb
     },
   }));
   const u = r?.usage ?? {};
-  return { text: text ?? '', toolCalls, inTok: u.prompt_tokens ?? u.input_tokens ?? 0, outTok: u.completion_tokens ?? u.output_tokens ?? 0 };
+  const cutOff = r?.choices?.[0]?.finish_reason === 'length';
+  return { text: text ?? '', toolCalls, inTok: u.prompt_tokens ?? u.input_tokens ?? 0, outTok: u.completion_tokens ?? u.output_tokens ?? 0, cutOff };
 }
 
 export function chat(
@@ -248,6 +248,7 @@ export function chat(
       outputTokens: p.outTok,
       costUsd: (p.inTok * m.usdIn + p.outTok * m.usdOut) / 1e6,
       ms: performance.now() - t0,
+      truncated: p.cutOff || p.outTok >= (body.max_tokens as number),
     } satisfies LlmResult;
   });
   return once.pipe(

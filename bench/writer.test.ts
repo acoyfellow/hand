@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { Effect } from 'effect';
-import { llmWriter, parseWriterValues } from '../src/writer.ts';
+import { llmWriter, parseWriterValues, unsureOfText } from '../src/writer.ts';
 import { WRITER_CASES } from './writer-cases.ts';
 import { type CaseResult, scoreCase, summarize } from './writer-eval.ts';
 
@@ -72,4 +72,47 @@ test('summarize computes accuracy and per-kind counts', () => {
   const s = summarize([row('a', true, 'compose'), row('a', false, 'compose'), row('b', true, 'normalize')]);
   expect(s.a).toMatchObject({ n: 2, passed: 1, accuracy: 0.5, byKind: { compose: { n: 2, passed: 1 } } });
   expect(s.b?.accuracy).toBe(1);
+});
+
+const replies = (...given: { text: string; tokens: number }[]) => {
+  const limits: number[] = [];
+  const transport = async (_id: string, body: unknown) => {
+    const limit = (body as { max_tokens: number }).max_tokens;
+    limits.push(limit);
+    const reply = given[Math.min(limits.length, given.length) - 1] as { text: string; tokens: number };
+    return {
+      status: 200,
+      json: { choices: [{ message: { content: reply.text } }], usage: { prompt_tokens: 100, completion_tokens: Math.min(reply.tokens, limit) } },
+      text: '',
+    };
+  };
+  return { limits, write: llmWriter(transport, 'deepseek-v4.1-flash')({ task: 'say thanks', fields }) };
+};
+
+test('a writer that runs out of tokens is asked again with more room, and both calls are paid for', async () => {
+  const { limits, write } = replies({ text: '', tokens: 9999 }, { text: '{"f0":"Thanks","f1":null}', tokens: 500 });
+  const res = await Effect.runPromise(write);
+  expect(res.values).toEqual({ f0: 'Thanks', f1: null });
+  expect(limits).toEqual([400, 2000]);
+  expect(res.outputTokens).toBe(900);
+  expect(res.costUsd).toBeCloseTo((200 * 0.3 + 900 * 1.2) / 1e6);
+});
+
+test('a writer that never gets to its answer is an error, not "no text needed"', async () => {
+  const { write } = replies({ text: '{"f0": "Tha', tokens: 9999 });
+  await expect(Effect.runPromise(write)).rejects.toThrow();
+});
+
+test('a complete answer is not asked for twice, whatever it says', async () => {
+  for (const text of ['{"f0":null,"f1":null}', 'sorry, I cannot help']) {
+    const { limits, write } = replies({ text, tokens: 20 });
+    expect((await Effect.runPromise(write)).values).toEqual({ f0: null, f1: null });
+    expect(limits).toEqual([400]);
+  }
+});
+
+test('doubt about which text is different from doubt that the field is needed', () => {
+  expect(unsureOfText({ confidence: 0.63, pNull: 0.05 })).toBe(true);
+  expect(unsureOfText({ confidence: 0.6, pNull: 0.39 })).toBe(false);
+  expect(unsureOfText({ confidence: 0.97, pNull: 0.03 })).toBe(false);
 });

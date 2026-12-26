@@ -1,6 +1,7 @@
 import { Effect } from 'effect';
+import type { ClairicAnswer } from './clairic.ts';
 import { ask, type ClefError, type ClefModel, type Transport } from './clef.ts';
-import { chat, firstJson, type LlmError, type LlmModel } from './llm.ts';
+import { chat, firstJson, LlmError, type LlmModel, type Msg } from './llm.ts';
 
 export interface WriterField {
   readonly key: string;
@@ -43,25 +44,32 @@ export function parseWriterValues(text: string, fields: readonly WriterField[]):
   );
 }
 
+// Some models think before they answer, even when asked not to, and thinking counts against the limit.
+const WRITER_TOKENS = [400, 2000] as const;
+
+/** Clairic is sure the field is needed but not sure which text it wants. A right value left at most 0.08 in our runs. */
+export const UNSURE_TEXT = 0.1;
+export const unsureOfText = (answer: Pick<ClairicAnswer, 'confidence' | 'pNull'>): boolean => 1 - answer.confidence - answer.pNull > UNSURE_TEXT;
+
 export function llmWriter(transport: Transport, model: LlmModel, opts: { thinking?: boolean; prompt?: WriterPrompt } = {}): Writer {
   return (request) =>
-    chat(
-      transport,
-      model,
-      [
+    Effect.gen(function* () {
+      const messages: Msg[] = [
         { role: 'system', content: WRITER_PROMPTS[opts.prompt ?? 'plain'] },
         { role: 'user', content: `Task: ${request.task}\nFields on screen:\n${fieldLines(request.fields)}` },
-      ],
-      { maxTokens: 400, thinking: opts.thinking ?? false },
-    ).pipe(
-      Effect.map((res) => ({
-        values: parseWriterValues(res.text, request.fields),
-        costUsd: res.costUsd,
-        ms: res.ms,
-        inputTokens: res.inputTokens,
-        outputTokens: res.outputTokens,
-      })),
-    );
+      ];
+      const spent = { costUsd: 0, ms: 0, inputTokens: 0, outputTokens: 0 };
+      for (const maxTokens of WRITER_TOKENS) {
+        const res = yield* chat(transport, model, messages, { maxTokens, thinking: opts.thinking ?? false });
+        spent.costUsd += res.costUsd;
+        spent.ms += res.ms;
+        spent.inputTokens += res.inputTokens;
+        spent.outputTokens += res.outputTokens;
+        // A reply cut off before its JSON is not "no text needed".
+        if (firstJson(res.text) || !res.truncated) return { values: parseWriterValues(res.text, request.fields), ...spent };
+      }
+      return yield* Effect.fail(new LlmError({ status: 200, reason: `the writer ran out of tokens (${WRITER_TOKENS.at(-1)}) before it answered` }));
+    });
 }
 
 export interface Involvement {

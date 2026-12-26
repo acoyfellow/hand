@@ -12,7 +12,7 @@ import { Hand } from '../src/hand.ts';
 import { chat, coordinateInstruction, firstJson, type LlmModel, type Msg, screenshotFrame, type Tool, toViewportPoint, withInstructions } from '../src/llm.ts';
 import { type Candidate, center, describe } from '../src/perceive.ts';
 import type { Method } from '../src/steer.ts';
-import { type WriterPrompt, writerFromSpec } from '../src/writer.ts';
+import { unsureOfText, type WriterPrompt, writerFromSpec } from '../src/writer.ts';
 import { axCandidates, cdp, playwrightDevice, screenshot, screenshotAt } from './browser.ts';
 import { type JudgeResult, judge, type Requirement, rubric } from './judge.ts';
 import { close, DEFAULT_WRITER, hud, jsonl, open, pool, RECORD_DIR, recordingLog, runDir, type ScreenSpec, THINKING, transport } from './lib.ts';
@@ -314,6 +314,7 @@ async function clairicFieldValues(
   r: Run,
   cands: Candidate[],
   cache: Map<string, string[]>,
+  unsure = new Set<string>(),
 ): Promise<Map<Candidate, string[]>> {
   const fields = cands.filter((c) => FIELD_ROLES.has(c.role));
   const result = new Map<Candidate, string[]>();
@@ -346,6 +347,7 @@ async function clairicFieldValues(
     const answer = res.answers[fieldKey(i)];
     const value = typeof answer?.value === 'string' && answer.value.trim() ? answer.value.trim() : null;
     const values = value ? [value] : [];
+    if (value && answer && unsureOfText(answer)) unsure.add(p.key);
     cache.set(p.key, values);
     result.set(p.c, values);
     r.trace.push({ clairic: p.c.name, value, confidence: answer?.confidence, pNull: answer?.pNull });
@@ -407,11 +409,12 @@ async function relay(page: Page, task: Task, r: Run) {
   const generate = await needsGeneratedText(task, r);
   const clairicCache = new Map<string, string[]>();
   const generatedCache = new Map<string, string[]>();
+  const unsure = new Set<string>();
   return clefLoop(page, task, r, async (session, cands) => {
-    const values = await clairicFieldValues(page, session, task, r, cands, clairicCache);
-    if (!generate) return values;
+    const values = await clairicFieldValues(page, session, task, r, cands, clairicCache, unsure);
     const textFields = cands.filter((c) => c.role === 'textbox' || c.role === 'searchbox');
-    const fresh = textFields.filter((c) => !generatedCache.has(`${c.role}:${c.name}`));
+    // The writer is asked when the task needs new text, or when Clairic doubts the text it found.
+    const fresh = textFields.filter((c) => !generatedCache.has(`${c.role}:${c.name}`) && (generate || unsure.has(`${c.role}:${c.name}`)));
     if (fresh.length) {
       const generated = await generatedFieldValues(page, task, r, fresh);
       for (const [c, v] of generated) generatedCache.set(`${c.role}:${c.name}`, v);
@@ -419,6 +422,8 @@ async function relay(page: Page, task: Task, r: Run) {
     for (const c of textFields) {
       const written = generatedCache.get(`${c.role}:${c.name}`) ?? [];
       if (written.length) values.set(c, written);
+      // Neither model stands behind this text, so it is not offered as an action.
+      else if (unsure.has(`${c.role}:${c.name}`)) values.set(c, []);
     }
     return values;
   });
