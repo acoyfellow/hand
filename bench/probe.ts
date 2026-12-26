@@ -100,11 +100,7 @@ const toolsProbe = async () => {
     );
 };
 
-await Promise.all([
-  ...(Object.keys(CLEF_MODELS) as ClefModel[]).map(clefProbe),
-  ...(['qwen3.8-27b'] as LlmModel[]).map(visionProbe),
-  toolsProbe(),
-]);
+await Promise.all([...(Object.keys(CLEF_MODELS) as ClefModel[]).map(clefProbe), ...(['qwen3.8-27b'] as LlmModel[]).map(visionProbe), toolsProbe()]);
 await close();
 if (failed) {
   console.log(`probe: ${failed} failures`);
