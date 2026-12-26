@@ -1,5 +1,5 @@
 {
-  "run": "bench-11",
+  "run": "bench-12",
   "arms": {
     "relay:deepseek-v4.1-flash": {
       "minSuccess": 29,
@@ -11,7 +11,7 @@
     }
   },
   "writer": {
-    "run": "writer-8",
+    "run": "writer-9",
     "minCases": 44,
     "writers": {
       "deepseek-v4.1-flash": {

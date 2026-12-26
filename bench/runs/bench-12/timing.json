@@ -1,0 +1,11 @@
+{
+  "run": "bench-12",
+  "wallMs": 31949,
+  "stepsMs": {
+    "bench/probe.ts": 5449,
+    "bench/t4-e2e.ts": 26018,
+    "bench/report.ts": 425
+  },
+  "totalInFlight": 160,
+  "perTestInFlight": 160
+}
