@@ -1,0 +1,809 @@
+{
+  "generatedAt": "2026-12-26T01:59:57.570Z",
+  "rows": [
+    {
+      "url": "https://en.wikipedia.org/wiki/Main_Page",
+      "runs": 10,
+      "before": [
+        {
+          "ms": 83.2825829999997,
+          "right": false,
+          "missing": 24,
+          "changed": true,
+          "example": [
+            "combobox Search Wikipedia",
+            "listbox Search results"
+          ]
+        },
+        {
+          "ms": 80.00025000000096,
+          "right": false,
+          "missing": 24,
+          "changed": true,
+          "example": [
+            "combobox Search Wikipedia",
+            "listbox Search results"
+          ]
+        },
+        {
+          "ms": 80.62008400000195,
+          "right": false,
+          "missing": 24,
+          "changed": true,
+          "example": [
+            "combobox Search Wikipedia",
+            "listbox Search results"
+          ]
+        },
+        {
+          "ms": 77.11462500000198,
+          "right": false,
+          "missing": 24,
+          "changed": true,
+          "example": [
+            "combobox Search Wikipedia",
+            "listbox Search results"
+          ]
+        },
+        {
+          "ms": 80.61179200000333,
+          "right": false,
+          "missing": 24,
+          "changed": true,
+          "example": [
+            "combobox Search Wikipedia",
+            "listbox Search results"
+          ]
+        },
+        {
+          "ms": 80.04808399999456,
+          "right": false,
+          "missing": 24,
+          "changed": true,
+          "example": [
+            "combobox Search Wikipedia",
+            "listbox Search results"
+          ]
+        },
+        {
+          "ms": 82.02337500000431,
+          "right": false,
+          "missing": 24,
+          "changed": true,
+          "example": [
+            "combobox Search Wikipedia",
+            "listbox Search results"
+          ]
+        },
+        {
+          "ms": 78.22041700000409,
+          "right": false,
+          "missing": 24,
+          "changed": true,
+          "example": [
+            "combobox Search Wikipedia",
+            "listbox Search results"
+          ]
+        },
+        {
+          "ms": 87.36379199998919,
+          "right": false,
+          "missing": 24,
+          "changed": true,
+          "example": [
+            "combobox Search Wikipedia",
+            "listbox Search results"
+          ]
+        },
+        {
+          "ms": 77.05358399999386,
+          "right": false,
+          "missing": 24,
+          "changed": true,
+          "example": [
+            "combobox Search Wikipedia",
+            "listbox Search results"
+          ]
+        }
+      ],
+      "after": [
+        {
+          "ms": 843.6451660000002,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 930.6195420000004,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 794.114916999999,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 857.0583340000012,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 806.237083,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 892.0617080000011,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 824.3107080000045,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 951.5460410000087,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 781.6150000000052,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 764.5211249999993,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        }
+      ]
+    },
+    {
+      "url": "https://crates.io/",
+      "runs": 10,
+      "before": [
+        {
+          "ms": 207.93412499999977,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 165.1231249999837,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 165.04645799999707,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 160.79912499999045,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 159.8142499999958,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 162.0282919999736,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 162.93074999999953,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 160.823166999995,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 163.14929199998733,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 155.53745800000615,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        }
+      ],
+      "after": [
+        {
+          "ms": 470.5204159999994,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 498.9977920000092,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 517.3973749999714,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 458.4492500000051,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 504.70624999998836,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 476.420541999978,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 488.82641600002535,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 464.7681250000023,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 493.53229200001806,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 453.6532919999736,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        }
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/search?q=grid",
+      "runs": 10,
+      "before": [
+        {
+          "ms": 198.59687499998836,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 270.20637500000885,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 255.2422919999808,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 224.39533300005132,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 314.2648749999935,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 309.1613329999964,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 324.30904199997894,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 265.22550000000047,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 221.77962500002468,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 192.29524999996647,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        }
+      ],
+      "after": [
+        {
+          "ms": 233.08320799999638,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 224.71329099999275,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 193.24308300000848,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 317.0408330000064,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 215.86654099996667,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 311.1730830000015,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 191.0276249999879,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 275.5630839999649,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 262.08479100000113,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 328.9411250000121,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        }
+      ]
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Wikidata:Main_Page",
+      "runs": 10,
+      "before": [
+        {
+          "ms": 85.28174999996554,
+          "right": false,
+          "missing": 26,
+          "changed": true,
+          "example": [
+            "clickable EnglishInternational Phonetic Alphabet - SILInternational Ph",
+            "combobox "
+          ]
+        },
+        {
+          "ms": 80.39016700000502,
+          "right": false,
+          "missing": 26,
+          "changed": true,
+          "example": [
+            "clickable EnglishInternational Phonetic Alphabet - SILInternational Ph",
+            "combobox "
+          ]
+        },
+        {
+          "ms": 80.2309580000001,
+          "right": false,
+          "missing": 26,
+          "changed": true,
+          "example": [
+            "clickable EnglishInternational Phonetic Alphabet - SILInternational Ph",
+            "combobox "
+          ]
+        },
+        {
+          "ms": 79.69216699997196,
+          "right": false,
+          "missing": 26,
+          "changed": true,
+          "example": [
+            "clickable EnglishInternational Phonetic Alphabet - SILInternational Ph",
+            "combobox "
+          ]
+        },
+        {
+          "ms": 83.07145800004946,
+          "right": false,
+          "missing": 26,
+          "changed": true,
+          "example": [
+            "clickable EnglishInternational Phonetic Alphabet - SILInternational Ph",
+            "combobox "
+          ]
+        },
+        {
+          "ms": 77.36837500002002,
+          "right": false,
+          "missing": 26,
+          "changed": true,
+          "example": [
+            "clickable EnglishInternational Phonetic Alphabet - SILInternational Ph",
+            "combobox "
+          ]
+        },
+        {
+          "ms": 82.49962499999674,
+          "right": false,
+          "missing": 26,
+          "changed": true,
+          "example": [
+            "clickable EnglishInternational Phonetic Alphabet - SILInternational Ph",
+            "combobox "
+          ]
+        },
+        {
+          "ms": 80.37516599998344,
+          "right": false,
+          "missing": 26,
+          "changed": true,
+          "example": [
+            "clickable EnglishInternational Phonetic Alphabet - SILInternational Ph",
+            "combobox "
+          ]
+        },
+        {
+          "ms": 82.54570800001966,
+          "right": false,
+          "missing": 26,
+          "changed": true,
+          "example": [
+            "clickable EnglishInternational Phonetic Alphabet - SILInternational Ph",
+            "combobox "
+          ]
+        },
+        {
+          "ms": 76.5030830000178,
+          "right": false,
+          "missing": 26,
+          "changed": true,
+          "example": [
+            "clickable EnglishInternational Phonetic Alphabet - SILInternational Ph",
+            "combobox "
+          ]
+        }
+      ],
+      "after": [
+        {
+          "ms": 854.5405420000316,
+          "right": false,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 762.0067909999634,
+          "right": false,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 790.9374169999501,
+          "right": false,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 986.4842910000007,
+          "right": false,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 786.0116249999846,
+          "right": false,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 737.6285409999546,
+          "right": false,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 834.9220830000122,
+          "right": false,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 799.727125000034,
+          "right": false,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 719.4833330000401,
+          "right": false,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 809.9443329999922,
+          "right": false,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        }
+      ]
+    },
+    {
+      "url": "https://pub.dev/",
+      "runs": 10,
+      "before": [
+        {
+          "ms": 162.08645900001284,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 165.0564589999849,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 161.41962499998044,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 156.34941700001946,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 163.4567500000121,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 164.80779199994868,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 164.111583000049,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 162.49150000000373,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 166.81245799991302,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        },
+        {
+          "ms": 158.08304199995473,
+          "right": true,
+          "missing": 0,
+          "changed": false,
+          "example": []
+        }
+      ],
+      "after": [
+        {
+          "ms": 579.3204999999725,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 968.5101249999716,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 619.5025840000017,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 2226.014166000008,
+          "right": false,
+          "missing": 79,
+          "changed": true,
+          "example": [
+            "button Sign in",
+            "clickable Helppub.devSearching for packagesPackage scoring and pub poi"
+          ]
+        },
+        {
+          "ms": 663.3203330000397,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 636.4681670000427,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 642.9795409999788,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 685.6807919999119,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 614.9452499999898,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        },
+        {
+          "ms": 637.3059169999324,
+          "right": true,
+          "missing": 0,
+          "changed": true,
+          "example": []
+        }
+      ]
+    }
+  ],
+  "sha256": "1bb1118e5e01860e7e955af905195ec8069817294a81bf5d9cdda67601baf9c9"
+}

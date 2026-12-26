@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "competitors": [
     {
       "id": "hand",
@@ -458,6 +458,27 @@
     }
   ],
   "benchmarks": [
+    {
+      "id": "settle-requests",
+      "name": "hand: waiting for the server after a click",
+      "repo": "acoyfellow/hand",
+      "status": "measured",
+      "note": "hand used to say nothing changed when a page needed 200 ms or more to answer. It now waits for the requests its action started. On seven test pages it went from 0 of 20 right to 20 of 20; a 300 ms answer takes 503 ms to report instead of a wrong reply at 264 ms. Search suggestions on Wikipedia: 0 of 10 right to 10 of 10, 81 to 844 ms. Clicks with instant results take about as long as before. A request that never ends now costs about 1.8 s, up from 0.3 s. Changes on a timer with no request are still missed."
+    },
+    {
+      "id": "enter-key",
+      "name": "hand: the Enter key in browsers",
+      "repo": "acoyfellow/hand",
+      "status": "measured",
+      "note": "Enter did nothing in Chrome: it submitted no form, pressed no button and added no new line. All three now work. On crates.io and pub.dev, typing a search and pressing Enter changed the page 0 of 10 times before and 10 of 10 after."
+    },
+    {
+      "id": "automationbench-gui",
+      "name": "AutomationBench-GUI",
+      "repo": "yuchenwang3/automationbench-gui",
+      "status": "not started",
+      "note": "600 office workflows done by clicking and typing in web forms, graded on the final state (CUAnything, arXiv 2612.02927, Apache-2.0). Not run by hand. Full completion reported by its authors, from screenshots: Gemini 4 Argon 65.50%, GPT-6.1 Sol 55.83%, GPT-6 Astra 54.83%, Kimi K3 40.67%, Qwen3.8 Max 35.50%, DeepSeek V4.1 Flash 9.17%."
+    },
     {
       "id": "page-read-bu-stagehand",
       "name": "browser-use 1.0.12 and Stagehand 4.5.0 vs hand: reading a page",

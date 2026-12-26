@@ -5,6 +5,8 @@ import { candidateFingerprint, waitUntilSettled } from '../settle.ts';
 
 export interface Cdp {
   send(method: string, params?: Record<string, unknown>): Promise<any>;
+  /** With events, hand waits for the requests an action starts before it reports what changed. */
+  on?(event: string, listener: (params: any) => void): unknown;
 }
 
 export interface BrowserDeviceOptions {
@@ -573,17 +575,17 @@ export async function browserSetValue(cdp: Cdp, c: Candidate, value: string): Pr
   return (await callOn(cdp, c.backendNodeId, SET_VALUE, [value])) === true;
 }
 
-const KEY_MAP: Record<string, { key: string; code: string; keyCode: number; modifiers?: number }> = {
+const KEY_MAP: Record<string, { key: string; code: string; keyCode: number; modifiers?: number; text?: string }> = {
   tab: { key: 'Tab', code: 'Tab', keyCode: 9 },
   'shift+tab': { key: 'Tab', code: 'Tab', keyCode: 9, modifiers: 8 },
   shift_tab: { key: 'Tab', code: 'Tab', keyCode: 9, modifiers: 8 },
-  enter: { key: 'Enter', code: 'Enter', keyCode: 13 },
-  return: { key: 'Enter', code: 'Enter', keyCode: 13 },
+  enter: { key: 'Enter', code: 'Enter', keyCode: 13, text: '\r' },
+  return: { key: 'Enter', code: 'Enter', keyCode: 13, text: '\r' },
   escape: { key: 'Escape', code: 'Escape', keyCode: 27 },
   esc: { key: 'Escape', code: 'Escape', keyCode: 27 },
   backspace: { key: 'Backspace', code: 'Backspace', keyCode: 8 },
   delete: { key: 'Delete', code: 'Delete', keyCode: 46 },
-  space: { key: ' ', code: 'Space', keyCode: 32 },
+  space: { key: ' ', code: 'Space', keyCode: 32, text: ' ' },
   arrowup: { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38 },
   up: { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38 },
   arrowdown: { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40 },
@@ -604,7 +606,8 @@ export async function browserPressKey(cdp: Cdp, rawKey: string): Promise<void> {
     nativeVirtualKeyCode: spec.keyCode,
     ...(spec.modifiers ? { modifiers: spec.modifiers } : {}),
   };
-  await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...base });
+  // Without its text, Chrome sends no keypress: Enter then submits no form and presses no button.
+  await cdp.send('Input.dispatchKeyEvent', spec.text ? { type: 'keyDown', text: spec.text, ...base } : { type: 'rawKeyDown', ...base });
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
 }
 
@@ -629,12 +632,76 @@ export async function browserTypeFocused(cdp: Cdp, text: string): Promise<void> 
   await cdp.send('Input.insertText', { text });
 }
 
+const WAITED_FOR = new Set(['Document', 'Fetch', 'XHR', 'Script']);
+// Older than this, a request is taken for a long poll or a stream.
+const LONG_REQUEST_MS = 1500;
+// Search boxes wait for a pause in typing before they ask for suggestions.
+const SEARCH_PAUSE_MS = 300;
+interface OpenRequest {
+  readonly since: number;
+  readonly frame?: string;
+  readonly document?: string;
+}
+interface Requests {
+  readonly open: Map<string, OpenRequest>;
+  answeredAt: number;
+}
+const trackers = new WeakMap<Cdp, Promise<Requests>>();
+
+/** The page's unanswered requests, by request id. */
+function trackRequests(cdp: Cdp): Promise<Requests> {
+  const known = trackers.get(cdp);
+  if (known) return known;
+  const track = async () => {
+    const open = new Map<string, OpenRequest>();
+    const requests: Requests = { open, answeredAt: 0 };
+    if (!cdp.on) return requests;
+    const ended = (e: { requestId: string }) => {
+      if (open.delete(e.requestId)) requests.answeredAt = performance.now();
+    };
+    cdp.on('Network.requestWillBeSent', (e) => {
+      if (WAITED_FOR.has(e.type)) open.set(e.requestId, { since: performance.now(), frame: e.frameId, document: e.loaderId });
+    });
+    cdp.on('Network.loadingFinished', ended);
+    cdp.on('Network.loadingFailed', ended);
+    // A new document answers for the old one: nothing the old page asked for can change the screen now.
+    cdp.on('Network.responseReceived', (e) => {
+      if (e.type !== 'Document') return;
+      for (const [id, request] of open) if (request.frame === e.frameId && request.document !== e.loaderId) open.delete(id);
+    });
+    await cdp.send('Network.enable');
+    return requests;
+  };
+  const tracker = track();
+  trackers.set(cdp, tracker);
+  return tracker;
+}
+
 export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): Promise<Device> {
   await enableBrowser(cdp);
   let viewport = await viewportOf(cdp);
   const settleMs = opts.settleMs ?? 150;
   const adaptive = opts.adaptiveSettle ?? opts.settleMs === undefined;
   let lastSeen: string | undefined;
+  const requests: Requests = adaptive ? await trackRequests(cdp) : { open: new Map(), answeredAt: 0 };
+  const { open } = requests;
+  let acted = false;
+  /** When a search box was last typed into, if that was the last action. */
+  let searchedAt: number | undefined;
+  /** Requests already open before the first action since the last settle are not that action's. */
+  const acting =
+    <A extends unknown[], R>(action: (...args: A) => R) =>
+    (...args: A): R => {
+      if (!acted) open.clear();
+      acted = true;
+      searchedAt = undefined;
+      return action(...args);
+    };
+  const busy = () => {
+    const now = performance.now();
+    if (searchedAt !== undefined && now - Math.max(searchedAt, requests.answeredAt) < SEARCH_PAUSE_MS) return true;
+    return [...open.values()].some(({ since }) => now - since < LONG_REQUEST_MS);
+  };
   const readCandidates = async () => {
     viewport = await viewportOf(cdp);
     const cands = await browserCandidates(cdp, viewport);
@@ -659,16 +726,20 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
       return { img, cells };
     },
     candidates: readCandidates,
-    click: (point) => browserClick(cdp, point),
-    drag: (from, to, dragOpts) => browserDrag(cdp, from, to, dragOpts),
-    holdDrag: (points, dragOpts) => browserHoldDrag(cdp, points, dragOpts),
-    typeInto: (c, text) => browserType(cdp, c, text),
-    typeFocused: (text) => browserTypeFocused(cdp, text),
-    pressKey: (key) => browserPressKey(cdp, key),
-    setValue: (c, value) => browserSetValue(cdp, c, value),
+    click: acting((point) => browserClick(cdp, point)),
+    drag: acting((from, to, dragOpts) => browserDrag(cdp, from, to, dragOpts)),
+    holdDrag: acting((points, dragOpts) => browserHoldDrag(cdp, points, dragOpts)),
+    typeInto: acting(async (c, text) => {
+      await browserType(cdp, c, text);
+      if (cdp.on && (c.role === 'searchbox' || c.role === 'combobox')) searchedAt = performance.now();
+    }),
+    typeFocused: acting((text) => browserTypeFocused(cdp, text)),
+    pressKey: acting((key) => browserPressKey(cdp, key)),
+    setValue: acting((c, value) => browserSetValue(cdp, c, value)),
     settle: async () => {
       if (adaptive) {
-        await waitUntilSettled(readCandidates, { initialMs: 25, pollMs: 35, timeoutMs: 800, before: lastSeen });
+        await waitUntilSettled(readCandidates, { initialMs: 25, pollMs: 35, timeoutMs: 800, before: lastSeen, busy });
+        acted = false;
         return;
       }
       await wait(settleMs);

@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-12-26T01:50:24.341Z",
+  "rows": [
+    {
+      "id": "field",
+      "key": "enter",
+      "want": "submitted",
+      "before": "nothing",
+      "after": "submitted"
+    },
+    {
+      "id": "area",
+      "key": "enter",
+      "want": "typed \"\\n\"",
+      "before": "nothing",
+      "after": "typed \"\\n\""
+    },
+    {
+      "id": "button",
+      "key": "enter",
+      "want": "pressed",
+      "before": "nothing",
+      "after": "pressed"
+    },
+    {
+      "id": "button",
+      "key": "space",
+      "want": "pressed",
+      "before": "pressed",
+      "after": "pressed"
+    },
+    {
+      "id": "check",
+      "key": "space",
+      "want": "ticked",
+      "before": "ticked",
+      "after": "ticked"
+    }
+  ],
+  "sha256": "f1cee22bf7f2a62919ef34f4ab7b1a4b08eea9c36f77445c4c1331937c57facf"
+}

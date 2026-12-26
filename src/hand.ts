@@ -1120,6 +1120,7 @@ export class Hand {
       });
     }
     await this.d.pressKey(key);
+    if (isActivationKey) await this.d.settle();
     return this.log({ tool: 'key', args: { key }, result: `Pressed ${key}.`, costUsd: 0, ms: performance.now() - t0 });
   }
 
