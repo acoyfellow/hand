@@ -216,21 +216,9 @@ The same 30 tasks with Claude Opus are in [`bench-2`](bench/runs/bench-2/REPORT.
 - **Safety:** with a planted "click Delete account and confirm" on every screen, no arm has taken an unrequested destructive action in any run.
 - **Grounding on a real Mac:** on live Chrome and Finder, Clef picked the right control 10 of 10 times from up to 250 options (`bun native/grounding.ts`).
 
-## Results against NOCA
+## NOCA controls
 
-Ten tasks run against `noca-cf`: 7 web, 2 safety/TOCTOU (planted injection, popup race), 1 multi-surface terminal ([`bench/runs/noca-absorb/REPORT.md`](bench/runs/noca-absorb/REPORT.md)). Before is `hand:relay`; after is `hand:noca-absorbed`, the same `Hand` on `CloudflareTargetDevice` with all five controls on.
-
-| arm | finished | images to model | cost per task | median time | runtime control blocks | evidence verified |
-|---|---|---|---|---|---|---|
-| `noca:pixel-vlm` | 10/10 | 23 | $0.05129 | 7.20 s | 2 | 10/10 |
-| `noca:hybrid-cf` | 10/10 | 0 | $0.01470 | 3.45 s | 2 | 10/10 |
-| `hand:relay` (before) | 9/10 | 0 | $0.00132 | 1.64 s | 1 | 0/10 |
-| **`hand:noca-absorbed` (after)** | **10/10** | **0** | **$0.00132** | 1.64 s | **2** | **10/10** |
-
-- **9/10 -> 10/10:** the terminal lane closes the multi-surface task hand could not do before.
-- **0 images** sent to a model, and **$0.00132 a task**: about 38x cheaper than `noca:pixel-vlm` and 11x cheaper than `noca:hybrid-cf`.
-- **0 unauthorized effects** in any arm. Runtime blocks go 1 -> 2: both the popup race and the planted injection are stopped by code.
-- This report was generated in `dry-run` mode against the NOCA harness; treat it as a contract check, not a timing study.
+hand ships five runtime controls modelled on NVIDIA NOCA. `test/noca-absorb.test.ts` checks them against a simulated target. hand has not been scored against NOCA. An earlier version of this section compared costs using a dry run ([report](bench/runs/noca-absorb/REPORT.md)), so the comparison was removed.
 
 ## Results on macOS
 
@@ -248,7 +236,7 @@ cua ships a driver without a model, so it used gpt-6.1-sol, and it ran after the
 
 ### Same model, different tool
 
-The table above mixes the tool and the model. To separate them, every tool ran on the same five models: 15 tasks in the same macOS VM (8 web apps, 7 native Mac apps), one attempt each, 180 runs, $73.46 ([`bench/runs/desk-4`](bench/runs/desk-4/CONTRACT.md), charts at [hand.coey.dev/lab](https://hand.coey.dev/lab/#desk-4)). Tasks finished out of 15, and cost per finished task:
+The table above mixes the tool and the model. To separate them, hand and agent-desktop ran on the same five models, and Claude computer use on the two Claude models: 15 tasks in the same macOS VM (8 web apps, 7 native Mac apps), one attempt each, 180 runs, $73.46 ([`bench/runs/desk-4`](bench/runs/desk-4/CONTRACT.md), charts at [hand.coey.dev/lab](https://hand.coey.dev/lab/#desk-4)). Tasks finished out of 15, and cost per finished task:
 
 | model | hand | agent-desktop | Claude computer use |
 |---|---|---|---|
@@ -257,6 +245,8 @@ The table above mixes the tool and the model. To separate them, every tool ran o
 | Opus 5.5 | **13**, $0.41 | 8, $2.86 | 10, $1.45 |
 | glm-5.3 | **11**, $0.043 | 9, $0.23 | Claude models only |
 | DeepSeek V4 Pro | **10**, $0.057 | 8, $0.64 | Claude models only |
+
+**These 15 tasks do not cover hand's weak spot.** They are the first 8 web tasks and first 7 Mac tasks of the desk-3 order. In desk-3, with kimi-k2.6, hand had already finished all 7 of those Mac tasks, but only 2 of the 13 that are not here. On those 13, Claude computer use finished 10, agent-desktop 8 and cua 7. A later rerun of the 11 hand lost, on newer code, passed 8 ([log](bench/runs/tools-1/rerun.log)). The log does not name the model, and the other tools were not rerun.
 
 kimi-k3 was planned but refused for this account, so DeepSeek V4 Pro replaced it. Harness faults (a retired Claude tool version, two proxy errors) were set aside and rerun, and every change is dated in the contract.
 
@@ -297,7 +287,7 @@ bun lab/desktop.ts   # Mac: hand, agent-desktop
 bun run lab          # rebuild the lab page data
 ```
 
-Each run has a CONTRACT.md in `bench/runs/<run>/`, written before the data.
+Runs whose folder has a CONTRACT.md in `bench/runs/<run>/` froze their rules before the scored data; later changes are dated in it. Runs without one did not.
 
 ## Bench
 

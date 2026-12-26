@@ -605,14 +605,14 @@
       "name": "hand desk-4: same model, different tool",
       "repo": "acoyfellow/hand",
       "status": "measured",
-      "note": "15 Mac tasks (8 web apps, 7 native) on five models, three tools, one macOS VM. 180 runs."
+      "note": "15 Mac tasks (8 web apps, 7 native) on five models, three tools, one macOS VM. 180 runs. Claude computer use ran only on the two Claude models."
     },
     {
       "id": "desk-3",
       "name": "hand desk-3: each maker's model",
       "repo": "acoyfellow/hand",
       "status": "measured",
-      "note": "50 Mac tasks (30 web apps, 20 native), five tools. Codex and cua could not be installed."
+      "note": "50 Mac tasks (30 web apps, 20 native), four tools. cua was run later on the same VM snapshot. Codex computer use would not start."
     },
     {
       "id": "hand-30",

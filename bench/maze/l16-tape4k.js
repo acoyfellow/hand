@@ -67,7 +67,7 @@ export const L16_HTML = `<!doctype html>
   </div>
   <div class="side">
     <div class="sec">
-      <h3><span>Live Chances (Clef-2 / Clairic Style)</span><span style="color:var(--cyan)">SUM = 100%</span></h3>
+      <h3><span>Hand-weighted Chart Scores</span><span style="color:var(--cyan)">SUM = 100%</span></h3>
       <div class="rec-box" id="recBox">
         <div class="rec-title" id="recTitle">BEST MOVE: STAY FLAT (OBSERVE)</div>
         <div class="rec-why" id="recWhy">Waiting for clear EMA(9) vs EMA(21) separation and low chop probability.</div>
@@ -108,7 +108,7 @@ function addLesson(kind, title, body) {
   document.getElementById('log').innerHTML = lessons.map((l) => '<div class="lesson '+l.kind+'"><b>'+l.title+'</b>'+l.body+'</div>').join('');
 }
 
-// Compute calibrated, sum-to-100% probabilities from ONLY visible chart data (EMA spread, 5-bar slope, choppiness)
+// Hand-weighted scores, scaled to sum to 100% (not calibrated) probabilities from ONLY visible chart data (EMA spread, 5-bar slope, choppiness)
 function estimateChances() {
   const n = bars.length;
   const spread = ema9 - ema21;
@@ -135,8 +135,8 @@ function setPos(next, probs, byAuto = false) {
   const who = byAuto ? '[AUTO-COACH] ' : '';
   if (pos !== 0) {
     const ret = ((price - entryPrice) / entryPrice) * pos;
-    const pnl = equity * ret * 4;
-    equity = Math.max(1000, equity + pnl);
+    const pnl = equity * ret;
+    equity = equity + pnl;
     trades++;
     if (pnl >= 0) wins++;
     const good = pnl >= 0;
@@ -238,7 +238,7 @@ function tick() {
 
   if (autoPilot && best !== pos) setPos(best, p, true);
 
-  const mtm = pos !== 0 ? equity * (1 + ((price - entryPrice) / entryPrice) * pos * 4) : equity;
+  const mtm = pos !== 0 ? equity * (1 + ((price - entryPrice) / entryPrice) * pos) : equity;
   document.getElementById('eqVal').textContent = '$' + Math.round(mtm).toLocaleString();
   document.getElementById('eqVal').style.color = mtm >= 10000 ? 'var(--green)' : 'var(--red)';
   document.getElementById('winVal').textContent = trades ? Math.round((wins / trades) * 100) + '%' : '0%';

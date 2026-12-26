@@ -288,7 +288,7 @@ export const desk4Section = (h: H, data: Desk4Data, index: number): Html => {
       h.p(
         [h.Class('m-0 mb-3.5 max-w-[48rem] text-sm text-dim text-pretty')],
         [
-          `Every tool runs on the same models, so the only thing that changes is the tool. 15 tasks inside a macOS virtual machine: 8 in web apps in Chrome, 7 in native Mac apps (Finder, Notes, TextEdit, Calendar, System Settings). One attempt each. A task counts only when the app's own state shows it is done.`,
+          `hand and agent-desktop run on the same five models; Claude computer use runs on the two Claude models. 15 tasks inside a macOS virtual machine: 8 in web apps in Chrome, 7 in native Mac apps (Finder, Notes, TextEdit, Calendar, System Settings). One attempt each. A task counts only when the app's own state shows it is done. These 7 Mac tasks are ones hand had already finished with kimi-k2.6; in that run it finished only 2 of the 13 Mac tasks not included here.`,
         ],
       ),
       h.div([h.Class('grid gap-4 lg:grid-cols-2')], [slopeChart(h, data, FINISHED), slopeChart(h, data, COST)]),

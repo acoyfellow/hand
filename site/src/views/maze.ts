@@ -142,9 +142,9 @@ const LEVELS: readonly LevelDemo[] = [
   {
     code: 'L16',
     name: 'EDUCATIONAL TREND COACH // Probability & Auto-Pilot',
-    primitive: 'Calibrated Clef-2 style probabilities + live Auto-Pilot Coach',
+    primitive: 'Hand-weighted chart scores + simulated Auto-Pilot Coach',
     breaks: 'Black-box signals — displays live sum-to-100% regime probabilities (Up / Down / Chop / Fakeout) and plain-English GOOD/BAD post-trade lessons.',
-    result: 'LIVE · Auto-Pilot Watch Mode · 100% calibrated simulated coach',
+    result: 'LIVE · Auto-Pilot Watch Mode · simulated coach, not calibrated',
     receiptId: 'rcp_b0d49c96c225',
     playUrl: `${MAZE_URL}/l16?auto=1`,
     video: '/demo/maze-l16.mp4',

@@ -1,5 +1,7 @@
 # NOCA vs `hand` (Before & After NOCA Absorption) Benchmark Report
 
+> **Do not quote these numbers as measurements.** This was a dry run, and the code that produced it is not in this repo. No NOCA arm was run live. Note added 2026-12-26.
+
 - Mode: `dry-run`
 - Generated: `2026-12-19T14:15:30.515Z`
 - Tasks evaluated per arm: `10` (Suite A web: 7, Suite B safety/TOCTOU: 2, Suite C multi-surface terminal: 1)

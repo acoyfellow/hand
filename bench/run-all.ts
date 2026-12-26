@@ -52,7 +52,7 @@ const dir = `bench/runs/${id}${mock ? '-mock' : ''}`;
 const git = (args: string) => execSync(`git ${args}`, { encoding: 'utf8' }).trim();
 const settings = Object.fromEntries(
   Object.entries({ ...((env.HAND_ARMS ?? '').includes('relay') ? { HAND_WRITER: DEFAULT_WRITER } : {}), ...env })
-    .filter(([key]) => key.startsWith('DO_') && !['HAND_RUN', 'HAND_CONCURRENCY', 'HAND_RECORD'].includes(key))
+    .filter(([key]) => key.startsWith('HAND_') && !/TOKEN|KEY|SECRET|ACCOUNT|URL|GATEWAY|ORIGIN/.test(key) && !['HAND_RUN', 'HAND_CONCURRENCY', 'HAND_RECORD'].includes(key))
     .sort(),
 );
 const manifest = {
