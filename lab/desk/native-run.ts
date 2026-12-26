@@ -1,0 +1,82 @@
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { handWith } from './entrants.ts';
+import { GRID_MODELS } from './models.ts';
+import { DESK_TASKS, defaultVm } from './suite.ts';
+
+const flag = (name: string) => {
+  const index = process.argv.indexOf(`--${name}`);
+  return index === -1 ? undefined : process.argv[index + 1];
+};
+
+const planner = flag('planner') ?? 'deepseek-v4.1-flash';
+if (!GRID_MODELS[planner]) throw new Error(`unknown planner ${planner}`);
+const phase = flag('phase') ?? 'full';
+const wanted = flag('tasks')?.split(',');
+const STOP_AT_USD = 10;
+const MAX_TURNS = 30;
+const DEADLINE_MS = 4 * 60_000;
+
+interface Row {
+  readonly planner: string;
+  readonly task: string;
+  readonly phase: string;
+  readonly void: boolean;
+  readonly success: boolean;
+  readonly usd: number;
+}
+
+const dir = join(import.meta.dir, '..', '..', 'bench', 'runs', flag('run') ?? 'desk-5');
+mkdirSync(dir, { recursive: true });
+const path = join(dir, phase === 'smoke' ? 'smoke.jsonl' : 'native.jsonl');
+const read = (file: string): Row[] =>
+  existsSync(file)
+    ? readFileSync(file, 'utf8')
+        .split('\n')
+        .filter(Boolean)
+        .map((line) => JSON.parse(line) as Row)
+    : [];
+const spent = () => [...read(join(dir, 'native.jsonl')), ...read(join(dir, 'smoke.jsonl'))].reduce((sum, row) => sum + row.usd, 0);
+const mine = () => read(path).filter((row) => row.planner === planner && row.phase === phase);
+
+const box = defaultVm();
+const hand = handWith(planner);
+const install = await hand.install(box);
+if (!install.ok) throw new Error(install.reason);
+
+const tasks = DESK_TASKS.filter((task) => task.kind === 'native' && (!wanted || wanted.includes(task.id)));
+for (const task of tasks) {
+  for (;;) {
+    const rows = mine().filter((row) => row.task === task.id);
+    if (rows.some((row) => !row.void) || rows.length >= 2) break;
+    if (spent() >= STOP_AT_USD) throw new Error(`stopping: spend reached $${STOP_AT_USD}`);
+    await task.prepare(box);
+    const started = Date.now();
+    const result = await hand
+      .run(box, task.text, { maxTurns: MAX_TURNS, deadline: started + DEADLINE_MS })
+      .catch((error: Error) => ({ claimedDone: false, turns: 0, usd: 0, trace: [], error: `harness: ${error.message.slice(0, 300)}` }));
+    const seconds = Math.round((Date.now() - started) / 1000);
+    const isVoid = result.error?.startsWith('harness:') ?? false;
+    const success = !isVoid && (await task.passed(box).catch(() => false));
+    appendFileSync(
+      path,
+      `${JSON.stringify({
+        entrant: 'hand',
+        planner,
+        phase,
+        task: task.id,
+        void: isVoid,
+        success,
+        falseDone: result.claimedDone && !success,
+        usd: Number(result.usd.toFixed(5)),
+        seconds,
+        turns: result.turns,
+        error: result.error,
+        trace: result.trace,
+      })}\n`,
+    );
+    console.log(`${planner} ${task.id}: ${isVoid ? 'VOID' : success ? 'PASS' : 'fail'} ${seconds}s $${result.usd.toFixed(4)} ${result.error ?? ''}`);
+  }
+}
+const scored = mine().filter((row) => !row.void);
+console.log(`${planner} ${phase}: ${scored.filter((row) => row.success).length}/${tasks.length} passed, ${mine().filter((row) => row.void).length} void attempts, $${mine().reduce((sum, row) => sum + row.usd, 0).toFixed(4)}`);

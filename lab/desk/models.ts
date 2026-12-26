@@ -17,6 +17,7 @@ export interface GridModel {
 }
 
 export const GRID_MODELS: Record<string, GridModel> = {
+  'claude-opus-5-6': { id: 'claude-opus-5-6', route: 'anthropic', upstreamId: 'claude-opus-5-6', usdIn: 5, usdOut: 25 },
   'claude-opus-5-5': { id: 'claude-opus-5-5', route: 'anthropic', upstreamId: 'claude-opus-5-5', usdIn: 5, usdOut: 25 },
   'claude-sonnet-5-5': { id: 'claude-sonnet-5-5', route: 'anthropic', upstreamId: 'claude-sonnet-5-5', usdIn: 3, usdOut: 15 },
   'claude-sonnet-4-6': { id: 'claude-sonnet-4-6', route: 'anthropic', upstreamId: 'claude-sonnet-4-6', usdIn: 3, usdOut: 15 },
