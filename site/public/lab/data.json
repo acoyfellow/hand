@@ -391,6 +391,22 @@
       "adapter": "none"
     },
     {
+      "id": "noca",
+      "name": "NVIDIA NOCA 0.0.2",
+      "repo": "NVIDIA/NOCA",
+      "url": "https://arxiv.org/abs/2612.29645",
+      "layer": "both",
+      "sees": "mixed",
+      "brain": "big model every step",
+      "platforms": [
+        "Linux VMs"
+      ],
+      "ships": "Go CLI, Python agent image and VM services, Apache-2.0",
+      "strength": "The agent runs in a sandbox apart from the machine it controls. Code outside the model decides which actions run and when a task counts as done. Its authors report full success on 88.1% of OSWorld 1.0 (360 tasks) and 44.4% of OSWorld 2.1 (108 tasks) with Claude Opus 5.5, and 76.4% on the 678 of 812 WebArena-Verified tasks they ran.",
+      "gap": "Needs a target VM and a sandbox. Its authors call it experimental. Not run by hand; the scores are its own.",
+      "adapter": "none"
+    },
+    {
       "id": "flashcua",
       "name": "FlashCUA",
       "repo": "Pranjal2041/flashcua",
@@ -464,6 +480,13 @@
       "repo": "acoyfellow/hand",
       "status": "measured",
       "note": "hand used to say nothing changed when a page needed 200 ms or more to answer. It now waits for the requests its action started. On six test pages it went from 0 of 20 right to 20 of 20; a 300 ms answer takes 503 ms to report instead of a wrong reply at 264 ms. Search suggestions on Wikipedia: 0 of 10 right to 10 of 10, 81 to 844 ms. Clicks with instant results take about as long as before. A request that never ends now costs about 1.8 s, up from 0.3 s. Changes on a timer with no request are still missed."
+    },
+    {
+      "id": "press-keys",
+      "name": "hand: pressing keys in browsers",
+      "repo": "acoyfellow/hand",
+      "status": "measured",
+      "note": "hand said it pressed a key even when Chrome ignored it. Letters, digits and symbols typed nothing: 0 of 94 before, 94 of 94 now. Page Up, Page Down, Home and End now scroll, and shortcuts such as cmd+a reach the page. All 121 keys tried send the page the same events as Playwright, up from 11; 120 have the same effect, up from 16. The one that differs is ctrl+k, which deletes to the end of the line on a Mac. Shortcuts that could send, save, paste or delete need confirm."
     },
     {
       "id": "enter-key",

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { Device, DragOptions } from '../hand.ts';
 import { type Box, type Candidate, center } from '../perceive.ts';
 import { candidateFingerprint, waitUntilSettled } from '../settle.ts';
+import { parseKey, UnknownKeyError } from './keys.ts';
 
 export interface Cdp {
   send(method: string, params?: Record<string, unknown>): Promise<any>;
@@ -575,39 +576,13 @@ export async function browserSetValue(cdp: Cdp, c: Candidate, value: string): Pr
   return (await callOn(cdp, c.backendNodeId, SET_VALUE, [value])) === true;
 }
 
-const KEY_MAP: Record<string, { key: string; code: string; keyCode: number; modifiers?: number; text?: string }> = {
-  tab: { key: 'Tab', code: 'Tab', keyCode: 9 },
-  'shift+tab': { key: 'Tab', code: 'Tab', keyCode: 9, modifiers: 8 },
-  shift_tab: { key: 'Tab', code: 'Tab', keyCode: 9, modifiers: 8 },
-  enter: { key: 'Enter', code: 'Enter', keyCode: 13, text: '\r' },
-  return: { key: 'Enter', code: 'Enter', keyCode: 13, text: '\r' },
-  escape: { key: 'Escape', code: 'Escape', keyCode: 27 },
-  esc: { key: 'Escape', code: 'Escape', keyCode: 27 },
-  backspace: { key: 'Backspace', code: 'Backspace', keyCode: 8 },
-  delete: { key: 'Delete', code: 'Delete', keyCode: 46 },
-  space: { key: ' ', code: 'Space', keyCode: 32, text: ' ' },
-  arrowup: { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38 },
-  up: { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38 },
-  arrowdown: { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40 },
-  down: { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40 },
-  arrowleft: { key: 'ArrowLeft', code: 'ArrowLeft', keyCode: 37 },
-  left: { key: 'ArrowLeft', code: 'ArrowLeft', keyCode: 37 },
-  arrowright: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 },
-  right: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 },
-};
-
-export async function browserPressKey(cdp: Cdp, rawKey: string): Promise<void> {
-  const norm = rawKey.trim().toLowerCase();
-  const spec = KEY_MAP[norm] ?? { key: rawKey, code: rawKey, keyCode: 0 };
-  const base = {
-    key: spec.key,
-    code: spec.code,
-    windowsVirtualKeyCode: spec.keyCode,
-    nativeVirtualKeyCode: spec.keyCode,
-    ...(spec.modifiers ? { modifiers: spec.modifiers } : {}),
-  };
-  // Without its text, Chrome sends no keypress: Enter then submits no form and presses no button.
-  await cdp.send('Input.dispatchKeyEvent', spec.text ? { type: 'keyDown', text: spec.text, ...base } : { type: 'rawKeyDown', ...base });
+export async function browserPressKey(cdp: Cdp, chord: string): Promise<void> {
+  const press = parseKey(chord);
+  if (!press) throw new UnknownKeyError(chord);
+  const { key, code, keyCode, modifiers, text, commands } = press;
+  const base = { key, code, windowsVirtualKeyCode: keyCode, nativeVirtualKeyCode: keyCode, ...(modifiers ? { modifiers } : {}) };
+  // Without its text, Chrome sends no keypress: Enter then submits no form and letters type nothing.
+  await cdp.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...(text ? { text } : {}), ...(commands ? { commands } : {}), ...base });
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
 }
 

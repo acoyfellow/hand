@@ -1,0 +1,6616 @@
+{
+ "generatedAt": "2026-12-26T07:38:01.520Z",
+ "chrome": "159.0.8154.113",
+ "rows": [
+  {
+   "group": "characters",
+   "key": "!",
+   "reference": {
+    "did": [
+     "one two\nthr!ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ! Digit1 49 true false false false",
+     "keypress ! Digit1 33 true false false false",
+     "keyup ! Digit1 49 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Digit1",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown !  0 false false false false",
+     "keyup !  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr!ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ! Digit1 49 true false false false",
+     "keypress ! Digit1 33 true false false false",
+     "keyup ! Digit1 49 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "\"",
+   "reference": {
+    "did": [
+     "one two\nthr\"ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown \" Quote 222 true false false false",
+     "keypress \" Quote 34 true false false false",
+     "keyup \" Quote 222 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Quote",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown \"  0 false false false false",
+     "keyup \"  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr\"ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown \" Quote 222 true false false false",
+     "keypress \" Quote 34 true false false false",
+     "keyup \" Quote 222 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "#",
+   "reference": {
+    "did": [
+     "one two\nthr#ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown # Digit3 51 true false false false",
+     "keypress # Digit3 35 true false false false",
+     "keyup # Digit3 51 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Digit3",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown #  0 false false false false",
+     "keyup #  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr#ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown # Digit3 51 true false false false",
+     "keypress # Digit3 35 true false false false",
+     "keyup # Digit3 51 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "$",
+   "reference": {
+    "did": [
+     "one two\nthr$ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown $ Digit4 52 true false false false",
+     "keypress $ Digit4 36 true false false false",
+     "keyup $ Digit4 52 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Digit4",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown $  0 false false false false",
+     "keyup $  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr$ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown $ Digit4 52 true false false false",
+     "keypress $ Digit4 36 true false false false",
+     "keyup $ Digit4 52 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "%",
+   "reference": {
+    "did": [
+     "one two\nthr%ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown % Digit5 53 true false false false",
+     "keypress % Digit5 37 true false false false",
+     "keyup % Digit5 53 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Digit5",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown %  0 false false false false",
+     "keyup %  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr%ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown % Digit5 53 true false false false",
+     "keypress % Digit5 37 true false false false",
+     "keyup % Digit5 53 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "&",
+   "reference": {
+    "did": [
+     "one two\nthr&ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown & Digit7 55 true false false false",
+     "keypress & Digit7 38 true false false false",
+     "keyup & Digit7 55 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Digit7",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown &  0 false false false false",
+     "keyup &  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr&ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown & Digit7 55 true false false false",
+     "keypress & Digit7 38 true false false false",
+     "keyup & Digit7 55 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "'",
+   "reference": {
+    "did": [
+     "one two\nthr'ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ' Quote 222 false false false false",
+     "keypress ' Quote 39 false false false false",
+     "keyup ' Quote 222 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "'",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown '  0 false false false false",
+     "keyup '  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr'ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ' Quote 222 false false false false",
+     "keypress ' Quote 39 false false false false",
+     "keyup ' Quote 222 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "(",
+   "reference": {
+    "did": [
+     "one two\nthr(ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ( Digit9 57 true false false false",
+     "keypress ( Digit9 40 true false false false",
+     "keyup ( Digit9 57 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Digit9",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown (  0 false false false false",
+     "keyup (  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr(ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ( Digit9 57 true false false false",
+     "keypress ( Digit9 40 true false false false",
+     "keyup ( Digit9 57 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": ")",
+   "reference": {
+    "did": [
+     "one two\nthr)ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ) Digit0 48 true false false false",
+     "keypress ) Digit0 41 true false false false",
+     "keyup ) Digit0 48 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Digit0",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown )  0 false false false false",
+     "keyup )  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr)ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ) Digit0 48 true false false false",
+     "keypress ) Digit0 41 true false false false",
+     "keyup ) Digit0 48 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "*",
+   "reference": {
+    "did": [
+     "one two\nthr*ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown * Digit8 56 true false false false",
+     "keypress * Digit8 42 true false false false",
+     "keyup * Digit8 56 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Digit8",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown *  0 false false false false",
+     "keyup *  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr*ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown * Digit8 56 true false false false",
+     "keypress * Digit8 42 true false false false",
+     "keyup * Digit8 56 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "+",
+   "reference": {
+    "did": [
+     "one two\nthr+ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown + Equal 187 true false false false",
+     "keypress + Equal 43 true false false false",
+     "keyup + Equal 187 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Equal",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown +  0 false false false false",
+     "keyup +  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr+ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown + Equal 187 true false false false",
+     "keypress + Equal 43 true false false false",
+     "keyup + Equal 187 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": ",",
+   "reference": {
+    "did": [
+     "one two\nthr,ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown , Comma 188 false false false false",
+     "keypress , Comma 44 false false false false",
+     "keyup , Comma 188 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": ",",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ,  0 false false false false",
+     "keyup ,  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr,ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown , Comma 188 false false false false",
+     "keypress , Comma 44 false false false false",
+     "keyup , Comma 188 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "-",
+   "reference": {
+    "did": [
+     "one two\nthr-ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown - Minus 189 false false false false",
+     "keypress - Minus 45 false false false false",
+     "keyup - Minus 189 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "-",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown -  0 false false false false",
+     "keyup -  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr-ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown - Minus 189 false false false false",
+     "keypress - Minus 45 false false false false",
+     "keyup - Minus 189 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": ".",
+   "reference": {
+    "did": [
+     "one two\nthr.ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown . Period 190 false false false false",
+     "keypress . Period 46 false false false false",
+     "keyup . Period 190 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": ".",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown .  0 false false false false",
+     "keyup .  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr.ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown . Period 190 false false false false",
+     "keypress . Period 46 false false false false",
+     "keyup . Period 190 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "/",
+   "reference": {
+    "did": [
+     "one two\nthr/ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown / Slash 191 false false false false",
+     "keypress / Slash 47 false false false false",
+     "keyup / Slash 191 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "/",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown /  0 false false false false",
+     "keyup /  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr/ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown / Slash 191 false false false false",
+     "keypress / Slash 47 false false false false",
+     "keyup / Slash 191 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "0",
+   "reference": {
+    "did": [
+     "one two\nthr0ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 0 Digit0 48 false false false false",
+     "keypress 0 Digit0 48 false false false false",
+     "keyup 0 Digit0 48 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "0",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 0  0 false false false false",
+     "keyup 0  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr0ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 0 Digit0 48 false false false false",
+     "keypress 0 Digit0 48 false false false false",
+     "keyup 0 Digit0 48 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "1",
+   "reference": {
+    "did": [
+     "one two\nthr1ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 1 Digit1 49 false false false false",
+     "keypress 1 Digit1 49 false false false false",
+     "keyup 1 Digit1 49 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "1",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 1  0 false false false false",
+     "keyup 1  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr1ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 1 Digit1 49 false false false false",
+     "keypress 1 Digit1 49 false false false false",
+     "keyup 1 Digit1 49 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "2",
+   "reference": {
+    "did": [
+     "one two\nthr2ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 2 Digit2 50 false false false false",
+     "keypress 2 Digit2 50 false false false false",
+     "keyup 2 Digit2 50 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "2",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 2  0 false false false false",
+     "keyup 2  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr2ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 2 Digit2 50 false false false false",
+     "keypress 2 Digit2 50 false false false false",
+     "keyup 2 Digit2 50 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "3",
+   "reference": {
+    "did": [
+     "one two\nthr3ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 3 Digit3 51 false false false false",
+     "keypress 3 Digit3 51 false false false false",
+     "keyup 3 Digit3 51 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "3",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 3  0 false false false false",
+     "keyup 3  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr3ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 3 Digit3 51 false false false false",
+     "keypress 3 Digit3 51 false false false false",
+     "keyup 3 Digit3 51 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "4",
+   "reference": {
+    "did": [
+     "one two\nthr4ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 4 Digit4 52 false false false false",
+     "keypress 4 Digit4 52 false false false false",
+     "keyup 4 Digit4 52 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "4",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 4  0 false false false false",
+     "keyup 4  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr4ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 4 Digit4 52 false false false false",
+     "keypress 4 Digit4 52 false false false false",
+     "keyup 4 Digit4 52 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "5",
+   "reference": {
+    "did": [
+     "one two\nthr5ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 5 Digit5 53 false false false false",
+     "keypress 5 Digit5 53 false false false false",
+     "keyup 5 Digit5 53 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "5",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 5  0 false false false false",
+     "keyup 5  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr5ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 5 Digit5 53 false false false false",
+     "keypress 5 Digit5 53 false false false false",
+     "keyup 5 Digit5 53 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "6",
+   "reference": {
+    "did": [
+     "one two\nthr6ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 6 Digit6 54 false false false false",
+     "keypress 6 Digit6 54 false false false false",
+     "keyup 6 Digit6 54 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "6",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 6  0 false false false false",
+     "keyup 6  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr6ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 6 Digit6 54 false false false false",
+     "keypress 6 Digit6 54 false false false false",
+     "keyup 6 Digit6 54 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "7",
+   "reference": {
+    "did": [
+     "one two\nthr7ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 7 Digit7 55 false false false false",
+     "keypress 7 Digit7 55 false false false false",
+     "keyup 7 Digit7 55 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "7",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 7  0 false false false false",
+     "keyup 7  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr7ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 7 Digit7 55 false false false false",
+     "keypress 7 Digit7 55 false false false false",
+     "keyup 7 Digit7 55 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "8",
+   "reference": {
+    "did": [
+     "one two\nthr8ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 8 Digit8 56 false false false false",
+     "keypress 8 Digit8 56 false false false false",
+     "keyup 8 Digit8 56 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "8",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 8  0 false false false false",
+     "keyup 8  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr8ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 8 Digit8 56 false false false false",
+     "keypress 8 Digit8 56 false false false false",
+     "keyup 8 Digit8 56 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "9",
+   "reference": {
+    "did": [
+     "one two\nthr9ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 9 Digit9 57 false false false false",
+     "keypress 9 Digit9 57 false false false false",
+     "keyup 9 Digit9 57 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "9",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 9  0 false false false false",
+     "keyup 9  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr9ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown 9 Digit9 57 false false false false",
+     "keypress 9 Digit9 57 false false false false",
+     "keyup 9 Digit9 57 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": ":",
+   "reference": {
+    "did": [
+     "one two\nthr:ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown : Semicolon 186 true false false false",
+     "keypress : Semicolon 58 true false false false",
+     "keyup : Semicolon 186 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Semicolon",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown :  0 false false false false",
+     "keyup :  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr:ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown : Semicolon 186 true false false false",
+     "keypress : Semicolon 58 true false false false",
+     "keyup : Semicolon 186 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": ";",
+   "reference": {
+    "did": [
+     "one two\nthr;ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ; Semicolon 186 false false false false",
+     "keypress ; Semicolon 59 false false false false",
+     "keyup ; Semicolon 186 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": ";",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ;  0 false false false false",
+     "keyup ;  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr;ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ; Semicolon 186 false false false false",
+     "keypress ; Semicolon 59 false false false false",
+     "keyup ; Semicolon 186 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "<",
+   "reference": {
+    "did": [
+     "one two\nthr<ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown < Comma 188 true false false false",
+     "keypress < Comma 60 true false false false",
+     "keyup < Comma 188 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Comma",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown <  0 false false false false",
+     "keyup <  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr<ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown < Comma 188 true false false false",
+     "keypress < Comma 60 true false false false",
+     "keyup < Comma 188 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "=",
+   "reference": {
+    "did": [
+     "one two\nthr=ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown = Equal 187 false false false false",
+     "keypress = Equal 61 false false false false",
+     "keyup = Equal 187 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "=",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown =  0 false false false false",
+     "keyup =  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr=ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown = Equal 187 false false false false",
+     "keypress = Equal 61 false false false false",
+     "keyup = Equal 187 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": ">",
+   "reference": {
+    "did": [
+     "one two\nthr>ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown > Period 190 true false false false",
+     "keypress > Period 62 true false false false",
+     "keyup > Period 190 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Period",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown >  0 false false false false",
+     "keyup >  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr>ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown > Period 190 true false false false",
+     "keypress > Period 62 true false false false",
+     "keyup > Period 190 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "?",
+   "reference": {
+    "did": [
+     "one two\nthr?ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ? Slash 191 true false false false",
+     "keypress ? Slash 63 true false false false",
+     "keyup ? Slash 191 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Slash",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ?  0 false false false false",
+     "keyup ?  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr?ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ? Slash 191 true false false false",
+     "keypress ? Slash 63 true false false false",
+     "keyup ? Slash 191 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "@",
+   "reference": {
+    "did": [
+     "one two\nthr@ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown @ Digit2 50 true false false false",
+     "keypress @ Digit2 64 true false false false",
+     "keyup @ Digit2 50 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Digit2",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown @  0 false false false false",
+     "keyup @  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr@ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown @ Digit2 50 true false false false",
+     "keypress @ Digit2 64 true false false false",
+     "keyup @ Digit2 50 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "A",
+   "reference": {
+    "did": [
+     "one two\nthrAee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown A KeyA 65 true false false false",
+     "keypress A KeyA 65 true false false false",
+     "keyup A KeyA 65 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+A",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown A  0 false false false false",
+     "keyup A  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrAee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown A KeyA 65 true false false false",
+     "keypress A KeyA 65 true false false false",
+     "keyup A KeyA 65 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "B",
+   "reference": {
+    "did": [
+     "one two\nthrBee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown B KeyB 66 true false false false",
+     "keypress B KeyB 66 true false false false",
+     "keyup B KeyB 66 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+B",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown B  0 false false false false",
+     "keyup B  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrBee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown B KeyB 66 true false false false",
+     "keypress B KeyB 66 true false false false",
+     "keyup B KeyB 66 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "C",
+   "reference": {
+    "did": [
+     "one two\nthrCee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown C KeyC 67 true false false false",
+     "keypress C KeyC 67 true false false false",
+     "keyup C KeyC 67 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+C",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown C  0 false false false false",
+     "keyup C  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrCee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown C KeyC 67 true false false false",
+     "keypress C KeyC 67 true false false false",
+     "keyup C KeyC 67 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "D",
+   "reference": {
+    "did": [
+     "one two\nthrDee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown D KeyD 68 true false false false",
+     "keypress D KeyD 68 true false false false",
+     "keyup D KeyD 68 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+D",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown D  0 false false false false",
+     "keyup D  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrDee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown D KeyD 68 true false false false",
+     "keypress D KeyD 68 true false false false",
+     "keyup D KeyD 68 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "E",
+   "reference": {
+    "did": [
+     "one two\nthrEee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown E KeyE 69 true false false false",
+     "keypress E KeyE 69 true false false false",
+     "keyup E KeyE 69 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+E",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown E  0 false false false false",
+     "keyup E  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrEee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown E KeyE 69 true false false false",
+     "keypress E KeyE 69 true false false false",
+     "keyup E KeyE 69 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "F",
+   "reference": {
+    "did": [
+     "one two\nthrFee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown F KeyF 70 true false false false",
+     "keypress F KeyF 70 true false false false",
+     "keyup F KeyF 70 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+F",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown F  0 false false false false",
+     "keyup F  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrFee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown F KeyF 70 true false false false",
+     "keypress F KeyF 70 true false false false",
+     "keyup F KeyF 70 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "G",
+   "reference": {
+    "did": [
+     "one two\nthrGee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown G KeyG 71 true false false false",
+     "keypress G KeyG 71 true false false false",
+     "keyup G KeyG 71 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+G",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown G  0 false false false false",
+     "keyup G  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrGee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown G KeyG 71 true false false false",
+     "keypress G KeyG 71 true false false false",
+     "keyup G KeyG 71 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "H",
+   "reference": {
+    "did": [
+     "one two\nthrHee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown H KeyH 72 true false false false",
+     "keypress H KeyH 72 true false false false",
+     "keyup H KeyH 72 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+H",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown H  0 false false false false",
+     "keyup H  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrHee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown H KeyH 72 true false false false",
+     "keypress H KeyH 72 true false false false",
+     "keyup H KeyH 72 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "I",
+   "reference": {
+    "did": [
+     "one two\nthrIee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown I KeyI 73 true false false false",
+     "keypress I KeyI 73 true false false false",
+     "keyup I KeyI 73 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+I",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown I  0 false false false false",
+     "keyup I  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrIee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown I KeyI 73 true false false false",
+     "keypress I KeyI 73 true false false false",
+     "keyup I KeyI 73 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "J",
+   "reference": {
+    "did": [
+     "one two\nthrJee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown J KeyJ 74 true false false false",
+     "keypress J KeyJ 74 true false false false",
+     "keyup J KeyJ 74 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+J",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown J  0 false false false false",
+     "keyup J  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrJee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown J KeyJ 74 true false false false",
+     "keypress J KeyJ 74 true false false false",
+     "keyup J KeyJ 74 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "K",
+   "reference": {
+    "did": [
+     "one two\nthrKee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown K KeyK 75 true false false false",
+     "keypress K KeyK 75 true false false false",
+     "keyup K KeyK 75 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+K",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown K  0 false false false false",
+     "keyup K  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrKee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown K KeyK 75 true false false false",
+     "keypress K KeyK 75 true false false false",
+     "keyup K KeyK 75 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "L",
+   "reference": {
+    "did": [
+     "one two\nthrLee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown L KeyL 76 true false false false",
+     "keypress L KeyL 76 true false false false",
+     "keyup L KeyL 76 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+L",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown L  0 false false false false",
+     "keyup L  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrLee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown L KeyL 76 true false false false",
+     "keypress L KeyL 76 true false false false",
+     "keyup L KeyL 76 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "M",
+   "reference": {
+    "did": [
+     "one two\nthrMee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown M KeyM 77 true false false false",
+     "keypress M KeyM 77 true false false false",
+     "keyup M KeyM 77 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+M",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown M  0 false false false false",
+     "keyup M  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrMee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown M KeyM 77 true false false false",
+     "keypress M KeyM 77 true false false false",
+     "keyup M KeyM 77 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "N",
+   "reference": {
+    "did": [
+     "one two\nthrNee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown N KeyN 78 true false false false",
+     "keypress N KeyN 78 true false false false",
+     "keyup N KeyN 78 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+N",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown N  0 false false false false",
+     "keyup N  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrNee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown N KeyN 78 true false false false",
+     "keypress N KeyN 78 true false false false",
+     "keyup N KeyN 78 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "O",
+   "reference": {
+    "did": [
+     "one two\nthrOee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown O KeyO 79 true false false false",
+     "keypress O KeyO 79 true false false false",
+     "keyup O KeyO 79 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+O",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown O  0 false false false false",
+     "keyup O  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrOee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown O KeyO 79 true false false false",
+     "keypress O KeyO 79 true false false false",
+     "keyup O KeyO 79 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "P",
+   "reference": {
+    "did": [
+     "one two\nthrPee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown P KeyP 80 true false false false",
+     "keypress P KeyP 80 true false false false",
+     "keyup P KeyP 80 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+P",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown P  0 false false false false",
+     "keyup P  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrPee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown P KeyP 80 true false false false",
+     "keypress P KeyP 80 true false false false",
+     "keyup P KeyP 80 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "Q",
+   "reference": {
+    "did": [
+     "one two\nthrQee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Q KeyQ 81 true false false false",
+     "keypress Q KeyQ 81 true false false false",
+     "keyup Q KeyQ 81 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Q",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Q  0 false false false false",
+     "keyup Q  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrQee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Q KeyQ 81 true false false false",
+     "keypress Q KeyQ 81 true false false false",
+     "keyup Q KeyQ 81 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "R",
+   "reference": {
+    "did": [
+     "one two\nthrRee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown R KeyR 82 true false false false",
+     "keypress R KeyR 82 true false false false",
+     "keyup R KeyR 82 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+R",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown R  0 false false false false",
+     "keyup R  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrRee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown R KeyR 82 true false false false",
+     "keypress R KeyR 82 true false false false",
+     "keyup R KeyR 82 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "S",
+   "reference": {
+    "did": [
+     "one two\nthrSee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown S KeyS 83 true false false false",
+     "keypress S KeyS 83 true false false false",
+     "keyup S KeyS 83 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+S",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown S  0 false false false false",
+     "keyup S  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrSee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown S KeyS 83 true false false false",
+     "keypress S KeyS 83 true false false false",
+     "keyup S KeyS 83 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "T",
+   "reference": {
+    "did": [
+     "one two\nthrTee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown T KeyT 84 true false false false",
+     "keypress T KeyT 84 true false false false",
+     "keyup T KeyT 84 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+T",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown T  0 false false false false",
+     "keyup T  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrTee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown T KeyT 84 true false false false",
+     "keypress T KeyT 84 true false false false",
+     "keyup T KeyT 84 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "U",
+   "reference": {
+    "did": [
+     "one two\nthrUee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown U KeyU 85 true false false false",
+     "keypress U KeyU 85 true false false false",
+     "keyup U KeyU 85 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+U",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown U  0 false false false false",
+     "keyup U  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrUee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown U KeyU 85 true false false false",
+     "keypress U KeyU 85 true false false false",
+     "keyup U KeyU 85 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "V",
+   "reference": {
+    "did": [
+     "one two\nthrVee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown V KeyV 86 true false false false",
+     "keypress V KeyV 86 true false false false",
+     "keyup V KeyV 86 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+V",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown V  0 false false false false",
+     "keyup V  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrVee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown V KeyV 86 true false false false",
+     "keypress V KeyV 86 true false false false",
+     "keyup V KeyV 86 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "W",
+   "reference": {
+    "did": [
+     "one two\nthrWee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown W KeyW 87 true false false false",
+     "keypress W KeyW 87 true false false false",
+     "keyup W KeyW 87 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+W",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown W  0 false false false false",
+     "keyup W  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrWee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown W KeyW 87 true false false false",
+     "keypress W KeyW 87 true false false false",
+     "keyup W KeyW 87 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "X",
+   "reference": {
+    "did": [
+     "one two\nthrXee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown X KeyX 88 true false false false",
+     "keypress X KeyX 88 true false false false",
+     "keyup X KeyX 88 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+X",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown X  0 false false false false",
+     "keyup X  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrXee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown X KeyX 88 true false false false",
+     "keypress X KeyX 88 true false false false",
+     "keyup X KeyX 88 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "Y",
+   "reference": {
+    "did": [
+     "one two\nthrYee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Y KeyY 89 true false false false",
+     "keypress Y KeyY 89 true false false false",
+     "keyup Y KeyY 89 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Y",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Y  0 false false false false",
+     "keyup Y  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrYee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Y KeyY 89 true false false false",
+     "keypress Y KeyY 89 true false false false",
+     "keyup Y KeyY 89 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "Z",
+   "reference": {
+    "did": [
+     "one two\nthrZee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Z KeyZ 90 true false false false",
+     "keypress Z KeyZ 90 true false false false",
+     "keyup Z KeyZ 90 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Z",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Z  0 false false false false",
+     "keyup Z  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrZee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Z KeyZ 90 true false false false",
+     "keypress Z KeyZ 90 true false false false",
+     "keyup Z KeyZ 90 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "[",
+   "reference": {
+    "did": [
+     "one two\nthr[ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown [ BracketLeft 219 false false false false",
+     "keypress [ BracketLeft 91 false false false false",
+     "keyup [ BracketLeft 219 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "[",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown [  0 false false false false",
+     "keyup [  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr[ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown [ BracketLeft 219 false false false false",
+     "keypress [ BracketLeft 91 false false false false",
+     "keyup [ BracketLeft 219 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "\\",
+   "reference": {
+    "did": [
+     "one two\nthr\\ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown \\ Backslash 220 false false false false",
+     "keypress \\ Backslash 92 false false false false",
+     "keyup \\ Backslash 220 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "\\",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown \\  0 false false false false",
+     "keyup \\  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr\\ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown \\ Backslash 220 false false false false",
+     "keypress \\ Backslash 92 false false false false",
+     "keyup \\ Backslash 220 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "]",
+   "reference": {
+    "did": [
+     "one two\nthr]ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ] BracketRight 221 false false false false",
+     "keypress ] BracketRight 93 false false false false",
+     "keyup ] BracketRight 221 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "]",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ]  0 false false false false",
+     "keyup ]  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr]ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ] BracketRight 221 false false false false",
+     "keypress ] BracketRight 93 false false false false",
+     "keyup ] BracketRight 221 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "^",
+   "reference": {
+    "did": [
+     "one two\nthr^ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ^ Digit6 54 true false false false",
+     "keypress ^ Digit6 94 true false false false",
+     "keyup ^ Digit6 54 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Digit6",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ^  0 false false false false",
+     "keyup ^  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr^ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ^ Digit6 54 true false false false",
+     "keypress ^ Digit6 94 true false false false",
+     "keyup ^ Digit6 54 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "_",
+   "reference": {
+    "did": [
+     "one two\nthr_ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown _ Minus 189 true false false false",
+     "keypress _ Minus 95 true false false false",
+     "keyup _ Minus 189 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Minus",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown _  0 false false false false",
+     "keyup _  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr_ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown _ Minus 189 true false false false",
+     "keypress _ Minus 95 true false false false",
+     "keyup _ Minus 189 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "`",
+   "reference": {
+    "did": [
+     "one two\nthr`ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ` Backquote 192 false false false false",
+     "keypress ` Backquote 96 false false false false",
+     "keyup ` Backquote 192 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "`",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown `  0 false false false false",
+     "keyup `  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr`ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ` Backquote 192 false false false false",
+     "keypress ` Backquote 96 false false false false",
+     "keyup ` Backquote 192 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "a",
+   "reference": {
+    "did": [
+     "one two\nthraee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown a KeyA 65 false false false false",
+     "keypress a KeyA 97 false false false false",
+     "keyup a KeyA 65 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "a",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown a  0 false false false false",
+     "keyup a  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthraee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown a KeyA 65 false false false false",
+     "keypress a KeyA 97 false false false false",
+     "keyup a KeyA 65 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "b",
+   "reference": {
+    "did": [
+     "one two\nthrbee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown b KeyB 66 false false false false",
+     "keypress b KeyB 98 false false false false",
+     "keyup b KeyB 66 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "b",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown b  0 false false false false",
+     "keyup b  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrbee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown b KeyB 66 false false false false",
+     "keypress b KeyB 98 false false false false",
+     "keyup b KeyB 66 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "c",
+   "reference": {
+    "did": [
+     "one two\nthrcee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown c KeyC 67 false false false false",
+     "keypress c KeyC 99 false false false false",
+     "keyup c KeyC 67 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "c",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown c  0 false false false false",
+     "keyup c  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrcee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown c KeyC 67 false false false false",
+     "keypress c KeyC 99 false false false false",
+     "keyup c KeyC 67 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "d",
+   "reference": {
+    "did": [
+     "one two\nthrdee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown d KeyD 68 false false false false",
+     "keypress d KeyD 100 false false false false",
+     "keyup d KeyD 68 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "d",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown d  0 false false false false",
+     "keyup d  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrdee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown d KeyD 68 false false false false",
+     "keypress d KeyD 100 false false false false",
+     "keyup d KeyD 68 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "e",
+   "reference": {
+    "did": [
+     "one two\nthreee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown e KeyE 69 false false false false",
+     "keypress e KeyE 101 false false false false",
+     "keyup e KeyE 69 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "e",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown e  0 false false false false",
+     "keyup e  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthreee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown e KeyE 69 false false false false",
+     "keypress e KeyE 101 false false false false",
+     "keyup e KeyE 69 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "f",
+   "reference": {
+    "did": [
+     "one two\nthrfee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown f KeyF 70 false false false false",
+     "keypress f KeyF 102 false false false false",
+     "keyup f KeyF 70 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "f",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown f  0 false false false false",
+     "keyup f  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrfee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown f KeyF 70 false false false false",
+     "keypress f KeyF 102 false false false false",
+     "keyup f KeyF 70 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "g",
+   "reference": {
+    "did": [
+     "one two\nthrgee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown g KeyG 71 false false false false",
+     "keypress g KeyG 103 false false false false",
+     "keyup g KeyG 71 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "g",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown g  0 false false false false",
+     "keyup g  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrgee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown g KeyG 71 false false false false",
+     "keypress g KeyG 103 false false false false",
+     "keyup g KeyG 71 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "h",
+   "reference": {
+    "did": [
+     "one two\nthrhee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown h KeyH 72 false false false false",
+     "keypress h KeyH 104 false false false false",
+     "keyup h KeyH 72 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "h",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown h  0 false false false false",
+     "keyup h  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrhee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown h KeyH 72 false false false false",
+     "keypress h KeyH 104 false false false false",
+     "keyup h KeyH 72 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "i",
+   "reference": {
+    "did": [
+     "one two\nthriee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown i KeyI 73 false false false false",
+     "keypress i KeyI 105 false false false false",
+     "keyup i KeyI 73 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "i",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown i  0 false false false false",
+     "keyup i  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthriee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown i KeyI 73 false false false false",
+     "keypress i KeyI 105 false false false false",
+     "keyup i KeyI 73 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "j",
+   "reference": {
+    "did": [
+     "one two\nthrjee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown j KeyJ 74 false false false false",
+     "keypress j KeyJ 106 false false false false",
+     "keyup j KeyJ 74 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "j",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown j  0 false false false false",
+     "keyup j  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrjee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown j KeyJ 74 false false false false",
+     "keypress j KeyJ 106 false false false false",
+     "keyup j KeyJ 74 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "k",
+   "reference": {
+    "did": [
+     "one two\nthrkee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown k KeyK 75 false false false false",
+     "keypress k KeyK 107 false false false false",
+     "keyup k KeyK 75 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "k",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown k  0 false false false false",
+     "keyup k  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrkee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown k KeyK 75 false false false false",
+     "keypress k KeyK 107 false false false false",
+     "keyup k KeyK 75 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "l",
+   "reference": {
+    "did": [
+     "one two\nthrlee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown l KeyL 76 false false false false",
+     "keypress l KeyL 108 false false false false",
+     "keyup l KeyL 76 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "l",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown l  0 false false false false",
+     "keyup l  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrlee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown l KeyL 76 false false false false",
+     "keypress l KeyL 108 false false false false",
+     "keyup l KeyL 76 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "m",
+   "reference": {
+    "did": [
+     "one two\nthrmee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown m KeyM 77 false false false false",
+     "keypress m KeyM 109 false false false false",
+     "keyup m KeyM 77 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "m",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown m  0 false false false false",
+     "keyup m  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrmee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown m KeyM 77 false false false false",
+     "keypress m KeyM 109 false false false false",
+     "keyup m KeyM 77 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "n",
+   "reference": {
+    "did": [
+     "one two\nthrnee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown n KeyN 78 false false false false",
+     "keypress n KeyN 110 false false false false",
+     "keyup n KeyN 78 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "n",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown n  0 false false false false",
+     "keyup n  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrnee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown n KeyN 78 false false false false",
+     "keypress n KeyN 110 false false false false",
+     "keyup n KeyN 78 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "o",
+   "reference": {
+    "did": [
+     "one two\nthroee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown o KeyO 79 false false false false",
+     "keypress o KeyO 111 false false false false",
+     "keyup o KeyO 79 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "o",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown o  0 false false false false",
+     "keyup o  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthroee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown o KeyO 79 false false false false",
+     "keypress o KeyO 111 false false false false",
+     "keyup o KeyO 79 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "p",
+   "reference": {
+    "did": [
+     "one two\nthrpee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown p KeyP 80 false false false false",
+     "keypress p KeyP 112 false false false false",
+     "keyup p KeyP 80 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "p",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown p  0 false false false false",
+     "keyup p  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrpee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown p KeyP 80 false false false false",
+     "keypress p KeyP 112 false false false false",
+     "keyup p KeyP 80 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "q",
+   "reference": {
+    "did": [
+     "one two\nthrqee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown q KeyQ 81 false false false false",
+     "keypress q KeyQ 113 false false false false",
+     "keyup q KeyQ 81 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "q",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown q  0 false false false false",
+     "keyup q  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrqee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown q KeyQ 81 false false false false",
+     "keypress q KeyQ 113 false false false false",
+     "keyup q KeyQ 81 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "r",
+   "reference": {
+    "did": [
+     "one two\nthrree four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown r KeyR 82 false false false false",
+     "keypress r KeyR 114 false false false false",
+     "keyup r KeyR 82 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "r",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown r  0 false false false false",
+     "keyup r  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrree four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown r KeyR 82 false false false false",
+     "keypress r KeyR 114 false false false false",
+     "keyup r KeyR 82 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "s",
+   "reference": {
+    "did": [
+     "one two\nthrsee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown s KeyS 83 false false false false",
+     "keypress s KeyS 115 false false false false",
+     "keyup s KeyS 83 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "s",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown s  0 false false false false",
+     "keyup s  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrsee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown s KeyS 83 false false false false",
+     "keypress s KeyS 115 false false false false",
+     "keyup s KeyS 83 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "t",
+   "reference": {
+    "did": [
+     "one two\nthrtee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown t KeyT 84 false false false false",
+     "keypress t KeyT 116 false false false false",
+     "keyup t KeyT 84 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "t",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown t  0 false false false false",
+     "keyup t  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrtee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown t KeyT 84 false false false false",
+     "keypress t KeyT 116 false false false false",
+     "keyup t KeyT 84 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "u",
+   "reference": {
+    "did": [
+     "one two\nthruee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown u KeyU 85 false false false false",
+     "keypress u KeyU 117 false false false false",
+     "keyup u KeyU 85 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "u",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown u  0 false false false false",
+     "keyup u  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthruee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown u KeyU 85 false false false false",
+     "keypress u KeyU 117 false false false false",
+     "keyup u KeyU 85 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "v",
+   "reference": {
+    "did": [
+     "one two\nthrvee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown v KeyV 86 false false false false",
+     "keypress v KeyV 118 false false false false",
+     "keyup v KeyV 86 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "v",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown v  0 false false false false",
+     "keyup v  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrvee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown v KeyV 86 false false false false",
+     "keypress v KeyV 118 false false false false",
+     "keyup v KeyV 86 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "w",
+   "reference": {
+    "did": [
+     "one two\nthrwee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown w KeyW 87 false false false false",
+     "keypress w KeyW 119 false false false false",
+     "keyup w KeyW 87 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "w",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown w  0 false false false false",
+     "keyup w  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrwee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown w KeyW 87 false false false false",
+     "keypress w KeyW 119 false false false false",
+     "keyup w KeyW 87 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "x",
+   "reference": {
+    "did": [
+     "one two\nthrxee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown x KeyX 88 false false false false",
+     "keypress x KeyX 120 false false false false",
+     "keyup x KeyX 88 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "x",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown x  0 false false false false",
+     "keyup x  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrxee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown x KeyX 88 false false false false",
+     "keypress x KeyX 120 false false false false",
+     "keyup x KeyX 88 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "y",
+   "reference": {
+    "did": [
+     "one two\nthryee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown y KeyY 89 false false false false",
+     "keypress y KeyY 121 false false false false",
+     "keyup y KeyY 89 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "y",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown y  0 false false false false",
+     "keyup y  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthryee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown y KeyY 89 false false false false",
+     "keypress y KeyY 121 false false false false",
+     "keyup y KeyY 89 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "z",
+   "reference": {
+    "did": [
+     "one two\nthrzee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown z KeyZ 90 false false false false",
+     "keypress z KeyZ 122 false false false false",
+     "keyup z KeyZ 90 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "z",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown z  0 false false false false",
+     "keyup z  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthrzee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown z KeyZ 90 false false false false",
+     "keypress z KeyZ 122 false false false false",
+     "keyup z KeyZ 90 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "{",
+   "reference": {
+    "did": [
+     "one two\nthr{ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown { BracketLeft 219 true false false false",
+     "keypress { BracketLeft 123 true false false false",
+     "keyup { BracketLeft 219 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+BracketLeft",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown {  0 false false false false",
+     "keyup {  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr{ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown { BracketLeft 219 true false false false",
+     "keypress { BracketLeft 123 true false false false",
+     "keyup { BracketLeft 219 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "|",
+   "reference": {
+    "did": [
+     "one two\nthr|ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown | Backslash 220 true false false false",
+     "keypress | Backslash 124 true false false false",
+     "keyup | Backslash 220 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Backslash",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown |  0 false false false false",
+     "keyup |  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr|ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown | Backslash 220 true false false false",
+     "keypress | Backslash 124 true false false false",
+     "keyup | Backslash 220 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "}",
+   "reference": {
+    "did": [
+     "one two\nthr}ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown } BracketRight 221 true false false false",
+     "keypress } BracketRight 125 true false false false",
+     "keyup } BracketRight 221 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+BracketRight",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown }  0 false false false false",
+     "keyup }  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr}ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown } BracketRight 221 true false false false",
+     "keypress } BracketRight 125 true false false false",
+     "keyup } BracketRight 221 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "characters",
+   "key": "~",
+   "reference": {
+    "did": [
+     "one two\nthr~ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ~ Backquote 192 true false false false",
+     "keypress ~ Backquote 126 true false false false",
+     "keyup ~ Backquote 192 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Backquote",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ~  0 false false false false",
+     "keyup ~  0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr~ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ~ Backquote 192 true false false false",
+     "keypress ~ Backquote 126 true false false false",
+     "keyup ~ Backquote 192 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "editing keys",
+   "key": "Backspace",
+   "reference": {
+    "did": [
+     "one two\nthee four",
+     10,
+     10,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Backspace Backspace 8 false false false false",
+     "keyup Backspace Backspace 8 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Backspace",
+   "before": {
+    "did": [
+     "one two\nthee four",
+     10,
+     10,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Backspace Backspace 8 false false false false",
+     "keyup Backspace Backspace 8 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthee four",
+     10,
+     10,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Backspace Backspace 8 false false false false",
+     "keyup Backspace Backspace 8 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "editing keys",
+   "key": "Delete",
+   "reference": {
+    "did": [
+     "one two\nthre four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Delete Delete 46 false false false false",
+     "keyup Delete Delete 46 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Delete",
+   "before": {
+    "did": [
+     "one two\nthre four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Delete Delete 46 false false false false",
+     "keyup Delete Delete 46 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthre four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Delete Delete 46 false false false false",
+     "keyup Delete Delete 46 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "editing keys",
+   "key": "Left",
+   "reference": {
+    "did": [
+     "one two\nthree four",
+     10,
+     10,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowLeft ArrowLeft 37 false false false false",
+     "keyup ArrowLeft ArrowLeft 37 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "ArrowLeft",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     10,
+     10,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowLeft ArrowLeft 37 false false false false",
+     "keyup ArrowLeft ArrowLeft 37 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthree four",
+     10,
+     10,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowLeft ArrowLeft 37 false false false false",
+     "keyup ArrowLeft ArrowLeft 37 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "editing keys",
+   "key": "Right",
+   "reference": {
+    "did": [
+     "one two\nthree four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowRight ArrowRight 39 false false false false",
+     "keyup ArrowRight ArrowRight 39 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "ArrowRight",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowRight ArrowRight 39 false false false false",
+     "keyup ArrowRight ArrowRight 39 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthree four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowRight ArrowRight 39 false false false false",
+     "keyup ArrowRight ArrowRight 39 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "editing keys",
+   "key": "Up",
+   "reference": {
+    "did": [
+     "one two\nthree four",
+     3,
+     3,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowUp ArrowUp 38 false false false false",
+     "keyup ArrowUp ArrowUp 38 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "ArrowUp",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     3,
+     3,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowUp ArrowUp 38 false false false false",
+     "keyup ArrowUp ArrowUp 38 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthree four",
+     3,
+     3,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowUp ArrowUp 38 false false false false",
+     "keyup ArrowUp ArrowUp 38 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "editing keys",
+   "key": "Down",
+   "reference": {
+    "did": [
+     "one two\nthree four",
+     18,
+     18,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowDown ArrowDown 40 false false false false",
+     "keyup ArrowDown ArrowDown 40 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "ArrowDown",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     18,
+     18,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowDown ArrowDown 40 false false false false",
+     "keyup ArrowDown ArrowDown 40 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthree four",
+     18,
+     18,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowDown ArrowDown 40 false false false false",
+     "keyup ArrowDown ArrowDown 40 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "editing keys",
+   "key": "Enter",
+   "reference": {
+    "did": [
+     "one two\nthr\nee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Enter Enter 13 false false false false",
+     "keypress Enter Enter 13 false false false false",
+     "keyup Enter Enter 13 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Enter",
+   "before": {
+    "did": [
+     "one two\nthr\nee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Enter Enter 13 false false false false",
+     "keypress Enter Enter 13 false false false false",
+     "keyup Enter Enter 13 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr\nee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Enter Enter 13 false false false false",
+     "keypress Enter Enter 13 false false false false",
+     "keyup Enter Enter 13 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "editing keys",
+   "key": "Space",
+   "reference": {
+    "did": [
+     "one two\nthr ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown   Space 32 false false false false",
+     "keypress   Space 32 false false false false",
+     "keyup   Space 32 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Space",
+   "before": {
+    "did": [
+     "one two\nthr ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown   Space 32 false false false false",
+     "keypress   Space 32 false false false false",
+     "keyup   Space 32 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr ee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown   Space 32 false false false false",
+     "keypress   Space 32 false false false false",
+     "keyup   Space 32 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "editing keys",
+   "key": "Tab",
+   "reference": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "last",
+     0
+    ],
+    "seen": [
+     "keydown Tab Tab 9 false false false false",
+     "keyup Tab Tab 9 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Tab",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "last",
+     0
+    ],
+    "seen": [
+     "keydown Tab Tab 9 false false false false",
+     "keyup Tab Tab 9 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "last",
+     0
+    ],
+    "seen": [
+     "keydown Tab Tab 9 false false false false",
+     "keyup Tab Tab 9 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "editing keys",
+   "key": "shift+tab",
+   "reference": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "first",
+     0
+    ],
+    "seen": [
+     "keydown Tab Tab 9 true false false false",
+     "keyup Tab Tab 9 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Tab",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "first",
+     0
+    ],
+    "seen": [
+     "keydown Tab Tab 9 true false false false",
+     "keyup Tab Tab 9 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "first",
+     0
+    ],
+    "seen": [
+     "keydown Tab Tab 9 true false false false",
+     "keyup Tab Tab 9 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "editing keys",
+   "key": "Escape",
+   "reference": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Escape Escape 27 false false false false",
+     "keyup Escape Escape 27 false false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Escape",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Escape Escape 27 false false false false",
+     "keyup Escape Escape 27 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Escape Escape 27 false false false false",
+     "keyup Escape Escape 27 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "paging keys",
+   "key": "PageDown",
+   "reference": {
+    "did": [
+     "",
+     0,
+     0,
+     "",
+     2680
+    ],
+    "seen": [
+     "keydown PageDown PageDown 34 false false false false",
+     "keyup PageDown PageDown 34 false false false false"
+    ]
+   },
+   "focus": "page",
+   "playwright": "PageDown",
+   "before": {
+    "did": [
+     "",
+     0,
+     0,
+     "",
+     2000
+    ],
+    "seen": [
+     "keydown PageDown PageDown 0 false false false false",
+     "keyup PageDown PageDown 0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "",
+     0,
+     0,
+     "",
+     2680
+    ],
+    "seen": [
+     "keydown PageDown PageDown 34 false false false false",
+     "keyup PageDown PageDown 34 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "paging keys",
+   "key": "PageUp",
+   "reference": {
+    "did": [
+     "",
+     0,
+     0,
+     "",
+     1320
+    ],
+    "seen": [
+     "keydown PageUp PageUp 33 false false false false",
+     "keyup PageUp PageUp 33 false false false false"
+    ]
+   },
+   "focus": "page",
+   "playwright": "PageUp",
+   "before": {
+    "did": [
+     "",
+     0,
+     0,
+     "",
+     2000
+    ],
+    "seen": [
+     "keydown PageUp PageUp 0 false false false false",
+     "keyup PageUp PageUp 0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "",
+     0,
+     0,
+     "",
+     1320
+    ],
+    "seen": [
+     "keydown PageUp PageUp 33 false false false false",
+     "keyup PageUp PageUp 33 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "paging keys",
+   "key": "End",
+   "reference": {
+    "did": [
+     "",
+     0,
+     0,
+     "",
+     5296
+    ],
+    "seen": [
+     "keydown End End 35 false false false false",
+     "keyup End End 35 false false false false"
+    ]
+   },
+   "focus": "page",
+   "playwright": "End",
+   "before": {
+    "did": [
+     "",
+     0,
+     0,
+     "",
+     2000
+    ],
+    "seen": [
+     "keydown End End 0 false false false false",
+     "keyup End End 0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "",
+     0,
+     0,
+     "",
+     5296
+    ],
+    "seen": [
+     "keydown End End 35 false false false false",
+     "keyup End End 35 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "paging keys",
+   "key": "Home",
+   "reference": {
+    "did": [
+     "",
+     0,
+     0,
+     "",
+     0
+    ],
+    "seen": [
+     "keydown Home Home 36 false false false false",
+     "keyup Home Home 36 false false false false"
+    ]
+   },
+   "focus": "page",
+   "playwright": "Home",
+   "before": {
+    "did": [
+     "",
+     0,
+     0,
+     "",
+     2000
+    ],
+    "seen": [
+     "keydown Home Home 0 false false false false",
+     "keyup Home Home 0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "",
+     0,
+     0,
+     "",
+     0
+    ],
+    "seen": [
+     "keydown Home Home 36 false false false false",
+     "keyup Home Home 36 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "paging keys",
+   "key": "F2",
+   "reference": {
+    "did": [
+     "",
+     0,
+     0,
+     "",
+     2000
+    ],
+    "seen": [
+     "keydown F2 F2 113 false false false false",
+     "keyup F2 F2 113 false false false false"
+    ]
+   },
+   "focus": "page",
+   "playwright": "F2",
+   "before": {
+    "did": [
+     "",
+     0,
+     0,
+     "",
+     2000
+    ],
+    "seen": [
+     "keydown F2 F2 0 false false false false",
+     "keyup F2 F2 0 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "",
+     0,
+     0,
+     "",
+     2000
+    ],
+    "seen": [
+     "keydown F2 F2 113 false false false false",
+     "keyup F2 F2 113 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "shortcuts",
+   "key": "cmd+a",
+   "reference": {
+    "did": [
+     "one two\nthree four",
+     0,
+     18,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown a KeyA 65 false false false true",
+     "keyup a KeyA 65 false false false true"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Meta+a",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown   0 false false false false",
+     "keyup   0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthree four",
+     0,
+     18,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown a KeyA 65 false false false true",
+     "keyup a KeyA 65 false false false true"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "shortcuts",
+   "key": "cmd+z",
+   "reference": {
+    "did": [
+     "",
+     0,
+     0,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown z KeyZ 90 false false false true",
+     "keyup z KeyZ 90 false false false true"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Meta+z",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown   0 false false false false",
+     "keyup   0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "",
+     0,
+     0,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown z KeyZ 90 false false false true",
+     "keyup z KeyZ 90 false false false true"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "shortcuts",
+   "key": "ctrl+k",
+   "reference": {
+    "did": [
+     "one two\nthr",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown k KeyK 75 false true false false",
+     "keyup k KeyK 75 false true false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Control+k",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown   0 false false false false",
+     "keyup   0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown k KeyK 75 false true false false",
+     "keyup k KeyK 75 false true false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "shortcuts",
+   "key": "cmd+k",
+   "reference": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown k KeyK 75 false false false true",
+     "keyup k KeyK 75 false false false true"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Meta+k",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown   0 false false false false",
+     "keyup   0 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown k KeyK 75 false false false true",
+     "keyup k KeyK 75 false false false true"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "shortcuts",
+   "key": "cmd+enter",
+   "reference": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Enter Enter 13 false false false true",
+     "keyup Enter Enter 13 false false false true"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Meta+Enter",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown   0 false false false false",
+     "keyup   0 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Enter Enter 13 false false false true",
+     "keyup Enter Enter 13 false false false true"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "shortcuts",
+   "key": "ctrl+enter",
+   "reference": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Enter Enter 13 false true false false",
+     "keyup Enter Enter 13 false true false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Control+Enter",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown   0 false false false false",
+     "keyup   0 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Enter Enter 13 false true false false",
+     "keyup Enter Enter 13 false true false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "shortcuts",
+   "key": "shift+enter",
+   "reference": {
+    "did": [
+     "one two\nthr\nee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Enter Enter 13 true false false false",
+     "keypress Enter Enter 13 true false false false",
+     "keyup Enter Enter 13 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+Enter",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown   0 false false false false",
+     "keyup   0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthr\nee four",
+     12,
+     12,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown Enter Enter 13 true false false false",
+     "keypress Enter Enter 13 true false false false",
+     "keyup Enter Enter 13 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "shortcuts",
+   "key": "shift+left",
+   "reference": {
+    "did": [
+     "one two\nthree four",
+     10,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowLeft ArrowLeft 37 true false false false",
+     "keyup ArrowLeft ArrowLeft 37 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+ArrowLeft",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown   0 false false false false",
+     "keyup   0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthree four",
+     10,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowLeft ArrowLeft 37 true false false false",
+     "keyup ArrowLeft ArrowLeft 37 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "shortcuts",
+   "key": "alt+left",
+   "reference": {
+    "did": [
+     "one two\nthree four",
+     8,
+     8,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowLeft ArrowLeft 37 false false true false",
+     "keyup ArrowLeft ArrowLeft 37 false false true false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Alt+ArrowLeft",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown   0 false false false false",
+     "keyup   0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthree four",
+     8,
+     8,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowLeft ArrowLeft 37 false false true false",
+     "keyup ArrowLeft ArrowLeft 37 false false true false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "shortcuts",
+   "key": "shift+up",
+   "reference": {
+    "did": [
+     "one two\nthree four",
+     3,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowUp ArrowUp 38 true false false false",
+     "keyup ArrowUp ArrowUp 38 true false false false"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Shift+ArrowUp",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown   0 false false false false",
+     "keyup   0 false false false false"
+    ],
+    "same": {
+     "did": false,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthree four",
+     3,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown ArrowUp ArrowUp 38 true false false false",
+     "keyup ArrowUp ArrowUp 38 true false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  },
+  {
+   "group": "shortcuts",
+   "key": "cmd+shift+p",
+   "reference": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown p KeyP 80 true false false true",
+     "keyup p KeyP 80 true false false true"
+    ]
+   },
+   "focus": "area",
+   "playwright": "Meta+Shift+p",
+   "before": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown   0 false false false false",
+     "keyup   0 false false false false"
+    ],
+    "same": {
+     "did": true,
+     "seen": false
+    }
+   },
+   "after": {
+    "did": [
+     "one two\nthree four",
+     11,
+     11,
+     "area",
+     0
+    ],
+    "seen": [
+     "keydown p KeyP 80 true false false true",
+     "keyup p KeyP 80 true false false true"
+    ],
+    "same": {
+     "did": true,
+     "seen": true
+    }
+   }
+  }
+ ],
+ "sha256": "66db389bccdb6363fcbc0a01b47c39fc22974774749681cfc527482bdecf3494"
+}

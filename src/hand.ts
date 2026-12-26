@@ -2,8 +2,9 @@
 // It perceives, asks Clef, gates on probability and risk, acts, verifies, and returns a short text receipt.
 // The planner never receives an image.
 import type { ClefModel, Transport } from './clef.ts';
+import { pressesFocused, splitChord, UnknownKeyError } from './devices/keys.ts';
 import { type Candidate, center, compactOutline, describe } from './perceive.ts';
-import { deniedText, localRisk } from './policy.ts';
+import { deniedText, keyVerdict, localRisk } from './policy.ts';
 import { matchCandidate } from './resolve.ts';
 import type { ApprovalLedger, AuditLog, CompletionRequirement, CompletionVerificationResult, EvidenceLedger, ProposedRequirementVerdict } from './security.ts';
 import {
@@ -270,6 +271,17 @@ const stableKeyOf = (c: Candidate) => {
   const ref = (c as Candidate & { ref?: unknown }).ref;
   return typeof ref === 'string' && ref !== '' ? ref : undefined;
 };
+
+/** Why a key needs confirm=true, or undefined when it does not. */
+function keyRisk(chord: string): string | undefined {
+  if (pressesFocused(chord)) return 'can activate a focused risky control (e.g. Post/Submit/Delete)';
+  const { modifiers, key } = splitChord(chord);
+  if (!modifiers.some((name) => name !== 'shift') || /^(arrow)?(up|down|left|right)$|^(home|end)$/i.test(key)) return undefined;
+  // Off a Mac, ctrl does what cmd does on one.
+  const verdict = keyVerdict([...modifiers.map((name) => (name === 'ctrl' || name === 'control' || name === 'meta' ? 'cmd' : name)), key].join('+'));
+  if (verdict.kind === 'safe') return undefined;
+  return verdict.kind === 'confirm' ? `can do harm (${verdict.reason})` : 'is a shortcut this page may use to send, save or delete';
+}
 
 export class Hand {
   readonly steps: Step[] = [];
@@ -1107,20 +1119,24 @@ export class Hand {
     if (!this.d.pressKey) {
       return this.log({ tool: 'key', args: { key }, result: 'This device does not support pressKey.', costUsd: 0, ms: performance.now() - t0 });
     }
-    const norm = key.trim().toLowerCase();
-    const isActivationKey = norm === 'enter' || norm === 'return' || norm === 'space' || norm === ' ';
-    if (isActivationKey && !confirm) {
+    const risk = keyRisk(key);
+    if (risk && !confirm) {
       return this.log({
         tool: 'key',
         args: { key },
-        result: `BLOCKED: pressing "${key}" can activate a focused risky control (e.g. Post/Submit/Delete). Pass confirm=true or use act() on the control.`,
+        result: `BLOCKED: pressing "${key}" ${risk}. Pass confirm=true or use act() on the control.`,
         blocked: true,
         costUsd: 0,
         ms: performance.now() - t0,
       });
     }
-    await this.d.pressKey(key);
-    if (isActivationKey) await this.d.settle();
+    try {
+      await this.d.pressKey(key);
+    } catch (error) {
+      if (!(error instanceof UnknownKeyError)) throw error;
+      return this.log({ tool: 'key', args: { key }, result: `FAILED: ${error.message}. Nothing was pressed.`, costUsd: 0, ms: performance.now() - t0 });
+    }
+    if (risk) await this.d.settle();
     return this.log({ tool: 'key', args: { key }, result: `Pressed ${key}.`, costUsd: 0, ms: performance.now() - t0 });
   }
 
@@ -1219,10 +1235,9 @@ export class Hand {
       }
 
       if (step.kind === 'key') {
-        const norm = step.key.trim().toLowerCase();
-        const isActivationKey = norm === 'enter' || norm === 'return' || norm === 'space' || norm === ' ';
-        if (isActivationKey && !step.confirm) {
-          const msg = `BLOCKED at step ${i}: pressing "${step.key}" can activate a focused risky control. Pass confirm: true or use act().`;
+        const risk = keyRisk(step.key);
+        if (risk && !step.confirm) {
+          const msg = `BLOCKED at step ${i}: pressing "${step.key}" ${risk}. Pass confirm: true or use act().`;
           results.push(msg);
           this.log({ tool: 'batch', args: { steps: steps.length }, result: msg, blocked: true, costUsd: 0, ms: performance.now() - t0 });
           return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
@@ -1232,7 +1247,15 @@ export class Hand {
           results.push(msg);
           return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
         }
-        await this.d.pressKey(step.key);
+        try {
+          await this.d.pressKey(step.key);
+        } catch (error) {
+          if (!(error instanceof UnknownKeyError)) throw error;
+          const msg = `FAILED at step ${i}: ${error.message}. Nothing was pressed.`;
+          results.push(msg);
+          this.log({ tool: 'batch', args: { steps: steps.length }, result: msg, costUsd: 0, ms: performance.now() - t0 });
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
         dirty = true;
         results.push(`Pressed ${step.key}.`);
         continue;

@@ -243,6 +243,20 @@ export const COMPETITORS: readonly Competitor[] = [
     adapter: 'measured',
   },
   {
+    id: 'noca',
+    name: 'NVIDIA NOCA 0.0.2',
+    repo: 'NVIDIA/NOCA',
+    url: 'https://arxiv.org/abs/2612.29645',
+    layer: 'both',
+    sees: 'mixed',
+    brain: 'big model every step',
+    platforms: ['Linux VMs'],
+    ships: 'Go CLI, Python agent image and VM services, Apache-2.0',
+    strength: 'The agent runs in a sandbox apart from the machine it controls. Code outside the model decides which actions run and when a task counts as done. Its authors report full success on 88.1% of OSWorld 1.0 (360 tasks) and 44.4% of OSWorld 2.1 (108 tasks) with Claude Opus 5.5, and 76.4% on the 678 of 812 WebArena-Verified tasks they ran.',
+    gap: 'Needs a target VM and a sandbox. Its authors call it experimental. Not run by hand; the scores are its own.',
+    adapter: 'none',
+  },
+  {
     id: 'flashcua',
     name: 'FlashCUA',
     repo: 'Pranjal2041/flashcua',
@@ -372,6 +386,7 @@ export const COMPETITORS: readonly Competitor[] = [
 
 export const BENCHMARKS = [
   { id: 'settle-requests', name: 'hand: waiting for the server after a click', repo: 'acoyfellow/hand', status: 'measured', note: 'hand used to say nothing changed when a page needed 200 ms or more to answer. It now waits for the requests its action started. On six test pages it went from 0 of 20 right to 20 of 20; a 300 ms answer takes 503 ms to report instead of a wrong reply at 264 ms. Search suggestions on Wikipedia: 0 of 10 right to 10 of 10, 81 to 844 ms. Clicks with instant results take about as long as before. A request that never ends now costs about 1.8 s, up from 0.3 s. Changes on a timer with no request are still missed.' },
+  { id: 'press-keys', name: 'hand: pressing keys in browsers', repo: 'acoyfellow/hand', status: 'measured', note: 'hand said it pressed a key even when Chrome ignored it. Letters, digits and symbols typed nothing: 0 of 94 before, 94 of 94 now. Page Up, Page Down, Home and End now scroll, and shortcuts such as cmd+a reach the page. All 121 keys tried send the page the same events as Playwright, up from 11; 120 have the same effect, up from 16. The one that differs is ctrl+k, which deletes to the end of the line on a Mac. Shortcuts that could send, save, paste or delete need confirm.' },
   { id: 'enter-key', name: 'hand: the Enter key in browsers', repo: 'acoyfellow/hand', status: 'measured', note: 'Enter did nothing in Chrome: it submitted no form, pressed no button and added no new line. All three now work. On crates.io and pub.dev, typing a search and pressing Enter changed the page 0 of 10 times before and 10 of 10 after.' },
   { id: 'automationbench-gui', name: 'AutomationBench-GUI', repo: 'yuchenwang3/automationbench-gui', status: 'not started', note: '600 office workflows done by clicking and typing in web forms, graded on the final state (CUAnything, arXiv 2612.02927, Apache-2.0). Not run by hand. Full completion reported by its authors, from screenshots: Gemini 4 Argon 65.50%, GPT-6.1 Sol 55.83%, GPT-6 Astra 54.83%, Kimi K3 40.67%, Qwen3.8 Max 35.50%, DeepSeek V4.1 Flash 9.17%.' },
   { id: 'page-read-bu-stagehand', name: 'browser-use 1.0.12 and Stagehand 4.5.0 vs hand: reading a page', repo: 'browser-use/browser-use', status: 'measured', note: 'Page reads only, no model. Median of 30 reads, three runs. GitHub README: hand 18.0 to 18.7 ms, Stagehand 147 to 156 ms, browser-use 331 to 376 ms. hand lab page: 5.3 to 6.1, 83 to 85, 358 to 386 ms. Maze L21: 2.2 to 2.3, 6.0 to 14.1, 144 to 214 ms. browser-use first waits for the page to go quiet; without that wait it takes 210 to 229, 202 to 218 and 17 to 19 ms. They do more: Stagehand returns the whole page, and browser-use returns page text with the controls, cut to about 3,000 characters. hand returns only the controls in view.' },

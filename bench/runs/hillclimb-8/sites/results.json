@@ -1,0 +1,146 @@
+{
+ "generatedAt": "2026-12-26T07:43:02.210Z",
+ "rows": [
+  {
+   "url": "https://github.com/oven-sh/bun",
+   "key": "/",
+   "what": "opens search",
+   "check": "(() => { const e = document.activeElement; return !!e && (e.matches('input,textarea') || e.isContentEditable); })()",
+   "runs": 5,
+   "before": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "after": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "playwright": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "url": "https://crates.io/",
+   "key": "s",
+   "what": "focuses search",
+   "check": "(() => { const e = document.activeElement; return !!e && (e.matches('input,textarea') || e.isContentEditable); })()",
+   "runs": 5,
+   "before": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "after": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "playwright": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "url": "https://docs.rs/serde/latest/serde/",
+   "key": "?",
+   "what": "opens keyboard help",
+   "check": "!!document.querySelector('#help, .popover #help, #help-button[open]') && document.body.innerText.includes('Keyboard Shortcuts')",
+   "runs": 5,
+   "before": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "after": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "playwright": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Alan_Turing",
+   "key": "PageDown",
+   "what": "scrolls down",
+   "check": "scrollY > 300",
+   "runs": 5,
+   "before": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "after": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "playwright": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Alan_Turing",
+   "key": "End",
+   "what": "scrolls to the end",
+   "check": "scrollY > 5000",
+   "runs": 5,
+   "before": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "after": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "playwright": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  }
+ ],
+ "sha256": "b453ea3f3dba48f306f758f82564f97ca0323e1809a71451584aeefcadd571ae"
+}
