@@ -463,7 +463,7 @@
       "name": "hand: waiting for the server after a click",
       "repo": "acoyfellow/hand",
       "status": "measured",
-      "note": "hand used to say nothing changed when a page needed 200 ms or more to answer. It now waits for the requests its action started. On seven test pages it went from 0 of 20 right to 20 of 20; a 300 ms answer takes 503 ms to report instead of a wrong reply at 264 ms. Search suggestions on Wikipedia: 0 of 10 right to 10 of 10, 81 to 844 ms. Clicks with instant results take about as long as before. A request that never ends now costs about 1.8 s, up from 0.3 s. Changes on a timer with no request are still missed."
+      "note": "hand used to say nothing changed when a page needed 200 ms or more to answer. It now waits for the requests its action started. On six test pages it went from 0 of 20 right to 20 of 20; a 300 ms answer takes 503 ms to report instead of a wrong reply at 264 ms. Search suggestions on Wikipedia: 0 of 10 right to 10 of 10, 81 to 844 ms. Clicks with instant results take about as long as before. A request that never ends now costs about 1.8 s, up from 0.3 s. Changes on a timer with no request are still missed."
     },
     {
       "id": "enter-key",
