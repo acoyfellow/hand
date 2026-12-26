@@ -22,7 +22,7 @@
     "evals": "bun bench/run-all.ts",
     "report": "bun bench/report.ts",
     "smoke": "bun bench/smoke.ts",
-    "bench": "HAND_REPEATS=${HAND_REPEATS:-3} HAND_ARMS=${HAND_ARMS:-vision:kimi-k2.6,vision:qwen3.8-27b,baton:kimi-k2.6,pilot} HAND_SKIP_CACHE=${HAND_SKIP_CACHE:-1} bun bench/run-all.ts",
+    "bench": "HAND_REPEATS=${HAND_REPEATS:-3} HAND_ARMS=${HAND_ARMS:-relay:deepseek-v4.1-flash,duet} HAND_ONLY_TESTS=${HAND_ONLY_TESTS:-t4-e2e} HAND_SKIP_CACHE=${HAND_SKIP_CACHE:-1} bun bench/run-all.ts",
     "bench:mock": "HAND_MOCK=1 HAND_RUN=${HAND_RUN:-check} HAND_SCREENS=2 HAND_PER_SCREEN=2 HAND_T3_PER_SCREEN=1 HAND_TASKS=mail-archive HAND_REPEATS=2 HAND_ARMS=vision:kimi-k2.6,vision:qwen3.8-27b,baton:kimi-k2.6,pilot bun bench/run-all.ts && python3 bench/compare-runs.py reference-mock check-mock",
     "bench:verify": "bun bench/verify.ts",
     "gate": "bun bench/gate.ts",

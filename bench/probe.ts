@@ -82,7 +82,7 @@ const toolsProbe = async () => {
     Effect.result(
       chat(
         t,
-        'kimi-k2.6',
+        'deepseek-v4.1-flash',
         [
           { role: 'system', content: 'You operate a computer through tools.' },
           { role: 'user', content: 'Open the Spam folder.' },
@@ -93,16 +93,16 @@ const toolsProbe = async () => {
   );
   if (r._tag === 'Failure') {
     failed++;
-    console.log(`FAIL kimi-k2.6 tools: ${JSON.stringify(r.failure)}`);
+    console.log(`FAIL deepseek-v4.1-flash tools: ${JSON.stringify(r.failure)}`);
   } else
     console.log(
-      `${r.success.toolCalls.length ? 'ok  ' : 'WARN'} kimi-k2.6 tools: ${JSON.stringify(r.success.toolCalls).slice(0, 200)} text=${r.success.text.slice(0, 80)}`,
+      `${r.success.toolCalls.length ? 'ok  ' : 'WARN'} deepseek-v4.1-flash tools: ${JSON.stringify(r.success.toolCalls).slice(0, 200)} text=${r.success.text.slice(0, 80)}`,
     );
 };
 
 await Promise.all([
   ...(Object.keys(CLEF_MODELS) as ClefModel[]).map(clefProbe),
-  ...(['kimi-k2.6', 'qwen3.8-27b'] as LlmModel[]).map(visionProbe),
+  ...(['qwen3.8-27b'] as LlmModel[]).map(visionProbe),
   toolsProbe(),
 ]);
 await close();

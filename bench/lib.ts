@@ -94,7 +94,7 @@ export async function hud(page: Page, lines: Omit<HudEvent, 'atMs'>) {
 }
 
 export const MOCK = process.env.HAND_MOCK === '1';
-export const DEFAULT_WRITER = 'glm-5.3-flash>kimi-k2.6';
+export const DEFAULT_WRITER = 'glm-5.3-flash>deepseek-v4.1-flash';
 export const THINKING = process.env.HAND_THINKING === '1';
 export function limited(inner: Transport, n: number): Transport {
   let active = 0;
