@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { BudgetStop, meter } from '../lab/real/spend.ts';
+import { BudgetStop, meter, readLines } from '../lab/real/spend.ts';
 
 const MODEL = '@cf/deepseek-ai/deepseek-v4.1-flash-1214'; // $0.30 in, $1.20 out per million
 const url = `https://gateway.ai.cloudflare.com/v1/a/g/workers-ai/${MODEL}`;
@@ -53,4 +53,14 @@ test('a model with no known price is never called', async () => {
   const m = meter((async () => (sent++, new Response('{}'))) as unknown as typeof fetch, 1, ledger());
   await expect(m.fetch('https://x.test/v1/chat', { method: 'POST', body: '{"model":"mystery"}' })).rejects.toBeInstanceOf(BudgetStop);
   expect(sent).toBe(0);
+});
+
+test('a line cut off by a restart is skipped, counted high, and does not spoil the next one', async () => {
+  const file = ledger();
+  writeFileSync(file, '{"usd":0.5}\n{"usd":0.0');
+  const m = meter(answer(1000, 1000), 1, file);
+  expect(m.spent()).toBeCloseTo(0.6, 10);
+  await send(m.fetch);
+  const lines = readLines<{ usd: number }>(file);
+  expect(lines.map((line) => line?.usd)).toEqual([0.5, undefined, 0.0015]);
 });

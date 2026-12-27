@@ -76,3 +76,7 @@ planner had seen a held-out task. The other tasks, the checks, the pass rule, th
 cost before sending it and refuses the first one that could pass `HAND_MAX_USD`. A request that dies without
 a usage report counts at that maximum. The ledger is on disk, so restarting with the same `HAND_RUN` keeps the
 total and skips finished episodes. Prices are the list prices in `lab/desk/models.ts` and `src/`.
+
+Every episode is written to disk as it ends and every model call as it returns, so after a restart the same command
+carries on. Only episodes that were still open are run again. A line cut off by the restart is skipped, and in the
+ledger it counts as $0.10. No new episode starts with less than 12 GiB of disk free (`HAND_MIN_FREE_GB`).

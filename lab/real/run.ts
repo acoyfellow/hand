@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, statfsSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 process.env.HAND_SKIP_CACHE = '1';
@@ -6,7 +6,7 @@ import { jsonl, pool, ROOT, transport, writeJson } from '../../bench/lib.ts';
 import type { Msg } from '../../src/llm.ts';
 import { GRID_MODELS, ModelUnavailable, plannerChat } from '../desk/models.ts';
 import { handOnWeb } from './hand-web.ts';
-import { BudgetStop, meter } from './spend.ts';
+import { meter, readLines } from './spend.ts';
 import { CONTEXT, grade, openTask, readState, REAL_TASKS, type CheckResult, type RealTask } from './tasks.ts';
 
 /** A planner model driving hand's MCP tools on web apps from REAL v1. Rules: lab/real/README.md. */
@@ -63,9 +63,7 @@ interface Episode {
 }
 const key = (e: { planner: string; task: string; repeat: number }) => `${e.planner}|${e.task}|${e.repeat}`;
 
-const before: Episode[] = existsSync(`${out}.jsonl`)
-  ? readFileSync(`${out}.jsonl`, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line) as Episode).filter((e) => e.finished)
-  : [];
+const before = readLines<Episode>(`${out}.jsonl`).filter((e): e is Episode => Boolean(e?.finished));
 const have = new Set(before.map(key));
 
 const trim = (msgs: Msg[], outlines: number[]) => {
@@ -122,13 +120,23 @@ async function drive(episode: Episode, task: RealTask, hand: Awaited<ReturnType<
 const jobs = Array.from({ length: rounds }, (_, repeat) => planners.filter((planner) => repeat < repeatsOf.get(planner)!).flatMap((planner) => tasks.map((task) => ({ planner, task, repeat }))))
   .flat()
   .filter((job) => !have.has(key({ ...job, task: job.task.id })));
+/** No new episode starts when the disk has less than this free. The run can be resumed later. */
+const minFreeGb = Number(process.env.HAND_MIN_FREE_GB ?? 12);
+let diskLow = false;
+const lowDisk = () => {
+  const disk = statfsSync(dir);
+  const free = (disk.bavail * disk.bsize) / 2 ** 30;
+  if (free < minFreeGb && !diskLow) console.error(`HALTED: ${free.toFixed(2)} GiB free, the floor is ${minFreeGb}`);
+  diskLow ||= free < minFreeGb;
+  return diskLow;
+};
 /** Planners the gateway will not serve. They are listed as not run, never scored as failures. */
 const refused = new Set<string>();
 const browser = await chromium.launch();
 console.log(`${jobs.length} episodes to run, ${have.size} already done, cap $${cap}, $${budget.spent().toFixed(4)} already spent`);
 
 const ran = await pool(jobs, conc, async ({ planner, task, repeat }): Promise<Episode | undefined> => {
-  if (budget.stopped() || refused.has(planner)) return undefined;
+  if (budget.stopped() || refused.has(planner) || lowDisk()) return undefined;
   const episode: Episode = { planner, task: task.id, app: task.app, split: task.split, repeat, finished: true, success: false, claimedDone: false, ended: 'error', turns: 0, toolCalls: 0, ms: 0, plannerUsd: 0, toolUsd: 0, plannerIn: 0, plannerOut: 0, trace: [] };
   const context = await browser.newContext(CONTEXT);
   const t0 = performance.now();
@@ -186,6 +194,7 @@ const summary = {
   capUsd: cap,
   spentUsd: budget.spent(),
   stoppedBySpend: budget.stopped(),
+  stoppedByDisk: diskLow,
   plannersRefused: [...refused],
   notRun,
   cells: Object.fromEntries(planners.flatMap((planner) => ['dev', 'held-out'].map((s) => [`${planner} ${s}`, report(scored.filter((e) => e.planner === planner && e.split === s))]))),
@@ -196,3 +205,4 @@ if (budget.stopped()) {
   console.error(`HALTED by the spend stop at $${budget.spent().toFixed(4)} of $${cap}; ${notRun.length} episodes not run`);
   process.exit(3);
 }
+if (diskLow) process.exit(4);

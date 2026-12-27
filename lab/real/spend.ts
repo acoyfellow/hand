@@ -36,6 +36,25 @@ const usageIn = (json: any): { input: number; output: number } | undefined => {
   return { input, output: u.completion_tokens ?? u.output_tokens ?? 0 };
 };
 
+/**
+ * Read a results file that a restart may have cut off mid-line. The broken line is returned as undefined,
+ * and the file is ended with a newline so the next record does not run into it.
+ */
+export function readLines<A>(path: string): (A | undefined)[] {
+  if (!existsSync(path)) return [];
+  const text = readFileSync(path, 'utf8');
+  if (text && !text.endsWith('\n')) appendFileSync(path, '\n');
+  return text.split('\n').filter(Boolean).map((line) => {
+    try {
+      return JSON.parse(line) as A;
+    } catch {
+      return undefined;
+    }
+  });
+}
+/** What an unreadable ledger line is counted as: more than any single call has cost. */
+const LOST_LINE_USD = 0.1;
+
 export interface Meter {
   readonly fetch: typeof fetch;
   readonly spent: () => number;
@@ -45,9 +64,7 @@ export interface Meter {
 
 export function meter(inner: typeof fetch, capUsd: number, ledger: string): Meter {
   if (!(capUsd > 0)) throw new Error('a spend cap in dollars is required');
-  let spent = existsSync(ledger)
-    ? readFileSync(ledger, 'utf8').split('\n').filter(Boolean).reduce((sum, line) => sum + (JSON.parse(line) as { usd: number }).usd, 0)
-    : 0;
+  let spent = readLines<{ usd: number }>(ledger).reduce((sum, line) => sum + (line?.usd ?? LOST_LINE_USD), 0);
   let held = 0;
   let calls = 0;
   let stopped = false;
