@@ -2,8 +2,10 @@
 // It perceives, asks Clef, gates on probability and risk, acts, verifies, and returns a short text receipt.
 // The planner never receives an image.
 import type { ClefModel, Transport } from './clef.ts';
+import type { Aim } from './devices/aim.ts';
+import { pressesFocused, splitChord, UnknownKeyError } from './devices/keys.ts';
 import { type Candidate, center, compactOutline, describe } from './perceive.ts';
-import { deniedText, localRisk } from './policy.ts';
+import { deniedText, keyVerdict, localRisk } from './policy.ts';
 import { matchCandidate } from './resolve.ts';
 import type { ApprovalLedger, AuditLog, CompletionRequirement, CompletionVerificationResult, EvidenceLedger, ProposedRequirementVerdict } from './security.ts';
 import {
@@ -21,13 +23,26 @@ import {
   verify,
 } from './steer.ts';
 
+export interface DragOptions {
+  readonly steps?: number;
+  readonly durationMs?: number;
+  readonly button?: 'left' | 'right' | 'middle';
+  readonly modifiers?: number;
+}
+
 /** A screen baton can also act on. */
 export interface Device extends Screen {
   candidates(): Promise<Candidate[]>;
   click(p: { x: number; y: number }): Promise<void>;
+  /** Finds a point where a click reaches the control. Undefined: click the middle of its box. */
+  aim?(c: Candidate): Promise<Aim | undefined>;
+  drag?(from: { x: number; y: number }, to: { x: number; y: number }, opts?: DragOptions): Promise<void>;
+  holdDrag?(points: ReadonlyArray<{ readonly x: number; readonly y: number }>, opts?: DragOptions): Promise<void>;
   press?(c: Candidate): Promise<void>;
   pointerClick?(c: Candidate): Promise<boolean>;
   typeInto(c: Candidate, text: string): Promise<void>;
+  typeFocused?(text: string): Promise<void>;
+  pressKey?(key: string): Promise<void>;
   insertAtCursor?(c: Candidate, text: string): Promise<void>;
   setValue(c: Candidate, value: string): Promise<boolean>;
   settle(): Promise<void>;
@@ -49,6 +64,40 @@ export interface Device extends Screen {
   readFile?(path: string): Promise<{ ok: boolean; content?: string; error?: string }>;
   writeFile?(path: string, content: string): Promise<{ ok: boolean; error?: string }>;
   navigate?(url: string): Promise<{ sessionId: string; result: string }>;
+}
+
+export type BatchStep =
+  | { readonly kind: 'type'; readonly text: string; readonly into?: string }
+  | { readonly kind: 'select'; readonly value: string; readonly into: string }
+  | { readonly kind: 'key'; readonly key: string; readonly confirm?: boolean }
+  | { readonly kind: 'click'; readonly target: string; readonly confirm?: boolean; readonly relayout?: boolean }
+  | {
+      readonly kind: 'drag';
+      readonly from: { readonly x: number; readonly y: number };
+      readonly to: { readonly x: number; readonly y: number };
+      readonly steps?: number;
+      readonly durationMs?: number;
+      readonly button?: 'left' | 'right' | 'middle';
+      readonly modifiers?: number;
+    }
+  | {
+      readonly kind: 'hold_drag';
+      readonly points: ReadonlyArray<{ readonly x: number; readonly y: number }>;
+      readonly steps?: number;
+      readonly durationMs?: number;
+      readonly button?: 'left' | 'right' | 'middle';
+      readonly modifiers?: number;
+    }
+  | { readonly kind: 'act'; readonly target: string; readonly confirm?: boolean }
+  | { readonly kind: 'wait'; readonly ms: number };
+
+export interface BatchResult {
+  readonly ok: boolean;
+  readonly completed: number;
+  readonly total: number;
+  readonly results: readonly string[];
+  readonly failedAt?: number;
+  readonly ms: number;
 }
 
 export interface TextEditResult {
@@ -226,6 +275,17 @@ const stableKeyOf = (c: Candidate) => {
   return typeof ref === 'string' && ref !== '' ? ref : undefined;
 };
 
+/** Why a key needs confirm=true, or undefined when it does not. */
+function keyRisk(chord: string): string | undefined {
+  if (pressesFocused(chord)) return 'can activate a focused risky control (e.g. Post/Submit/Delete)';
+  const { modifiers, key } = splitChord(chord);
+  if (!modifiers.some((name) => name !== 'shift') || /^(arrow)?(up|down|left|right)$|^(home|end)$/i.test(key)) return undefined;
+  // Off a Mac, ctrl does what cmd does on one.
+  const verdict = keyVerdict([...modifiers.map((name) => (name === 'ctrl' || name === 'control' || name === 'meta' ? 'cmd' : name)), key].join('+'));
+  if (verdict.kind === 'safe') return undefined;
+  return verdict.kind === 'confirm' ? `can do harm (${verdict.reason})` : 'is a shortcut this page may use to send, save or delete';
+}
+
 export class Hand {
   readonly steps: Step[] = [];
   private warned = new Set<string>();
@@ -233,6 +293,9 @@ export class Hand {
   private injectionByText = new Map<string, { p: number; costUsd: number }>();
   private outlined = new Map<string, string>();
   private outlinedAt = new Map<string, string>();
+  private outlinedNode = new Map<string, number>();
+  /** A click scrolled the page since the last outline, so an [id] may now belong to another control. */
+  private scrolledSince = false;
   private lastOutlined: Candidate[] = [];
   constructor(
     private readonly t: Transport,
@@ -297,6 +360,8 @@ export class Hand {
     const cands = await this.d.candidates();
     this.lastOutlined = cands;
     this.outlined = new Map(cands.map((c) => [c.id, describe(c)]));
+    this.outlinedNode = new Map(cands.map((c) => [c.id, c.backendNodeId]));
+    this.scrolledSince = false;
     this.outlinedAt = new Map(cands.flatMap((c) => (stableKeyOf(c) ? [[c.id, stableKeyOf(c) as string] as const] : [])));
     const lines = opts.compact
       ? compactOutline(cands, { viewport: this.d.viewport(), coordinates: opts.coordinates })
@@ -347,6 +412,16 @@ export class Hand {
     return { note: this.formatInjectionWarning(shot, r.p), cost: r.costUsd };
   }
 
+  private async aimAt(c: Candidate): Promise<Aim | undefined> {
+    const aim = await this.d.aim?.(c);
+    if (aim && ('coveredBy' in aim || aim.scrolled)) this.scrolledSince = true;
+    return aim;
+  }
+
+  private movedAway(now: Candidate): boolean {
+    return this.scrolledSince && this.outlinedNode.has(now.id) && this.outlinedNode.get(now.id) !== now.backendNodeId;
+  }
+
   private async choose(intent: string, cands: Candidate[], shot: string) {
     const named = refOf(intent);
     const byRef = named ? cands.find((c) => c.id === named) : undefined;
@@ -356,7 +431,7 @@ export class Hand {
       const stable = this.outlinedAt.get(now.id);
       return TEXT_ROLES.has(now.role) && stable !== undefined && stable === stableKeyOf(now);
     };
-    if (named && (!byRef || (this.outlined.has(named) && !sameControl(byRef))))
+    if (named && (!byRef || this.movedAway(byRef) || (this.outlined.has(named) && !sameControl(byRef))))
       throw new StaleRef(named, this.outlined.get(named), byRef ? describe(byRef) : undefined);
     if (byRef) {
       const pick = {
@@ -411,7 +486,7 @@ export class Hand {
     if (actionOpts?.idempotencyKey) {
       this.d.withNextIdempotencyKey?.(actionOpts.idempotencyKey);
     }
-    const [cands, textBefore] = await Promise.all([this.d.candidates(), this.screenText()]);
+    let [cands, textBefore] = await Promise.all([this.d.candidates(), this.screenText()]);
     const named = refOf(intent);
     const byRef = named ? cands.find((c) => c.id === named) : undefined;
     const localKnown = !named && this.opts.localMatch ? matchCandidate(intent, cands)?.candidate : undefined;
@@ -690,14 +765,31 @@ export class Hand {
       }
     }
     const actStart = performance.now();
+    const aim = chosen ? await this.aimAt(chosen) : undefined;
+    if (aim && 'coveredBy' in aim) {
+      return this.log({
+        tool: 'act',
+        args: { intent, confirm },
+        result: `FAILED: did not click ${what}, because ${aim.coveredBy} covers it. Close or move that first.${inj.note}`,
+        clicked: undefined,
+        p: pick.p,
+        risky: rk.p,
+        costUsd: cost,
+        ms: performance.now() - t0,
+        timings: { perceiveMs, decideMs },
+      });
+    }
+    const point = aim?.point ?? pick.point;
+    // Scrolling changes what is in view. Without a new look, that would pass for the click's own effect.
+    if (aim?.scrolled && this.opts.verify) [cands, textBefore] = await Promise.all([this.d.candidates(), this.screenText()]);
     const evidence = this.opts.security?.evidence;
     const inFlightId = evidence?.beginInFlight('act', this.latestStateId());
-    await this.d.show?.({ ...pick.point, label: chosen ? describe(chosen) : intent, p: pick.p });
+    await this.d.show?.({ ...point, label: chosen ? describe(chosen) : intent, p: pick.p });
     const mouseFirst = Boolean(chosen && this.pressIgnored && this.d.pointerClick);
     try {
       if (chosen && mouseFirst && this.d.pointerClick) await this.d.pointerClick(chosen);
       else if (chosen && this.d.press) await this.d.press(chosen);
-      else await this.d.click(pick.point);
+      else await this.d.click(point);
       await this.d.settle();
     } catch (error) {
       if (evidence && inFlightId) {
@@ -748,7 +840,8 @@ export class Hand {
       }
     }
     const verifyMs = this.opts.verify ? performance.now() - verifyStart : 0;
-    const summaryText = `Clicked ${what} (p=${fmt(pick.p)}).${tail}${inj.note}`;
+    const scrolledNote = aim?.scrolled ? ' Scrolled to reach it, so call outline before using another [id].' : '';
+    const summaryText = `Clicked ${what} (p=${fmt(pick.p)}).${tail}${scrolledNote}${inj.note}`;
     let settledObsId: string | undefined;
     if (evidence && inFlightId) {
       const settled = evidence.settleInFlight(inFlightId, {
@@ -1026,7 +1119,7 @@ export class Hand {
     const t0 = performance.now();
     const boxes = (await this.d.candidates()).filter((c) => c.role === 'combobox' || c.role === 'listbox');
     if (!boxes.length) return this.log({ tool: 'select', args: { value, into }, result: 'No dropdowns on screen.', costUsd: 0, ms: performance.now() - t0 });
-    const shot = await this.d.screenshot();
+    const shot = isRef(into) ? '' : await this.d.screenshot();
     let chose: Awaited<ReturnType<Hand['choose']>>;
     try {
       chose = await this.choose(isRef(into) ? into : `Choose an option in ${into}`, boxes, shot);
@@ -1055,6 +1148,333 @@ export class Hand {
       costUsd: pick.costUsd,
       ms: performance.now() - t0,
     });
+  }
+
+  async pressKey(key: string, confirm = false): Promise<string> {
+    const t0 = performance.now();
+    if (!this.d.pressKey) {
+      return this.log({ tool: 'key', args: { key }, result: 'This device does not support pressKey.', costUsd: 0, ms: performance.now() - t0 });
+    }
+    const risk = keyRisk(key);
+    if (risk && !confirm) {
+      return this.log({
+        tool: 'key',
+        args: { key },
+        result: `BLOCKED: pressing "${key}" ${risk}. Pass confirm=true or use act() on the control.`,
+        blocked: true,
+        costUsd: 0,
+        ms: performance.now() - t0,
+      });
+    }
+    try {
+      await this.d.pressKey(key);
+    } catch (error) {
+      if (!(error instanceof UnknownKeyError)) throw error;
+      return this.log({ tool: 'key', args: { key }, result: `FAILED: ${error.message}. Nothing was pressed.`, costUsd: 0, ms: performance.now() - t0 });
+    }
+    if (risk) await this.d.settle();
+    return this.log({ tool: 'key', args: { key }, result: `Pressed ${key}.`, costUsd: 0, ms: performance.now() - t0 });
+  }
+
+  async typeFocused(text: string): Promise<string> {
+    const t0 = performance.now();
+    const denied = deniedText(text);
+    if (denied) {
+      return this.log({
+        tool: 'type',
+        args: { text, into: 'focused' },
+        result: `DENIED: ${denied}. Hand never types this.`,
+        blocked: true,
+        costUsd: 0,
+        ms: performance.now() - t0,
+      });
+    }
+    if (!this.d.typeFocused) {
+      return this.log({
+        tool: 'type',
+        args: { text, into: 'focused' },
+        result: 'This device does not support focused typing.',
+        costUsd: 0,
+        ms: performance.now() - t0,
+      });
+    }
+    await this.d.typeFocused(text);
+    return this.log({ tool: 'type', args: { text, into: 'focused' }, result: `Typed into focused field.`, costUsd: 0, ms: performance.now() - t0 });
+  }
+
+  /**
+   * Glance & Batch: run a sequence of form-fill / keyboard / click steps in one burst
+   * with upfront safety checks, a single cached candidate scan across ref-targeted fields,
+   * and one settle at the end (or around layout-mutating acts).
+   */
+  /** Drag smoothly from one screen point to another (3D camera orbit, canvas pan, sliders). */
+  async drag(from: { readonly x: number; readonly y: number }, to: { readonly x: number; readonly y: number }, opts?: DragOptions): Promise<string> {
+    if (!this.d.drag) return 'FAILED (UNSUPPORTED): this device does not support coordinate drag.';
+    await this.d.drag(from, to, opts);
+    return `Dragged (${Math.round(from.x)},${Math.round(from.y)}) -> (${Math.round(to.x)},${Math.round(to.y)}).`;
+  }
+
+  /** Hold pointer down and stream continuously through multiple waypoints (3D gravity wells, freehand paths). */
+  async holdDrag(points: ReadonlyArray<{ readonly x: number; readonly y: number }>, opts?: DragOptions): Promise<string> {
+    if (!this.d.holdDrag) return 'FAILED (UNSUPPORTED): this device does not support streaming holdDrag.';
+    if (points.length < 2) return 'FAILED (INVALID): holdDrag requires at least 2 points.';
+    await this.d.holdDrag(points, opts);
+    const first = points[0]!;
+    const last = points[points.length - 1]!;
+    return `Held drag through ${points.length} waypoints (${Math.round(first.x)},${Math.round(first.y)}) -> (${Math.round(last.x)},${Math.round(last.y)}).`;
+  }
+
+  async batch(steps: readonly BatchStep[]): Promise<BatchResult> {
+    const t0 = performance.now();
+    if (!steps.length) return { ok: true, completed: 0, total: 0, results: [], ms: 0 };
+
+    // 1. Upfront safety check: never partially fill a form if a later step contains denied text.
+    for (let i = 0; i < steps.length; i++) {
+      const s = steps[i];
+      if (s?.kind === 'type') {
+        const denied = deniedText(s.text);
+        if (denied) {
+          const msg = `DENIED at step ${i}: ${denied}. Hand never types this.`;
+          this.log({ tool: 'batch', args: { steps: steps.length }, result: msg, blocked: true, costUsd: 0, ms: performance.now() - t0 });
+          return { ok: false, completed: 0, total: steps.length, results: [msg], failedAt: i, ms: performance.now() - t0 };
+        }
+      }
+    }
+
+    const results: string[] = [];
+    let cachedCandidates: Candidate[] | undefined;
+    let dirty = false;
+    let layoutMutated = false;
+
+    const getCandidates = async (): Promise<Candidate[]> => {
+      if (!cachedCandidates) cachedCandidates = await this.d.candidates();
+      return cachedCandidates;
+    };
+
+    const resolveByRef = (cands: readonly Candidate[], ref: string): Candidate | undefined => {
+      const want = ref
+        .trim()
+        .replace(/^\[|\]$/g, '')
+        .toLowerCase();
+      return cands.find((c) => c.id.toLowerCase() === want);
+    };
+
+    for (let i = 0; i < steps.length; i++) {
+      const step = steps[i];
+      if (!step) continue;
+
+      if (step.kind === 'wait') {
+        const ms = Math.max(0, Math.min(step.ms, 5000));
+        await new Promise((r) => setTimeout(r, ms));
+        results.push(`Waited ${ms}ms.`);
+        continue;
+      }
+
+      if (step.kind === 'key') {
+        const risk = keyRisk(step.key);
+        if (risk && !step.confirm) {
+          const msg = `BLOCKED at step ${i}: pressing "${step.key}" ${risk}. Pass confirm: true or use act().`;
+          results.push(msg);
+          this.log({ tool: 'batch', args: { steps: steps.length }, result: msg, blocked: true, costUsd: 0, ms: performance.now() - t0 });
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        if (!this.d.pressKey) {
+          const msg = `Step ${i} failed: device does not support pressKey.`;
+          results.push(msg);
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        try {
+          await this.d.pressKey(step.key);
+        } catch (error) {
+          if (!(error instanceof UnknownKeyError)) throw error;
+          const msg = `FAILED at step ${i}: ${error.message}. Nothing was pressed.`;
+          results.push(msg);
+          this.log({ tool: 'batch', args: { steps: steps.length }, result: msg, costUsd: 0, ms: performance.now() - t0 });
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        dirty = true;
+        results.push(`Pressed ${step.key}.`);
+        continue;
+      }
+
+      if (step.kind === 'type') {
+        if (!step.into) {
+          if (!this.d.typeFocused) {
+            const msg = `Step ${i} failed: device does not support focused typing without target.`;
+            results.push(msg);
+            return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+          }
+          await this.d.typeFocused(step.text);
+          dirty = true;
+          results.push(`Typed into focused field.`);
+          continue;
+        }
+        if (isRef(step.into)) {
+          if (layoutMutated) {
+            const msg = `STALE_REF at step ${i}: ref ${step.into} cannot be reused after a layout-changing act; re-outline first.`;
+            results.push(msg);
+            return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+          }
+          const cands = await getCandidates();
+          const chosen = resolveByRef(cands, step.into);
+          if (!chosen) {
+            const msg = `Step ${i} failed: ref ${step.into} not found on screen.`;
+            results.push(msg);
+            return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+          }
+          await this.d.typeInto(chosen, step.text);
+          dirty = true;
+          results.push(`Typed into ${describe(chosen)}.`);
+          continue;
+        }
+        const out = await this.type(step.text, step.into);
+        results.push(out);
+        if (/^(?:DENIED|UNSURE|BLOCKED|No text fields|STALE[_ ]REF|ERROR)/i.test(out)) {
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        cachedCandidates = undefined;
+        dirty = false;
+        continue;
+      }
+
+      if (step.kind === 'select') {
+        if (isRef(step.into)) {
+          if (layoutMutated) {
+            const msg = `STALE_REF at step ${i}: dropdown ref ${step.into} cannot be reused after a layout-changing act; re-outline first.`;
+            results.push(msg);
+            return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+          }
+          const cands = await getCandidates();
+          const chosen = resolveByRef(cands, step.into);
+          if (!chosen) {
+            const msg = `Step ${i} failed: dropdown ref ${step.into} not found on screen.`;
+            results.push(msg);
+            return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+          }
+          const ok = await this.d.setValue(chosen, step.value);
+          if (!ok) {
+            const msg = `Step ${i} failed: could not set ${describe(chosen)} to "${step.value}".`;
+            results.push(msg);
+            return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+          }
+          dirty = true;
+          results.push(`Set ${describe(chosen)} to "${step.value}".`);
+          continue;
+        }
+        const out = await this.select(step.value, step.into);
+        results.push(out);
+        if (/^(?:UNSURE|Could not set|No dropdowns|STALE[_ ]REF|ERROR)/i.test(out)) {
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        cachedCandidates = undefined;
+        dirty = false;
+        continue;
+      }
+
+      if (step.kind === 'hold_drag') {
+        if (!this.d.holdDrag) {
+          results.push('FAILED (UNSUPPORTED): device does not support holdDrag.');
+          return { ok: false, completed: i, total: steps.length, failedAt: i, results, ms: Math.round(performance.now() - t0) };
+        }
+        await this.d.holdDrag(step.points, {
+          steps: step.steps,
+          durationMs: step.durationMs,
+          button: step.button,
+          modifiers: step.modifiers,
+        });
+        cachedCandidates = undefined;
+        dirty = true;
+        results.push(`Held drag through ${step.points.length} waypoints.`);
+        continue;
+      }
+
+      if (step.kind === 'drag') {
+        if (!this.d.drag) {
+          results.push('FAILED (UNSUPPORTED): device does not support drag.');
+          return { ok: false, completed: i, total: steps.length, failedAt: i, results, ms: Math.round(performance.now() - t0) };
+        }
+        await this.d.drag(step.from, step.to, {
+          steps: step.steps,
+          durationMs: step.durationMs,
+          button: step.button,
+          modifiers: step.modifiers,
+        });
+        cachedCandidates = undefined;
+        dirty = true;
+        results.push(`Dragged (${Math.round(step.from.x)},${Math.round(step.from.y)}) -> (${Math.round(step.to.x)},${Math.round(step.to.y)}).`);
+        continue;
+      }
+
+      if (step.kind === 'click') {
+        const targetIsRef = isRef(step.target);
+        if (targetIsRef && layoutMutated) {
+          const msg = `STALE_REF at step ${i}: click ref ${step.target} cannot be reused after a layout-changing act; re-outline first.`;
+          results.push(msg);
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        const cands = await getCandidates();
+        const chosen = targetIsRef
+          ? resolveByRef(cands, step.target)
+          : (cands.find((c) => c.name.trim() === step.target.trim()) ?? matchCandidate(step.target, cands)?.candidate);
+        if (chosen && targetIsRef && this.movedAway(chosen)) {
+          const msg = `STALE_REF at step ${i}: the page scrolled and ${step.target} is now another control; re-outline first.`;
+          results.push(msg);
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        if (!chosen) {
+          const msg = `Step ${i} failed: click target "${step.target}" not found on screen.`;
+          results.push(msg);
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        const risk = localRisk(describe(chosen));
+        if (risk >= this.opts.riskTau && !step.confirm) {
+          const msg = `BLOCKED at step ${i}: ${describe(chosen)} looks risky (p=${fmt(risk)}). Pass confirm: true.`;
+          results.push(msg);
+          this.log({ tool: 'batch', args: { steps: steps.length }, result: msg, blocked: true, costUsd: 0, ms: performance.now() - t0 });
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        const aim = await this.aimAt(chosen);
+        if (aim && 'coveredBy' in aim) {
+          const msg = `FAILED at step ${i}: did not click ${describe(chosen)}, because ${aim.coveredBy} covers it. Close or move that first.`;
+          results.push(msg);
+          this.log({ tool: 'batch', args: { steps: steps.length }, result: msg, costUsd: 0, ms: performance.now() - t0 });
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+        await this.d.click(aim?.point ?? center(chosen));
+        if (step.relayout) {
+          cachedCandidates = undefined;
+          layoutMutated = true;
+        }
+        dirty = true;
+        results.push(`Clicked ${describe(chosen)}.`);
+        continue;
+      }
+
+      if (step.kind === 'act') {
+        if (dirty) {
+          await this.d.settle();
+          dirty = false;
+        }
+        const out = await this.act(step.target, Boolean(step.confirm));
+        results.push(out);
+        cachedCandidates = undefined;
+        layoutMutated = true;
+        if (/^(?:BLOCKED|DENIED|UNSURE|STOP|FAILED|STALE[_ ]REF|ERROR)/i.test(out)) {
+          return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+        }
+      }
+    }
+
+    if (dirty) await this.d.settle();
+    const ms = performance.now() - t0;
+    this.log({
+      tool: 'batch',
+      args: { steps: steps.length },
+      result: `Ran ${steps.length}/${steps.length} batch steps in ${Math.round(ms)}ms.`,
+      costUsd: 0,
+      ms,
+    });
+    return { ok: true, completed: steps.length, total: steps.length, results, ms };
   }
 
   async look(question: string): Promise<string> {

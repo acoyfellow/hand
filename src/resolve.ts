@@ -82,11 +82,24 @@ const STOP_WORDS = new Set([
   'type',
   'into',
   'choose',
+  'go',
+  'check',
+  'my',
+  'me',
+  'show',
 ]);
+
+const SYNONYMS: Record<string, string> = {
+  email: 'mail',
+  preference: 'setting',
+};
 
 export function tokenize(text: string): string[] {
   const matches = text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
-  return matches.map((word) => (word.length > 3 && word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word));
+  return matches.map((word) => {
+    const stem = word.length > 3 && word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word;
+    return SYNONYMS[stem] ?? stem;
+  });
 }
 
 export interface LocalMatch {

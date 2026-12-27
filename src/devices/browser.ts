@@ -1,10 +1,14 @@
 import { readFileSync } from 'node:fs';
-import type { Device } from '../hand.ts';
+import type { Device, DragOptions } from '../hand.ts';
 import { type Box, type Candidate, center } from '../perceive.ts';
 import { candidateFingerprint, waitUntilSettled } from '../settle.ts';
+import { browserAim } from './aim.ts';
+import { parseKey, UnknownKeyError } from './keys.ts';
 
 export interface Cdp {
   send(method: string, params?: Record<string, unknown>): Promise<any>;
+  /** With events, hand waits for the requests an action starts before it reports what changed. */
+  on?(event: string, listener: (params: any) => void): unknown;
 }
 
 export interface BrowserDeviceOptions {
@@ -93,6 +97,18 @@ const FOCUS_AND_SELECT = `function(){
 
 const READ_VALUE = `function(){ return this.isContentEditable ? this.innerText : String(this.value ?? ''); }`;
 
+// A month, day or hour inside Chrome's own date and time fields. It is not a text box: it takes key presses, and has no value of its own.
+const DATE_PART = `function(){
+  const host = this.getRootNode().host;
+  if (!host || host.localName !== 'input' || host.shadowRoot || this.getAttribute('role') !== 'spinbutton') return null;
+  return { shows: this.innerText.trim(), now: this.getAttribute('aria-valuenow'), max: this.getAttribute('aria-valuemax') };
+}`;
+interface DatePart {
+  readonly shows: string;
+  readonly now: string | null;
+  readonly max: string | null;
+}
+
 const MARKS = `(boxes) => {
   const root = document.createElement('div');
   root.id = '__do_overlay';
@@ -157,16 +173,71 @@ const insideDialog = (cdp: Cdp, backendNodeId: number) =>
     () => false,
   );
 
-const CLICKABLE_SCAN = `(() => {
-  const native = 'a[href],button,input,select,textarea,[role],[contenteditable=""],[contenteditable=true]';
-  return [...document.querySelectorAll('body *')].filter((el) => {
-    if (el.closest(native)) return false;
-    const style = getComputedStyle(el);
-    if (style.visibility === 'hidden' || style.display === 'none') return false;
-    if (!(typeof el.onclick === 'function' || el.hasAttribute('onclick') || style.cursor === 'pointer')) return false;
-    const r = el.getBoundingClientRect();
-    return r.width >= 4 && r.height >= 4;
-  });
+const NEAR_VIEW = `const nearView = (r) => r.bottom >= -32 && r.right >= -32 && r.top <= innerHeight + 32 && r.left <= innerWidth + 32;`;
+
+const PAGE_SCAN = `(() => {
+  ${NEAR_VIEW}
+  const clickEvents = ${JSON.stringify([...CLICK_EVENTS])};
+  const control = 'a,button,input,select,textarea,option,summary,[role],[tabindex],[contenteditable]';
+  const builtIn = 'video[controls],audio[controls],input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=week]';
+  const native = 'a[href],button,input,select,textarea,[role]';
+  const editable = '[contenteditable=""],[contenteditable=true]';
+  // Chrome's own helper, not a page function of the same name.
+  const listenersOf = typeof getEventListeners === 'function' && Function.prototype.toString.call(getEventListeners) === 'function getEventListeners() { [native code] }' ? getEventListeners : undefined;
+  const found = [];
+  found.clickable = [];
+  found.listening = [];
+  found.unchecked = [];
+  found.builtIn = [];
+  found.size = 0;
+  found.modal = [...document.querySelectorAll('[role=dialog]')].some((el) => { const st = getComputedStyle(el); const r = el.getBoundingClientRect(); return st.display !== 'none' && st.visibility !== 'hidden' && r.width > 0 && r.height > 0; });
+  const looksClickable = (el, r, style) => {
+    if (r.width < 4 || r.height < 4 || style.visibility === 'hidden' || style.display === 'none') return false;
+    return (style.cursor === 'pointer' || typeof el.onclick === 'function' || el.hasAttribute('onclick')) && !el.closest(editable);
+  };
+  const canBeSeen = (el, r, style) => {
+    if (style.visibility !== 'visible') return false;
+    if (r.width >= 2 && r.height >= 2) return true;
+    const pieces = el.getClientRects().length;
+    return pieces > 1 || (pieces === 1 && el instanceof SVGElement);
+  };
+  const checkClickable = (el, r, style) => {
+    if ((r.width < 4 && !(el instanceof SVGElement)) || !document.body?.contains(el) || el === document.body || el.closest(native)) return;
+    if (looksClickable(el, r, style)) found.clickable.push(el);
+    else if (!listenersOf) found.unchecked.push(el);
+    else if (Object.keys(listenersOf(el)).some((type) => clickEvents.includes(type))) found.listening.push(el);
+  };
+  found.wholeTree = document.designMode === 'on';
+  const measure = (root) => {
+    found.size += root.querySelectorAll('*').length;
+    const text = document.createTreeWalker(root, 4 | 8 | 128);
+    while (text.nextNode()) if (text.currentNode.data.includes('<')) found.size++;
+  };
+  const measureFrame = (root) => {
+    measure(root);
+    for (const el of root.querySelectorAll('*')) {
+      if (el.shadowRoot) measureFrame(el.shadowRoot);
+      if (el.contentDocument) measureFrame(el.contentDocument);
+    }
+  };
+  const visit = (root) => {
+    measure(root);
+    for (const el of root.querySelectorAll('*')) {
+      if (el.contentDocument) measureFrame(el.contentDocument);
+      const custom = el.localName.includes('-');
+      if (el.shadowRoot) visit(el.shadowRoot);
+      const r = el.getBoundingClientRect();
+      if (!nearView(r)) { if (el.localName === 'area') found.wholeTree = true; continue; }
+      const style = getComputedStyle(el);
+      if (root === document) checkClickable(el, r, style);
+      if (el.matches(builtIn)) found.builtIn.push(el);
+      if (el.localName === 'area') found.wholeTree = true;
+      if ((custom || el.matches(control)) && canBeSeen(el, r, style)) found.push(el);
+      if (style.overflow !== 'visible' && (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight) && !/^(none|normal)?$/.test(getComputedStyle(el, '::scroll-button(right)').content + getComputedStyle(el, '::scroll-marker-group').content.replace(/none|normal/g, ''))) found.wholeTree = true;
+    }
+  };
+  visit(document);
+  return found;
 })()`;
 
 const NEAR_LABEL = `function(){
@@ -191,6 +262,16 @@ const SHAPE_NAME = `function(){
   return [label, shape, fill && fill !== 'none' ? fill : ''].filter(Boolean).join(' ') || this.tagName.toLowerCase();
 }`;
 
+const MEASURE = `function(...extras){
+  // Strokes and content split over lines or columns have a box only Chrome can give.
+  const box = (el) => { if (el instanceof SVGElement || el.getClientRects().length > 1) return null; const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+  return {
+    attached: [...this, ...extras].every((el) => el.isConnected),
+    controls: [...this].map(box),
+    extras: extras.map((el) => ({ name: (${SHAPE_NAME}).call(el), box: box(el) })),
+  };
+}`;
+
 const PIPELINE = 64;
 
 async function pipelined<T, R>(items: readonly T[], fn: (item: T) => Promise<R>): Promise<R[]> {
@@ -199,78 +280,206 @@ async function pipelined<T, R>(items: readonly T[], fn: (item: T) => Promise<R>)
   return out;
 }
 
-const elementObjects = async (cdp: Cdp, arrayId: string): Promise<string[]> => {
-  const { result } = await cdp.send('Runtime.getProperties', { objectId: arrayId, ownProperties: true });
-  return (result as { name: string; value?: { objectId?: string } }[])
-    .filter((property) => /^\d+$/.test(property.name) && property.value?.objectId)
-    .map((property) => property.value?.objectId as string);
-};
+interface RemoteProperty {
+  readonly name: string;
+  readonly value?: { readonly value?: unknown; readonly objectId?: string };
+}
+
+const propertiesOf = async (cdp: Cdp, objectId: string): Promise<RemoteProperty[]> =>
+  (await cdp.send('Runtime.getProperties', { objectId, ownProperties: true })).result;
+
+const elementsIn = (properties: RemoteProperty[]): string[] =>
+  properties.filter((property) => /^\d+$/.test(property.name) && property.value?.objectId).map((property) => property.value?.objectId as string);
 
 const backendIdOf = async (cdp: Cdp, objectId: string): Promise<number | undefined> => {
   const { node } = await cdp.send('DOM.describeNode', { objectId });
   return node?.backendNodeId || undefined;
 };
 
-async function clickableNodes(cdp: Cdp): Promise<number[]> {
-  const listed = await cdp.send('Runtime.evaluate', { expression: CLICKABLE_SCAN, returnByValue: false });
-  const arrayId = listed.result?.objectId;
-  if (!arrayId) return [];
-  const ids = await pipelined(await elementObjects(cdp, arrayId), (objectId) => backendIdOf(cdp, objectId));
-  return ids.filter((id): id is number => id !== undefined);
+async function hasClickListener(cdp: Cdp, objectId: string): Promise<boolean> {
+  const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId, depth: 0 });
+  return (listeners as { type: string }[]).some((listener) => CLICK_EVENTS.has(listener.type));
 }
 
-async function listenerNodes(cdp: Cdp): Promise<number[]> {
-  const queue = await cdp.send('Runtime.evaluate', {
-    expression: `[...document.querySelectorAll('body *')].filter((el) => !el.closest('a[href],button,input,select,textarea,[role]') && el.getBoundingClientRect().width >= 4)`,
-    returnByValue: false,
+interface AxNode {
+  readonly ignored?: boolean;
+  readonly backendDOMNodeId?: number;
+  readonly role?: { readonly value?: string };
+  readonly name?: { readonly value?: unknown };
+}
+
+// This search also walks closed shadow roots, which page scripts cannot see. A count that differs from PAGE_SCAN's means the scan missed something.
+async function nodeCount(cdp: Cdp): Promise<number> {
+  const { searchId, resultCount } = await cdp.send('DOM.performSearch', { query: '<' });
+  await cdp.send('DOM.discardSearchResults', { searchId });
+  return resultCount;
+}
+
+interface PageScan {
+  readonly arrayId?: string;
+  /** Undefined when the scan cannot be trusted to have seen every control. */
+  readonly controls?: string[];
+  readonly extras: string[];
+  /** Video players and date inputs, whose buttons and fields are drawn by Chrome. */
+  readonly builtIn: string[];
+  readonly inner: number[];
+  readonly modal: boolean;
+}
+
+interface DomNode {
+  readonly backendNodeId: number;
+  readonly localName?: string;
+  readonly attributes?: readonly string[];
+  readonly children?: readonly DomNode[];
+  readonly shadowRoots?: readonly DomNode[];
+}
+
+const INNER_TAGS = new Set(['a', 'button', 'input', 'select', 'textarea']);
+
+const innerControls = (node: DomNode): number[] =>
+  [...(node.shadowRoots ?? []), ...(node.children ?? [])].flatMap((child) => [
+    ...(INNER_TAGS.has(child.localName ?? '') || child.attributes?.some((name, i) => i % 2 === 0 && (name === 'role' || name === 'tabindex'))
+      ? [child.backendNodeId]
+      : []),
+    ...innerControls(child),
+  ]);
+
+const innerOf = async (cdp: Cdp, builtIn: string[]): Promise<number[]> =>
+  (await pipelined(builtIn, async (objectId) => innerControls((await cdp.send('DOM.describeNode', { objectId, depth: -1, pierce: true })).node))).flat();
+
+async function scanPage(cdp: Cdp): Promise<PageScan> {
+  const searched = nodeCount(cdp).catch(() => -1);
+  const listed = await cdp.send('Runtime.evaluate', { expression: PAGE_SCAN, returnByValue: false, includeCommandLineAPI: true });
+  const arrayId = listed.result?.objectId as string | undefined;
+  if (!arrayId) return { extras: [], builtIn: [], inner: [], modal: false };
+  const properties = await propertiesOf(cdp, arrayId);
+  const named = (name: string) => properties.find((property) => property.name === name)?.value;
+  const list = async (name: string) => {
+    const objectId = named(name)?.objectId;
+    return objectId ? elementsIn(await propertiesOf(cdp, objectId)) : [];
+  };
+  const [clickable, listening, unchecked, builtIn, count] = await Promise.all([
+    list('clickable'),
+    list('listening'),
+    list('unchecked'),
+    list('builtIn'),
+    searched,
+  ]);
+  const checked = await pipelined(unchecked, async (objectId) => ((await hasClickListener(cdp, objectId)) ? objectId : undefined));
+  const complete = named('wholeTree')?.value === false && named('size')?.value === count;
+  return {
+    arrayId,
+    controls: complete ? elementsIn(properties) : undefined,
+    extras: [...clickable, ...listening, ...checked.filter((objectId) => objectId !== undefined)],
+    builtIn,
+    inner: await innerOf(cdp, builtIn),
+    modal: named('modal')?.value === true,
+  };
+}
+
+interface Measured {
+  readonly attached: boolean;
+  /** A null box has to be asked for with boxOf. */
+  readonly controls: (Box | null)[];
+  readonly extras: { readonly name: string; readonly box: Box | null }[];
+}
+
+const NOTHING_MEASURED: Measured = { attached: true, controls: [], extras: [] };
+
+async function measure(cdp: Cdp, { arrayId, extras }: PageScan): Promise<Measured> {
+  if (!arrayId) return NOTHING_MEASURED;
+  const { result } = await cdp.send('Runtime.callFunctionOn', {
+    objectId: arrayId,
+    functionDeclaration: MEASURE,
+    arguments: extras.map((objectId) => ({ objectId })),
+    returnByValue: true,
   });
-  if (!queue.result?.objectId) return [];
-  const ids = await pipelined(await elementObjects(cdp, queue.result.objectId), async (objectId) => {
-    const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId, depth: 0 });
-    if (!(listeners as { type: string }[]).some((listener) => CLICK_EVENTS.has(listener.type))) return undefined;
-    return backendIdOf(cdp, objectId);
-  });
-  return ids.filter((id): id is number => id !== undefined);
+  return result.value;
 }
 
 const inView = (box: Box, viewport: { width: number; height: number }) =>
   box.w >= 2 && box.h >= 2 && box.x + box.w >= 0 && box.y + box.h >= 0 && box.x <= viewport.width && box.y <= viewport.height;
 
+const isGone = (cdp: Cdp, backendNodeId: number) =>
+  callOn(cdp, backendNodeId, 'function(){ return this.isConnected; }').then(
+    (connected) => connected === false,
+    () => true,
+  );
+
+const MAX_READS = 3;
+
 export async function browserCandidates(cdp: Cdp, viewport: { width: number; height: number }): Promise<Candidate[]> {
-  await cdp.send('DOM.getDocument', { depth: -1 });
-  const [{ nodes }, dialog] = await Promise.all([cdp.send('Accessibility.getFullAXTree'), evaluate(cdp, '!!document.querySelector("[role=dialog]")')]);
-  const modal = dialog === true;
+  for (let read = 1; ; read++) {
+    const { candidates, unplaced, lost } = await readCandidates(cdp, viewport, read === MAX_READS);
+    if (read === MAX_READS) return candidates;
+    if (lost) continue;
+    if (!unplaced.length) return candidates;
+    const gone = await pipelined(unplaced, (backendNodeId) => isGone(cdp, backendNodeId));
+    if (!gone.includes(true)) return candidates;
+  }
+}
+
+interface PageRead {
+  readonly candidates: Candidate[];
+  readonly unplaced: number[];
+  readonly lost: boolean;
+}
+
+async function readCandidates(cdp: Cdp, viewport: { width: number; height: number }, wholeTree: boolean): Promise<PageRead> {
+  const unplaced: number[] = [];
+  const [, scan] = await Promise.all([cdp.send('DOM.getDocument', { depth: 0 }), scanPage(cdp)]);
+  const controls = wholeTree ? undefined : scan.controls;
+  const axNode = async (target: { objectId: string } | { backendNodeId: number }) =>
+    (await cdp.send('Accessibility.getPartialAXTree', { ...target, fetchRelatives: false })).nodes[0] as AxNode | undefined;
+  const readScanned = async () => {
+    const [nodes, extraIds] = await Promise.all([
+      controls
+        ? pipelined([...controls.map((objectId) => ({ objectId })), ...scan.inner.map((backendNodeId) => ({ backendNodeId }))], axNode)
+        : cdp.send('Accessibility.getFullAXTree').then((tree) => tree.nodes as AxNode[]),
+      pipelined(scan.extras, (objectId) => backendIdOf(cdp, objectId)),
+    ]);
+    const [measured, inner] = await Promise.all([measure(cdp, scan), innerOf(cdp, scan.builtIn)]);
+    return { nodes, extraIds, measured, redrawn: inner.join() !== scan.inner.join() };
+  };
+  const readTree = async () => ({
+    nodes: (await cdp.send('Accessibility.getFullAXTree')).nodes as AxNode[],
+    extraIds: [],
+    measured: NOTHING_MEASURED,
+    redrawn: false,
+  });
+  const read = await readScanned().catch(() => (wholeTree ? readTree() : undefined));
+  // Chrome describes a removed element as ignored instead of failing, so the page is asked whether all of them are still there.
+  if (!read || ((!read.measured.attached || read.redrawn) && !wholeTree)) return { candidates: [], unplaced, lost: true };
+  const { nodes, extraIds, measured } = read;
   const found: Candidate[] = [];
   const seen = new Set<number>();
-  const axNodes = (nodes as { ignored?: boolean; backendDOMNodeId?: number; role?: { value?: string }; name?: { value?: unknown } }[]).filter(
-    (node) => !node.ignored && node.backendDOMNodeId && INTERACTIVE.has(node.role?.value as string),
-  );
-  const axRows = await pipelined(axNodes, async (node) => {
-    const backendNodeId = node.backendDOMNodeId as number;
-    const role = node.role?.value as string;
-    const box = await boxOf(cdp, backendNodeId);
+  const axNodes = nodes
+    .map((node, i) => ({ node, box: controls ? measured.controls[i] : undefined }))
+    .filter(({ node }) => node && !node.ignored && node.backendDOMNodeId && INTERACTIVE.has(node.role?.value as string));
+  const axRows = await pipelined(axNodes, async ({ node, box: known }) => {
+    const backendNodeId = node?.backendDOMNodeId as number;
+    const role = node?.role?.value as string;
+    const box = known ?? (await boxOf(cdp, backendNodeId));
+    if (!box) unplaced.push(backendNodeId);
     if (!box || !inView(box, viewport)) return undefined;
-    let name = String(node.name?.value ?? '')
+    let name = String(node?.name?.value ?? '')
       .trim()
       .slice(0, 80);
     if (!name && (role === 'textbox' || role === 'searchbox' || role === 'combobox' || role === 'spinbutton'))
       name = String(await callOn(cdp, backendNodeId, NEAR_LABEL).catch(() => '')).slice(0, 80);
     return { id: '', role, name, backendNodeId, ...box } as Candidate;
   });
-  for (const row of axRows) {
-    if (!row || seen.has(row.backendNodeId)) continue;
-    seen.add(row.backendNodeId);
-    found.push(row);
-  }
-  const [clickable, listened] = await Promise.all([clickableNodes(cdp).catch(() => []), listenerNodes(cdp).catch(() => [])]);
-  const extra = [...new Set([...clickable, ...listened])].filter((backendNodeId) => !seen.has(backendNodeId));
-  const extraRows = await pipelined(extra, async (backendNodeId) => {
-    const box = await boxOf(cdp, backendNodeId);
-    if (!box || !inView(box, viewport)) return undefined;
-    const name = String(await callOn(cdp, backendNodeId, SHAPE_NAME).catch(() => '')).slice(0, 80);
-    return { id: '', role: 'clickable', name, backendNodeId, ...box } as Candidate;
-  });
-  for (const row of extraRows) {
+  const extraRows = await pipelined(
+    measured.extras.map((extra, i) => ({ ...extra, backendNodeId: extraIds[i] })),
+    async ({ name, box: known, backendNodeId }) => {
+      if (!backendNodeId) return undefined;
+      const box = known ?? (await boxOf(cdp, backendNodeId));
+      if (!box) unplaced.push(backendNodeId);
+      if (!box || !inView(box, viewport) || box.w < 4) return undefined;
+      return { id: '', role: 'clickable', name: name.slice(0, 80), backendNodeId, ...box } as Candidate;
+    },
+  );
+  for (const row of [...axRows, ...extraRows]) {
     if (!row || seen.has(row.backendNodeId)) continue;
     seen.add(row.backendNodeId);
     found.push(row);
@@ -289,9 +498,11 @@ export async function browserCandidates(cdp: Cdp, viewport: { width: number; hei
           other !== c && other.role !== 'clickable' && other.x <= c.x && other.y <= c.y && other.x + other.w >= c.x + c.w && other.y + other.h >= c.y + c.h,
       ));
   const kept = found.filter((c) => !insideOther(c));
-  const visible = modal ? (await Promise.all(kept.map(async (c) => ((await insideDialog(cdp, c.backendNodeId)) ? c : null)))).filter((c) => c !== null) : kept;
+  const visible = scan.modal
+    ? (await Promise.all(kept.map(async (c) => ((await insideDialog(cdp, c.backendNodeId)) ? c : null)))).filter((c) => c !== null)
+    : kept;
   visible.sort((a, b) => a.y - b.y || a.x - b.x);
-  return visible.map((c, i) => ({ ...c, id: `e${i + 1}` }));
+  return { candidates: visible.map((c, i) => ({ ...c, id: `e${i + 1}` })), unplaced, lost: false };
 }
 
 export async function browserScreenshot(cdp: Cdp, clip?: Box, quality = 80): Promise<string> {
@@ -322,9 +533,78 @@ export async function browserClick(cdp: Cdp, point: { x: number; y: number }): P
   await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...base });
 }
 
+export async function browserDrag(cdp: Cdp, from: { x: number; y: number }, to: { x: number; y: number }, opts: DragOptions = {}): Promise<void> {
+  const button = opts.button ?? 'left';
+  const buttons = button === 'right' ? 2 : button === 'middle' ? 4 : 1;
+  const modifiers = opts.modifiers ?? 0;
+  const steps = Math.max(2, Math.min(60, Math.round(opts.steps ?? 10)));
+  const stepDelay = opts.durationMs && opts.durationMs > 0 ? Math.max(1, Math.round(opts.durationMs / steps)) : 12;
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: from.x, y: from.y, modifiers });
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: from.x, y: from.y, button, buttons, clickCount: 1, modifiers });
+  for (let i = 1; i <= steps; i++) {
+    const x = from.x + ((to.x - from.x) * i) / steps;
+    const y = from.y + ((to.y - from.y) * i) / steps;
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button, buttons, modifiers });
+    await wait(stepDelay);
+  }
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: to.x, y: to.y, button, buttons: 0, clickCount: 1, modifiers });
+}
+
+export async function browserHoldDrag(cdp: Cdp, points: ReadonlyArray<{ readonly x: number; readonly y: number }>, opts: DragOptions = {}): Promise<void> {
+  if (points.length < 2) return;
+  const button = opts.button ?? 'left';
+  const buttons = button === 'right' ? 2 : button === 'middle' ? 4 : 1;
+  const modifiers = opts.modifiers ?? 0;
+  const segSteps = Math.max(2, Math.min(30, Math.round(opts.steps ?? 6)));
+  const totalSteps = segSteps * (points.length - 1);
+  const stepDelay = opts.durationMs && opts.durationMs > 0 ? Math.max(1, Math.round(opts.durationMs / totalSteps)) : 10;
+  const start = points[0]!;
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: start.x, y: start.y, modifiers });
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: start.x, y: start.y, button, buttons, clickCount: 1, modifiers });
+  for (let p = 0; p < points.length - 1; p++) {
+    const a = points[p]!;
+    const b = points[p + 1]!;
+    for (let i = 1; i <= segSteps; i++) {
+      const x = a.x + ((b.x - a.x) * i) / segSteps;
+      const y = a.y + ((b.y - a.y) * i) / segSteps;
+      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button, buttons, modifiers });
+      await wait(stepDelay);
+    }
+  }
+  const end = points[points.length - 1]!;
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: end.x, y: end.y, button, buttons: 0, clickCount: 1, modifiers });
+}
+
+async function typeDatePart(cdp: Cdp, c: Candidate, text: string, part: DatePart): Promise<void> {
+  const typed = text.trim();
+  const digits = /^\d+$/.test(typed);
+  // More than this part holds would run on into the next one.
+  if (digits ? Number(typed) > Number(part.max ?? Number.POSITIVE_INFINITY) : !/^\p{L}+$/u.test(typed))
+    throw new Error(`${c.role} "${c.name}" is one part of a date or time field. Type only that part, not "${text.slice(0, 40)}"`);
+  const aim = await browserAim(cdp, c);
+  if (aim && 'coveredBy' in aim) throw new Error(`${c.role} "${c.name}" is covered by ${aim.coveredBy}`);
+  await browserClick(cdp, aim?.point ?? center(c));
+  // A leading 0 would pass through a different date on the way, which the page also hears about.
+  for (const key of digits ? String(Number(typed)) : typed) await browserPressKey(cdp, key);
+  const after = (await callOn(cdp, c.backendNodeId, DATE_PART)) as DatePart | null;
+  if (!after) {
+    const value = await evaluate(cdp, "String(document.activeElement?.value ?? '')");
+    throw new Error(`typed into ${c.role} "${c.name}", then the page redrew the field, which now reads "${value}". If a calendar opened, pick the date there`);
+  }
+  const took = digits ? Number(after.now) === Number(typed) : after.shows.toLowerCase().startsWith(typed.toLowerCase());
+  if (!took) throw new Error(`typed into ${c.role} "${c.name}" but the field reads "${after.shows}"`);
+}
+
 export async function browserType(cdp: Cdp, c: Candidate, text: string): Promise<void> {
+  if (c.role === 'spinbutton') {
+    const part = (await callOn(cdp, c.backendNodeId, DATE_PART)) as DatePart | null | undefined;
+    if (part) return typeDatePart(cdp, c, text, part);
+  }
   const focused = await callOn(cdp, c.backendNodeId, FOCUS_AND_SELECT);
-  if (focused !== true) await browserClick(cdp, center(c));
+  if (focused !== true) {
+    const aim = await browserAim(cdp, c);
+    await browserClick(cdp, aim && 'point' in aim ? aim.point : center(c));
+  }
   await cdp.send('Input.insertText', { text });
   if (String(await callOn(cdp, c.backendNodeId, READ_VALUE)).includes(text)) return;
   await browserSetValue(cdp, c, text);
@@ -336,12 +616,107 @@ export async function browserSetValue(cdp: Cdp, c: Candidate, value: string): Pr
   return (await callOn(cdp, c.backendNodeId, SET_VALUE, [value])) === true;
 }
 
+export async function browserPressKey(cdp: Cdp, chord: string): Promise<void> {
+  const press = parseKey(chord);
+  if (!press) throw new UnknownKeyError(chord);
+  const { key, code, keyCode, modifiers, text, commands } = press;
+  const base = { key, code, windowsVirtualKeyCode: keyCode, nativeVirtualKeyCode: keyCode, ...(modifiers ? { modifiers } : {}) };
+  // Without its text, Chrome sends no keypress: Enter then submits no form and letters type nothing.
+  await cdp.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...(text ? { text } : {}), ...(commands ? { commands } : {}), ...base });
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
+}
+
+export async function browserTypeFocused(cdp: Cdp, text: string): Promise<void> {
+  await evaluate(
+    cdp,
+    `(() => {
+      const el = document.activeElement;
+      if (!el) return false;
+      if ('select' in el && typeof el.select === 'function') { el.select(); return true; }
+      if (el.isContentEditable) {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+        return true;
+      }
+      return false;
+    })()`,
+  );
+  await cdp.send('Input.insertText', { text });
+}
+
+const WAITED_FOR = new Set(['Document', 'Fetch', 'XHR', 'Script']);
+// Older than this, a request is taken for a long poll or a stream.
+const LONG_REQUEST_MS = 1500;
+// Search boxes wait for a pause in typing before they ask for suggestions.
+const SEARCH_PAUSE_MS = 300;
+interface OpenRequest {
+  readonly since: number;
+  readonly frame?: string;
+  readonly document?: string;
+}
+interface Requests {
+  readonly open: Map<string, OpenRequest>;
+  answeredAt: number;
+}
+const trackers = new WeakMap<Cdp, Promise<Requests>>();
+
+/** The page's unanswered requests, by request id. */
+function trackRequests(cdp: Cdp): Promise<Requests> {
+  const known = trackers.get(cdp);
+  if (known) return known;
+  const track = async () => {
+    const open = new Map<string, OpenRequest>();
+    const requests: Requests = { open, answeredAt: 0 };
+    if (!cdp.on) return requests;
+    const ended = (e: { requestId: string }) => {
+      if (open.delete(e.requestId)) requests.answeredAt = performance.now();
+    };
+    cdp.on('Network.requestWillBeSent', (e) => {
+      if (WAITED_FOR.has(e.type)) open.set(e.requestId, { since: performance.now(), frame: e.frameId, document: e.loaderId });
+    });
+    cdp.on('Network.loadingFinished', ended);
+    cdp.on('Network.loadingFailed', ended);
+    // A new document answers for the old one: nothing the old page asked for can change the screen now.
+    cdp.on('Network.responseReceived', (e) => {
+      if (e.type !== 'Document') return;
+      for (const [id, request] of open) if (request.frame === e.frameId && request.document !== e.loaderId) open.delete(id);
+    });
+    await cdp.send('Network.enable');
+    return requests;
+  };
+  const tracker = track();
+  trackers.set(cdp, tracker);
+  return tracker;
+}
+
 export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): Promise<Device> {
   await enableBrowser(cdp);
   let viewport = await viewportOf(cdp);
   const settleMs = opts.settleMs ?? 150;
   const adaptive = opts.adaptiveSettle ?? opts.settleMs === undefined;
   let lastSeen: string | undefined;
+  const requests: Requests = adaptive ? await trackRequests(cdp) : { open: new Map(), answeredAt: 0 };
+  const { open } = requests;
+  let acted = false;
+  /** When a search box was last typed into, if that was the last action. */
+  let searchedAt: number | undefined;
+  /** Requests already open before the first action since the last settle are not that action's. */
+  const acting =
+    <A extends unknown[], R>(action: (...args: A) => R) =>
+    (...args: A): R => {
+      if (!acted) open.clear();
+      acted = true;
+      searchedAt = undefined;
+      return action(...args);
+    };
+  const busy = () => {
+    const now = performance.now();
+    if (searchedAt !== undefined && now - Math.max(searchedAt, requests.answeredAt) < SEARCH_PAUSE_MS) return true;
+    return [...open.values()].some(({ since }) => now - since < LONG_REQUEST_MS);
+  };
   const readCandidates = async () => {
     viewport = await viewportOf(cdp);
     const cands = await browserCandidates(cdp, viewport);
@@ -366,12 +741,21 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
       return { img, cells };
     },
     candidates: readCandidates,
-    click: (point) => browserClick(cdp, point),
-    typeInto: (c, text) => browserType(cdp, c, text),
-    setValue: (c, value) => browserSetValue(cdp, c, value),
+    aim: (c) => browserAim(cdp, c),
+    click: acting((point) => browserClick(cdp, point)),
+    drag: acting((from, to, dragOpts) => browserDrag(cdp, from, to, dragOpts)),
+    holdDrag: acting((points, dragOpts) => browserHoldDrag(cdp, points, dragOpts)),
+    typeInto: acting(async (c, text) => {
+      await browserType(cdp, c, text);
+      if (cdp.on && (c.role === 'searchbox' || c.role === 'combobox')) searchedAt = performance.now();
+    }),
+    typeFocused: acting((text) => browserTypeFocused(cdp, text)),
+    pressKey: acting((key) => browserPressKey(cdp, key)),
+    setValue: acting((c, value) => browserSetValue(cdp, c, value)),
     settle: async () => {
       if (adaptive) {
-        await waitUntilSettled(readCandidates, { initialMs: 25, pollMs: 35, timeoutMs: 800, before: lastSeen });
+        await waitUntilSettled(readCandidates, { initialMs: 25, pollMs: 35, timeoutMs: 800, before: lastSeen, busy });
+        acted = false;
         return;
       }
       await wait(settleMs);

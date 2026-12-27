@@ -100,6 +100,45 @@ export function gatewayTransport(cfg: TransportConfig): Transport {
   };
 }
 
+export function isLoopbackUrl(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+    return u.hostname === '127.0.0.1' || u.hostname === 'localhost' || u.hostname === '[::1]' || u.hostname === '::1';
+  } catch {
+    return false;
+  }
+}
+
+export interface LocalTransportOptions {
+  /** When true (default), reject any non-loopback endpoint so nothing leaves the machine. */
+  readonly offline?: boolean;
+}
+
+export function localTransport(baseUrl: string, opts: LocalTransportOptions = {}): Transport {
+  const offline = opts.offline ?? true;
+  if (offline && !isLoopbackUrl(baseUrl)) {
+    throw new Error(`NON_LOOPBACK_OFFLINE_URL: refusing non-loopback endpoint "${baseUrl}" in offline mode`);
+  }
+  const endpoint = baseUrl.replace(/\/+$/, '');
+  return async (workersAiId, body, signal) => {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-hand-model': workersAiId },
+      body: JSON.stringify(body),
+      signal,
+    });
+    const text = await res.text();
+    let json: unknown = null;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      json = null;
+    }
+    return { status: res.status, json, text };
+  };
+}
+
 const ID = /^[A-Za-z0-9_.-]{1,100}$/;
 const DATA_URL = /^data:image\/(png|jpeg|webp);base64,/i;
 
