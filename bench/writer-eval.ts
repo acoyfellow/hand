@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { Effect } from 'effect';
-import { type WriterPrompt, writerFromSpec } from '../src/writer.ts';
+import { DEFAULT_WRITER_PROMPT, type WriterPrompt, writerFromSpec } from '../src/writer.ts';
 import { MOCK, pool, transport } from './lib.ts';
 import { WRITER_CASES, type WriterCase } from './writer-cases.ts';
 
@@ -82,7 +82,7 @@ export function reportTable(summary: Record<string, WriterSummary>): string {
 if (import.meta.main) {
   const run = process.env.HAND_RUN ?? 'writer-dev';
   const writers = (process.env.HAND_WRITERS ?? 'kimi-k2.6,glm-5.3-flash').split(',');
-  const prompt = (process.env.HAND_WRITER_PROMPT ?? 'plain') as WriterPrompt;
+  const prompt = (process.env.HAND_WRITER_PROMPT ?? DEFAULT_WRITER_PROMPT) as WriterPrompt;
   const t = transport();
   const perWriter = Number(process.env.HAND_WRITER_CONCURRENCY ?? 4);
   const results: CaseResult[] = [];

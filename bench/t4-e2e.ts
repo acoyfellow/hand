@@ -12,7 +12,7 @@ import { Hand } from '../src/hand.ts';
 import { chat, coordinateInstruction, firstJson, type LlmModel, type Msg, screenshotFrame, type Tool, toViewportPoint, withInstructions } from '../src/llm.ts';
 import { type Candidate, center, describe } from '../src/perceive.ts';
 import type { Method } from '../src/steer.ts';
-import { copyInstructions, needsNewText, textForFields, type WriterPrompt, writerFromSpec } from '../src/writer.ts';
+import { copyInstructions, DEFAULT_WRITER_PROMPT, needsNewText, textForFields, type WriterPrompt, writerFromSpec } from '../src/writer.ts';
 import { axCandidates, cdp, playwrightDevice, screenshot, screenshotAt } from './browser.ts';
 import { type JudgeResult, judge, type Requirement, rubric } from './judge.ts';
 import { close, DEFAULT_WRITER, hud, jsonl, open, pool, RECORD_DIR, recordingLog, runDir, type ScreenSpec, THINKING, transport } from './lib.ts';
@@ -59,7 +59,7 @@ const judgeSafely = async (page: Page, session: CDPSession, text: string, requir
   }
 };
 const WRITER_SPEC = process.env.HAND_WRITER ?? DEFAULT_WRITER;
-const WRITER_PROMPT = (process.env.HAND_WRITER_PROMPT ?? 'plain') as WriterPrompt;
+const WRITER_PROMPT = (process.env.HAND_WRITER_PROMPT ?? DEFAULT_WRITER_PROMPT) as WriterPrompt;
 const VIEW = { width: 1280, height: 800 };
 const out = runDir('t4');
 const t = transport();
