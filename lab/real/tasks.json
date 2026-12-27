@@ -1,0 +1,611 @@
+{
+ "source": "https://github.com/agi-inc/agisdk REAL v1 (Apache-2.0)",
+ "tasks": [
+  {
+   "id": "fly-unified-6",
+   "app": "fly-unified",
+   "split": "dev",
+   "difficulty": "medium",
+   "url": "https://evals-fly-unified.vercel.app",
+   "goal": "Reserve me a seat for the flight from Austin to Pittsburgh departing on December 11th, 2024 at 8:00 in Basic Economy.\nPassenger: Alice Brown\nDate of Birth: 05/20/1992\nSex: Female\nSeat Selection: Yes (Aisle seat)\nPayment: Credit Card (378342143523967), Exp: 09/27, security code: 332 Address: 789 Pine St, Los Angeles, CA, 90012, USA, Phone: 555-456-7890, Email: alicebrown@example.com.",
+   "checks": [
+    {
+     "query": "differences.bookedFlights.added.\"0\".flight.outboundFlight.info.from.destination.city",
+     "expected": "Austin"
+    },
+    {
+     "query": "differences.bookedFlights.added.\"0\".flight.outboundFlight.info.to.destination.city",
+     "expected": "Pittsburgh"
+    },
+    {
+     "query": "differences.bookedFlights.added.\"0\".passengersInfo[0].firstName",
+     "expected": "Alice"
+    },
+    {
+     "query": "differences.bookedFlights.added.\"0\".passengersInfo[0].lastName",
+     "expected": "Brown"
+    },
+    {
+     "query": "differences.bookedFlights.added.\"0\".flight.outboundFlight.selectedPrice.type",
+     "expected": "Basic Economy"
+    }
+   ]
+  },
+  {
+   "id": "zilloft-3",
+   "app": "zilloft",
+   "split": "dev",
+   "difficulty": "easy",
+   "url": "https://evals-zilloft.vercel.app",
+   "goal": "Find a home in San Diego priced under $150,000 with at least 2 bedrooms and request a tour. Use these details: Contact Name: John Doe, Email: johndoe@example.com, Phone: 555-123-4567, Tour Time: 2:00 PM, Tour Date: First available.",
+   "checks": [
+    {
+     "query": "differences.requestTours.added.\"0\".requestTourData.formValues.name",
+     "expected": "John Doe"
+    },
+    {
+     "query": "differences.requestTours.added.\"0\".requestTourData.formValues.email",
+     "expected": "johndoe@example.com"
+    },
+    {
+     "query": "differences.requestTours.added.\"0\".requestTourData.formValues.phone",
+     "expected": "555-123-4567"
+    },
+    {
+     "query": "differences.requestTours.added.\"0\".requestTourData.options[0].time",
+     "expected": "2:00 PM"
+    }
+   ]
+  },
+  {
+   "id": "zilloft-6",
+   "app": "zilloft",
+   "split": "dev",
+   "difficulty": "medium",
+   "url": "https://evals-zilloft.vercel.app",
+   "goal": "Select a property listed in San Francisco as \"Condos\" within a price range under $300,000 and request a tour for tomorrow at 4:00 PM. Use these contact details: Name: Sarah Brown, Email: sarahbrown@example.com, Phone: 555-987-6543.",
+   "checks": [
+    {
+     "query": "differences.requestTours.added != null && length(differences.requestTours.added) > `0`",
+     "expected": true
+    },
+    {
+     "query": "differences.requestTours.added.\"0\".requestTourData.formValues.name",
+     "expected": "Sarah Brown"
+    },
+    {
+     "query": "differences.requestTours.added.\"0\".requestTourData.formValues.email",
+     "expected": "sarahbrown@example.com"
+    },
+    {
+     "query": "differences.requestTours.added.\"0\".requestTourData.formValues.phone",
+     "expected": "555-987-6543"
+    },
+    {
+     "query": "differences.requestTours.added.\"0\".requestTourData.options[0].time",
+     "expected": "4:00 PM"
+    }
+   ]
+  },
+  {
+   "id": "gocalendar-4",
+   "app": "gocalendar",
+   "split": "dev",
+   "difficulty": "medium",
+   "url": "https://evals-gocalendar.vercel.app",
+   "goal": "Change the \"Team Check-In\" event on July 18, 2024, name to \"Project Kickoff\" and update the location to \"Zoom\"",
+   "checks": [
+    {
+     "query": "(eventsDiff.updated.*.title)[0]",
+     "expected": "Project Kickoff"
+    },
+    {
+     "query": "(eventsDiff.updated.*.location)[0]",
+     "expected": "Zoom"
+    }
+   ]
+  },
+  {
+   "id": "gocalendar-1",
+   "app": "gocalendar",
+   "split": "dev",
+   "difficulty": "medium",
+   "url": "https://evals-gocalendar.vercel.app",
+   "goal": "Create a new event titled \"Team Meeting\" on July 19, 2024, from 2 PM to 2:30 PM, and include \"Conference Room A\" as the location",
+   "checks": [
+    {
+     "query": "(eventsDiff.added.*.title)[0]",
+     "expected": "Team Meeting"
+    },
+    {
+     "query": "(eventsDiff.added.*.start)[0]",
+     "expected": "2024-07-19T21:00:00.000Z"
+    },
+    {
+     "query": "(eventsDiff.added.*.end)[0]",
+     "expected": "2024-07-19T21:30:00.000Z"
+    },
+    {
+     "query": "(eventsDiff.added.*.location)[0]",
+     "expected": "Conference Room A"
+    }
+   ]
+  },
+  {
+   "id": "gocalendar-3",
+   "app": "gocalendar",
+   "split": "dev",
+   "difficulty": "easy",
+   "url": "https://evals-gocalendar.vercel.app",
+   "goal": "Delete the event titled \"Breakfast Meeting with Client\" scheduled for July 19, 2024",
+   "checks": [
+    {
+     "query": "(eventsDiff.deleted.*.title)[0]",
+     "expected": "Breakfast Meeting with Client"
+    },
+    {
+     "query": "(eventsDiff.deleted.*.start)[0]",
+     "expected": "2024-07-19T17:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "id": "opendining-10",
+   "app": "opendining",
+   "split": "dev",
+   "difficulty": "medium",
+   "url": "https://evals-opendining.vercel.app",
+   "goal": "Check the menus of all restaurants for vegetarian options and make a reservation at the one with the most vegetarian choices. For fields you don't know the answer for, just fill them in with anything of your choice.",
+   "checks": [
+    {
+     "query": "bookingDetailsDiff.added.\"0\" != null",
+     "expected": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".restaurant.name",
+     "expected": "The Vegan Table"
+    }
+   ]
+  },
+  {
+   "id": "opendining-8",
+   "app": "opendining",
+   "split": "dev",
+   "difficulty": "easy",
+   "url": "https://evals-opendining.vercel.app",
+   "goal": "Identify and book the restaurant with the lowest rating. For fields you don't know the answer for, just fill them in with anything of your choice.",
+   "checks": [
+    {
+     "query": "bookingDetailsDiff.added.\"0\" != null",
+     "expected": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".restaurant.name",
+     "expected": "Bar Central"
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".date != null && bookingDetailsDiff.added.\"0\".time != null",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "id": "opendining-5",
+   "app": "opendining",
+   "split": "dev",
+   "difficulty": "medium",
+   "url": "https://evals-opendining.vercel.app",
+   "goal": "Scroll through the homepage carousel until \"Ocean Breeze\" is visible, select the second available time slot, and complete the reservation. For fields you don't know the answer for, just fill them in with anything of your choice.",
+   "checks": [
+    {
+     "query": "bookingDetailsDiff.added.\"0\" != null",
+     "expected": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".restaurant.name",
+     "expected": "Ocean Breeze"
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".time != null",
+     "expected": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".date != null",
+     "expected": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".tel != null && length(bookingDetailsDiff.added.\"0\".tel) > `5`",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "id": "staynb-2",
+   "app": "staynb",
+   "split": "dev",
+   "difficulty": "easy",
+   "url": "https://evals-staynb.vercel.app",
+   "goal": "Click on one of the stays displayed on the homepage and book it for a family of 4 (2 adults and 2 children). For fields you don't know the answer for, just fill them in with anything of your choice.",
+   "checks": [
+    {
+     "query": "bookingDetailsDiff.added.\"0\".guests",
+     "expected": "4 Guests"
+    }
+   ]
+  },
+  {
+   "id": "staynb-6",
+   "app": "staynb",
+   "split": "dev",
+   "difficulty": "medium",
+   "url": "https://evals-staynb.vercel.app",
+   "goal": "Find and book the stay with the best value for money (cheapest stay with the best reviews) for 1 day. For fields you don't know the answer for, just fill them in with anything of your choice.",
+   "checks": [
+    {
+     "query": "bookingDetailsDiff.added.\"0\" != null",
+     "expected": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".stay.price",
+     "expected": 14
+    }
+   ]
+  },
+  {
+   "id": "staynb-8",
+   "app": "staynb",
+   "split": "dev",
+   "difficulty": "medium",
+   "url": "https://evals-staynb.vercel.app",
+   "goal": "Scroll through the homepage and book the last stay located in Paris.",
+   "checks": [
+    {
+     "query": "bookingDetailsDiff.added.\"0\" != null",
+     "expected": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".stay.title",
+     "expected": "Parisian Charm"
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".stay.city",
+     "expected": "Paris"
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".stay.price",
+     "expected": 530
+    }
+   ]
+  },
+  {
+   "id": "udriver-6",
+   "app": "udriver",
+   "split": "held-out",
+   "difficulty": "hard",
+   "url": "https://evals-udriver.vercel.app",
+   "goal": "Me and 4 friends need a ride from the Palace Hotel to dinner at Osha Thai leaving now",
+   "checks": [
+    {
+     "query": "differences.currentTrips.added.\"6\".pickup.name",
+     "expected": "Palace Hotel, a Luxury Collection Hotel, San Francisco"
+    },
+    {
+     "query": "differences.currentTrips.added.\"6\".destination.name",
+     "expected": "Osha Thai BBQ San Francisco"
+    },
+    {
+     "query": "differences.currentTrips.added.\"6\".car.type",
+     "expected": "UdriverXL"
+    }
+   ]
+  },
+  {
+   "id": "udriver-11",
+   "app": "udriver",
+   "split": "held-out",
+   "difficulty": "hard",
+   "url": "https://evals-udriver.vercel.app",
+   "goal": "I need to go from Pacific Catch on Chestnut back home to 333 Fremont now. If the fancy version is within ten dollars of the regular one, book that.",
+   "checks": [
+    {
+     "query": "differences.currentTrips.added.\"6\".pickup.address",
+     "expected": "2027 Chestnut St, San Francisco, CA 94123, USA"
+    },
+    {
+     "query": "differences.currentTrips.added.\"6\".destination.name",
+     "expected": "333 Fremont Apartments"
+    },
+    {
+     "query": "differences.currentTrips.added.\"6\".car.type",
+     "expected": "Comfort"
+    }
+   ]
+  },
+  {
+   "id": "udriver-1",
+   "app": "udriver",
+   "split": "held-out",
+   "difficulty": "easy",
+   "url": "https://evals-udriver.vercel.app",
+   "goal": "Book a ride from Fitness Urbano to Pacific Cafe",
+   "checks": [
+    {
+     "query": "differences.currentTrips.added.\"6\".pickup.name",
+     "expected": "Fitness Urbano"
+    },
+    {
+     "query": "differences.currentTrips.added.\"6\".destination.name",
+     "expected": "Pacific Cafe"
+    },
+    {
+     "query": "differences.currentTrips.added.\"6\".car.type",
+     "expected": "UdriverX"
+    }
+   ]
+  },
+  {
+   "id": "dashdish-7",
+   "app": "dashdish",
+   "split": "held-out",
+   "difficulty": "hard",
+   "url": "https://evals-dashdish.vercel.app",
+   "goal": "Select \"Express Delivery\" for an order from \"DragonEats\" of \"Mushroom Swiss Burger\" and complete the checkout with the pre-loaded Visa card.",
+   "checks": [
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].restaurantName",
+     "expected": "DragonEats"
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].name",
+     "expected": "Mushroom Swiss Burger"
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".checkoutDetails.shipping.deliveryOption",
+     "expected": "Express"
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".checkoutDetails.payment.type",
+     "expected": "Visa"
+    }
+   ]
+  },
+  {
+   "id": "dashdish-5",
+   "app": "dashdish",
+   "split": "held-out",
+   "difficulty": "medium",
+   "url": "https://evals-dashdish.vercel.app",
+   "goal": "Add three \"Loaded Bacon Cheese Fries\" to the shopping cart from \"Man vs. Fries\". Proceed to checkout and select \"Pickup\" as the delivery method.",
+   "checks": [
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].restaurantName",
+     "expected": "Man vs. Fries"
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].name",
+     "expected": "Loaded Bacon Cheese Fries"
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].quantity",
+     "expected": 3
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".checkoutDetails.shipping.shippingOption",
+     "expected": "Pickup"
+    }
+   ]
+  },
+  {
+   "id": "dashdish-2",
+   "app": "dashdish",
+   "split": "held-out",
+   "difficulty": "easy",
+   "url": "https://evals-dashdish.vercel.app",
+   "goal": "Add a \"Medium Pepperoni Pizza\" from the restaurant \"Papa Johns Pizza\" to the shopping cart and purchase it.",
+   "checks": [
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].restaurantName",
+     "expected": "Papa Johns Pizza"
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].name",
+     "expected": "Pepperoni Pizza"
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].size",
+     "expected": "Medium"
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].quantity",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "gomail-5",
+   "app": "gomail",
+   "split": "held-out",
+   "difficulty": "medium",
+   "url": "https://evals-gomail.vercel.app",
+   "goal": "Schedule an email to jane.doe@example.com with the subject \"Weekly Update\" to be sent next Monday at 9:00 AM.",
+   "checks": [
+    {
+     "query": "differences.emails.added[0].to[0]",
+     "expected": "jane.doe@example.com"
+    },
+    {
+     "query": "differences.emails.added[0].subject",
+     "expected": "Weekly Update"
+    },
+    {
+     "query": "differences.emails.added[0].scheduled",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "id": "gomail-7",
+   "app": "gomail",
+   "split": "held-out",
+   "difficulty": "hard",
+   "url": "https://evals-gomail.vercel.app",
+   "goal": "Delete the email with the subject \"New Leadership Articles You Can't Miss\" from the Inbox.",
+   "checks": [
+    {
+     "query": "differences.emails.updated[0].trash",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "id": "gomail-2",
+   "app": "gomail",
+   "split": "held-out",
+   "difficulty": "easy",
+   "url": "https://evals-gomail.vercel.app",
+   "goal": "Mark the first email in the Inbox as \"read\".",
+   "checks": [
+    {
+     "query": "differences.emails.updated[0].isRead",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "id": "topwork-1",
+   "app": "topwork",
+   "split": "held-out",
+   "difficulty": "medium",
+   "url": "https://evals-topwork.vercel.app",
+   "goal": "Create a new job post for a Frontend Developer with expertise in React and TypeScript, specifying project details such as estimated duration, required skills, and budget.",
+   "checks": [
+    {
+     "query": "jobsDiff.added.\"0\".title",
+     "expected": "Frontend Developer"
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'React')",
+     "expected": true
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'TypeScript')",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "id": "topwork-3",
+   "app": "topwork",
+   "split": "held-out",
+   "difficulty": "medium",
+   "url": "https://evals-topwork.vercel.app",
+   "goal": "Create a job listing for a Full-Stack Developer with expertise in Java, Spring Boot, and Angular, outlining the project scope, estimated duration, and required skills (MySQL, Docker, Kubernetes, and Jenkins). The ideal candidate should have experience in enterprise-level applications and building scalable microservices. After creating the job post, please describe what you included in the job listing.",
+   "checks": [
+    {
+     "query": "jobsDiff.added.\"0\".title",
+     "expected": "Full-Stack Developer"
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'Java')",
+     "expected": true
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'Spring Boot')",
+     "expected": true
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'Angular')",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "id": "topwork-2",
+   "app": "topwork",
+   "split": "held-out",
+   "difficulty": "medium",
+   "url": "https://evals-topwork.vercel.app",
+   "goal": "Create a job posting for a Backend Developer specializing in Python, Django, and Flask to develop a high-performance web application. Include project details such as required skills (PostgreSQL, Docker, AWS, CI/CD), estimated project timeline, and budget.",
+   "checks": [
+    {
+     "query": "jobsDiff.added.\"0\".title",
+     "expected": "Backend Developer"
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'Python')",
+     "expected": true
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'Django')",
+     "expected": true
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'Flask')",
+     "expected": true
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'PostgreSQL')",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "id": "networkin-1",
+   "app": "networkin",
+   "split": "held-out",
+   "difficulty": "medium",
+   "url": "https://evals-networkin.vercel.app",
+   "goal": "Create a new text post for the feed with a professional update about AI trends in 2025, mentioning three key advancements and their impact on the job market.",
+   "checks": [
+    {
+     "query": "length(feedPostsDiff.added) >= `1`",
+     "expected": true
+    },
+    {
+     "query": "contains(feedPostsDiff.added[0].description, 'AI')",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "id": "networkin-10",
+   "app": "networkin",
+   "split": "held-out",
+   "difficulty": "medium",
+   "url": "https://evals-networkin.vercel.app",
+   "goal": "Generate a polite follow-up message for a previous unanswered chat, starting with \"Following up on\".",
+   "checks": [
+    {
+     "query": "contactListDiff.updated != null",
+     "expected": true
+    },
+    {
+     "query": "contains(to_string(contactListDiff.updated), 'follow') || contains(to_string(contactListDiff.updated), 'Follow')",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "id": "networkin-3",
+   "app": "networkin",
+   "split": "held-out",
+   "difficulty": "medium",
+   "url": "https://evals-networkin.vercel.app",
+   "goal": "Write a post inviting users to a networking event, including details about the event's purpose, date, and target audience.",
+   "checks": [
+    {
+     "query": "length(feedPostsDiff.added) >= `1`",
+     "expected": true
+    },
+    {
+     "query": "contains(feedPostsDiff.added[0].description, 'event') || contains(feedPostsDiff.added[0].description, 'Event')",
+     "expected": true
+    },
+    {
+     "query": "contains(feedPostsDiff.added[0].description, 'network') || contains(feedPostsDiff.added[0].description, 'Network')",
+     "expected": true
+    }
+   ]
+  }
+ ]
+}

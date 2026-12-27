@@ -1,0 +1,725 @@
+{
+ "at": "2026-12-27T12:03:39.360Z",
+ "rows": [
+  {
+   "task": "dashdish-2",
+   "split": "held-out",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].restaurantName",
+     "expected": "Papa Johns Pizza",
+     "actual": "Papa Johns Pizza",
+     "pass": true
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].name",
+     "expected": "Pepperoni Pizza",
+     "actual": "Pepperoni Pizza",
+     "pass": true
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].size",
+     "expected": "Medium",
+     "actual": "Medium",
+     "pass": true
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].quantity",
+     "expected": 1,
+     "actual": 1,
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "dashdish-5",
+   "split": "held-out",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].restaurantName",
+     "expected": "Man vs. Fries",
+     "actual": "Man vs. Fries",
+     "pass": true
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].name",
+     "expected": "Loaded Bacon Cheese Fries",
+     "actual": "Loaded Bacon Cheese Fries",
+     "pass": true
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].quantity",
+     "expected": 3,
+     "actual": 3,
+     "pass": true
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".checkoutDetails.shipping.shippingOption",
+     "expected": "Pickup",
+     "actual": "Pickup",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "dashdish-7",
+   "split": "held-out",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].restaurantName",
+     "expected": "DragonEats",
+     "actual": "DragonEats",
+     "pass": true
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".cartItems[0].name",
+     "expected": "Mushroom Swiss Burger",
+     "actual": "Mushroom Swiss Burger",
+     "pass": true
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".checkoutDetails.shipping.deliveryOption",
+     "expected": "Express",
+     "actual": "Express",
+     "pass": true
+    },
+    {
+     "query": "differences.foodOrders.added.\"0\".checkoutDetails.payment.type",
+     "expected": "Visa",
+     "actual": "Visa",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "fly-unified-6",
+   "split": "dev",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "differences.bookedFlights.added.\"0\".flight.outboundFlight.info.from.destination.city",
+     "expected": "Austin",
+     "actual": "Austin",
+     "pass": true
+    },
+    {
+     "query": "differences.bookedFlights.added.\"0\".flight.outboundFlight.info.to.destination.city",
+     "expected": "Pittsburgh",
+     "actual": "Pittsburgh",
+     "pass": true
+    },
+    {
+     "query": "differences.bookedFlights.added.\"0\".passengersInfo[0].firstName",
+     "expected": "Alice",
+     "actual": "Alice",
+     "pass": true
+    },
+    {
+     "query": "differences.bookedFlights.added.\"0\".passengersInfo[0].lastName",
+     "expected": "Brown",
+     "actual": "Brown",
+     "pass": true
+    },
+    {
+     "query": "differences.bookedFlights.added.\"0\".flight.outboundFlight.selectedPrice.type",
+     "expected": "Basic Economy",
+     "actual": "Basic Economy",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "gocalendar-1",
+   "split": "dev",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "(eventsDiff.added.*.title)[0]",
+     "expected": "Team Meeting",
+     "actual": "Team Meeting",
+     "pass": true
+    },
+    {
+     "query": "(eventsDiff.added.*.start)[0]",
+     "expected": "2024-07-19T21:00:00.000Z",
+     "actual": "2024-07-19T21:00:00.000Z",
+     "pass": true
+    },
+    {
+     "query": "(eventsDiff.added.*.end)[0]",
+     "expected": "2024-07-19T21:30:00.000Z",
+     "actual": "2024-07-19T21:30:00.000Z",
+     "pass": true
+    },
+    {
+     "query": "(eventsDiff.added.*.location)[0]",
+     "expected": "Conference Room A",
+     "actual": "Conference Room A",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "gocalendar-3",
+   "split": "dev",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "(eventsDiff.deleted.*.title)[0]",
+     "expected": "Breakfast Meeting with Client",
+     "actual": "Breakfast Meeting with Client",
+     "pass": true
+    },
+    {
+     "query": "(eventsDiff.deleted.*.start)[0]",
+     "expected": "2024-07-19T17:00:00.000Z",
+     "actual": "2024-07-19T17:00:00.000Z",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "gocalendar-4",
+   "split": "dev",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "(eventsDiff.updated.*.title)[0]",
+     "expected": "Project Kickoff",
+     "actual": "Project Kickoff",
+     "pass": true
+    },
+    {
+     "query": "(eventsDiff.updated.*.location)[0]",
+     "expected": "Zoom",
+     "actual": "Zoom",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "gomail-2",
+   "split": "held-out",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "differences.emails.updated[0].isRead",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "gomail-5",
+   "split": "held-out",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "differences.emails.added[0].to[0]",
+     "expected": "jane.doe@example.com",
+     "actual": "jane.doe@example.com",
+     "pass": true
+    },
+    {
+     "query": "differences.emails.added[0].subject",
+     "expected": "Weekly Update",
+     "actual": "Weekly Update",
+     "pass": true
+    },
+    {
+     "query": "differences.emails.added[0].scheduled",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "gomail-7",
+   "split": "held-out",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "differences.emails.updated[0].trash",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "networkin-1",
+   "split": "held-out",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "length(feedPostsDiff.added) >= `1`",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "contains(feedPostsDiff.added[0].description, 'AI')",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "networkin-10",
+   "split": "held-out",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "contactListDiff.updated != null",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "contains(to_string(contactListDiff.updated), 'follow') || contains(to_string(contactListDiff.updated), 'Follow')",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "networkin-3",
+   "split": "held-out",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "length(feedPostsDiff.added) >= `1`",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "contains(feedPostsDiff.added[0].description, 'event') || contains(feedPostsDiff.added[0].description, 'Event')",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "contains(feedPostsDiff.added[0].description, 'network') || contains(feedPostsDiff.added[0].description, 'Network')",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "opendining-10",
+   "split": "dev",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "bookingDetailsDiff.added.\"0\" != null",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".restaurant.name",
+     "expected": "The Vegan Table",
+     "actual": "The Vegan Table",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "opendining-5",
+   "split": "dev",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "bookingDetailsDiff.added.\"0\" != null",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".restaurant.name",
+     "expected": "Ocean Breeze",
+     "actual": "Ocean Breeze",
+     "pass": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".time != null",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".date != null",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".tel != null && length(bookingDetailsDiff.added.\"0\".tel) > `5`",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "opendining-8",
+   "split": "dev",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "bookingDetailsDiff.added.\"0\" != null",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".restaurant.name",
+     "expected": "Bar Central",
+     "actual": "Bar Central",
+     "pass": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".date != null && bookingDetailsDiff.added.\"0\".time != null",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "staynb-2",
+   "split": "dev",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "bookingDetailsDiff.added.\"0\".guests",
+     "expected": "4 Guests",
+     "actual": "4 Guests",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "staynb-6",
+   "split": "dev",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "bookingDetailsDiff.added.\"0\" != null",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".stay.price",
+     "expected": 14,
+     "actual": 14,
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "staynb-8",
+   "split": "dev",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "bookingDetailsDiff.added.\"0\" != null",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".stay.title",
+     "expected": "Parisian Charm",
+     "actual": "Parisian Charm",
+     "pass": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".stay.city",
+     "expected": "Paris",
+     "actual": "Paris",
+     "pass": true
+    },
+    {
+     "query": "bookingDetailsDiff.added.\"0\".stay.price",
+     "expected": 530,
+     "actual": 530,
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "topwork-1",
+   "split": "held-out",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "jobsDiff.added.\"0\".title",
+     "expected": "Frontend Developer",
+     "actual": "Frontend Developer",
+     "pass": true
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'React')",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'TypeScript')",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "topwork-2",
+   "split": "held-out",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "jobsDiff.added.\"0\".title",
+     "expected": "Backend Developer",
+     "actual": "Backend Developer",
+     "pass": true
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'Python')",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'Django')",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'Flask')",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'PostgreSQL')",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "topwork-3",
+   "split": "held-out",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "jobsDiff.added.\"0\".title",
+     "expected": "Full-Stack Developer",
+     "actual": "Full-Stack Developer",
+     "pass": true
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'Java')",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'Spring Boot')",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "contains(jobsDiff.added.\"0\".skills, 'Angular')",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "udriver-1",
+   "split": "held-out",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "differences.currentTrips.added.\"6\".pickup.name",
+     "expected": "Fitness Urbano",
+     "actual": "Fitness Urbano",
+     "pass": true
+    },
+    {
+     "query": "differences.currentTrips.added.\"6\".destination.name",
+     "expected": "Pacific Cafe",
+     "actual": "Pacific Cafe",
+     "pass": true
+    },
+    {
+     "query": "differences.currentTrips.added.\"6\".car.type",
+     "expected": "UdriverX",
+     "actual": "UdriverX",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "udriver-11",
+   "split": "held-out",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "differences.currentTrips.added.\"6\".pickup.address",
+     "expected": "2027 Chestnut St, San Francisco, CA 94123, USA",
+     "actual": "2027 Chestnut St, San Francisco, CA 94123, USA",
+     "pass": true
+    },
+    {
+     "query": "differences.currentTrips.added.\"6\".destination.name",
+     "expected": "333 Fremont Apartments",
+     "actual": "333 Fremont Apartments",
+     "pass": true
+    },
+    {
+     "query": "differences.currentTrips.added.\"6\".car.type",
+     "expected": "Comfort",
+     "actual": "Comfort",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "udriver-6",
+   "split": "held-out",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "differences.currentTrips.added.\"6\".pickup.name",
+     "expected": "Palace Hotel, a Luxury Collection Hotel, San Francisco",
+     "actual": "Palace Hotel, a Luxury Collection Hotel, San Francisco",
+     "pass": true
+    },
+    {
+     "query": "differences.currentTrips.added.\"6\".destination.name",
+     "expected": "Osha Thai BBQ San Francisco",
+     "actual": "Osha Thai BBQ San Francisco",
+     "pass": true
+    },
+    {
+     "query": "differences.currentTrips.added.\"6\".car.type",
+     "expected": "UdriverXL",
+     "actual": "UdriverXL",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "zilloft-3",
+   "split": "dev",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "differences.requestTours.added.\"0\".requestTourData.formValues.name",
+     "expected": "John Doe",
+     "actual": "John Doe",
+     "pass": true
+    },
+    {
+     "query": "differences.requestTours.added.\"0\".requestTourData.formValues.email",
+     "expected": "johndoe@example.com",
+     "actual": "johndoe@example.com",
+     "pass": true
+    },
+    {
+     "query": "differences.requestTours.added.\"0\".requestTourData.formValues.phone",
+     "expected": "555-123-4567",
+     "actual": "555-123-4567",
+     "pass": true
+    },
+    {
+     "query": "differences.requestTours.added.\"0\".requestTourData.options[0].time",
+     "expected": "2:00 PM",
+     "actual": "2:00 PM",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "task": "zilloft-6",
+   "split": "dev",
+   "before": false,
+   "after": true,
+   "checks": [
+    {
+     "query": "differences.requestTours.added != null && length(differences.requestTours.added) > `0`",
+     "expected": true,
+     "actual": true,
+     "pass": true
+    },
+    {
+     "query": "differences.requestTours.added.\"0\".requestTourData.formValues.name",
+     "expected": "Sarah Brown",
+     "actual": "Sarah Brown",
+     "pass": true
+    },
+    {
+     "query": "differences.requestTours.added.\"0\".requestTourData.formValues.email",
+     "expected": "sarahbrown@example.com",
+     "actual": "sarahbrown@example.com",
+     "pass": true
+    },
+    {
+     "query": "differences.requestTours.added.\"0\".requestTourData.formValues.phone",
+     "expected": "555-987-6543",
+     "actual": "555-987-6543",
+     "pass": true
+    },
+    {
+     "query": "differences.requestTours.added.\"0\".requestTourData.options[0].time",
+     "expected": "4:00 PM",
+     "actual": "4:00 PM",
+     "pass": true
+    }
+   ]
+  }
+ ]
+}
