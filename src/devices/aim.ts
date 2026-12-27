@@ -29,7 +29,8 @@ const FIND_POINT = `function(scroll){
     return hit;
   };
   const hosts = [];
-  for (let root = this.getRootNode(); root.host; root = root.host.getRootNode()) if (root.mode !== 'open') hosts.push(root.host);
+  // Not root.mode: reading it on the root inside a date field crashes the tab (Chrome 156).
+  for (let root = this.getRootNode(); root.host; root = root.host.getRootNode()) if (root.host.shadowRoot !== root) hosts.push(root.host);
   const labels = [...(this.labels || [])];
   // 2: this control itself. 1: another control inside it. 0: somewhere else.
   const reaches = (hit) => {

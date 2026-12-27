@@ -97,6 +97,18 @@ const FOCUS_AND_SELECT = `function(){
 
 const READ_VALUE = `function(){ return this.isContentEditable ? this.innerText : String(this.value ?? ''); }`;
 
+// A month, day or hour inside Chrome's own date and time fields. It is not a text box: it takes key presses, and has no value of its own.
+const DATE_PART = `function(){
+  const host = this.getRootNode().host;
+  if (!host || host.localName !== 'input' || host.shadowRoot || this.getAttribute('role') !== 'spinbutton') return null;
+  return { shows: this.innerText.trim(), now: this.getAttribute('aria-valuenow'), max: this.getAttribute('aria-valuemax') };
+}`;
+interface DatePart {
+  readonly shows: string;
+  readonly now: string | null;
+  readonly max: string | null;
+}
+
 const MARKS = `(boxes) => {
   const root = document.createElement('div');
   root.id = '__do_overlay';
@@ -563,7 +575,31 @@ export async function browserHoldDrag(cdp: Cdp, points: ReadonlyArray<{ readonly
   await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: end.x, y: end.y, button, buttons: 0, clickCount: 1, modifiers });
 }
 
+async function typeDatePart(cdp: Cdp, c: Candidate, text: string, part: DatePart): Promise<void> {
+  const typed = text.trim();
+  const digits = /^\d+$/.test(typed);
+  // More than this part holds would run on into the next one.
+  if (digits ? Number(typed) > Number(part.max ?? Number.POSITIVE_INFINITY) : !/^\p{L}+$/u.test(typed))
+    throw new Error(`${c.role} "${c.name}" is one part of a date or time field. Type only that part, not "${text.slice(0, 40)}"`);
+  const aim = await browserAim(cdp, c);
+  if (aim && 'coveredBy' in aim) throw new Error(`${c.role} "${c.name}" is covered by ${aim.coveredBy}`);
+  await browserClick(cdp, aim?.point ?? center(c));
+  // A leading 0 would pass through a different date on the way, which the page also hears about.
+  for (const key of digits ? String(Number(typed)) : typed) await browserPressKey(cdp, key);
+  const after = (await callOn(cdp, c.backendNodeId, DATE_PART)) as DatePart | null;
+  if (!after) {
+    const value = await evaluate(cdp, "String(document.activeElement?.value ?? '')");
+    throw new Error(`typed into ${c.role} "${c.name}", then the page redrew the field, which now reads "${value}". If a calendar opened, pick the date there`);
+  }
+  const took = digits ? Number(after.now) === Number(typed) : after.shows.toLowerCase().startsWith(typed.toLowerCase());
+  if (!took) throw new Error(`typed into ${c.role} "${c.name}" but the field reads "${after.shows}"`);
+}
+
 export async function browserType(cdp: Cdp, c: Candidate, text: string): Promise<void> {
+  if (c.role === 'spinbutton') {
+    const part = (await callOn(cdp, c.backendNodeId, DATE_PART)) as DatePart | null | undefined;
+    if (part) return typeDatePart(cdp, c, text, part);
+  }
   const focused = await callOn(cdp, c.backendNodeId, FOCUS_AND_SELECT);
   if (focused !== true) {
     const aim = await browserAim(cdp, c);
