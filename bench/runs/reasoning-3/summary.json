@@ -1,0 +1,144 @@
+{
+  "run": "reasoning-3",
+  "commit": "242888fbaf6c236ffca49792c02e4be868d8c0dd",
+  "writer": "deepseek-v4.1-flash",
+  "arms": {
+    "today": {
+      "effort": null,
+      "prompt": "plain"
+    },
+    "today, careful prompt": {
+      "effort": null,
+      "prompt": "careful"
+    },
+    "none, careful prompt": {
+      "effort": "none",
+      "prompt": "careful"
+    }
+  },
+  "repeats": 3,
+  "spendUsd": 0.15663533999999998,
+  "sets": {
+    "writer": {
+      "today": {
+        "n": 132,
+        "passed": 130,
+        "byKind": {
+          "abstain": "15/15",
+          "combine": "24/24",
+          "compose": "33/33",
+          "extract": "12/12",
+          "normalize": "46/48"
+        },
+        "errors": 0,
+        "usdPerCase": 0.0001758159090909091,
+        "writerMsMedian": 775,
+        "writerMsP90": 1826,
+        "writerTokensMedian": 57,
+        "failed": {
+          "coupon-in-long-task": 1,
+          "coupon-dash": 1
+        }
+      },
+      "today, careful prompt": {
+        "n": 132,
+        "passed": 131,
+        "byKind": {
+          "abstain": "15/15",
+          "combine": "24/24",
+          "compose": "33/33",
+          "extract": "12/12",
+          "normalize": "47/48"
+        },
+        "errors": 0,
+        "usdPerCase": 0.00019101590909090908,
+        "writerMsMedian": 672,
+        "writerMsP90": 1310,
+        "writerTokensMedian": 51,
+        "failed": {
+          "coupon-dash": 1
+        }
+      },
+      "none, careful prompt": {
+        "n": 132,
+        "passed": 129,
+        "byKind": {
+          "abstain": "15/15",
+          "combine": "24/24",
+          "compose": "33/33",
+          "extract": "12/12",
+          "normalize": "45/48"
+        },
+        "errors": 0,
+        "usdPerCase": 0.000057179545454545445,
+        "writerMsMedian": 431,
+        "writerMsP90": 850,
+        "writerTokensMedian": 11,
+        "failed": {
+          "coupon-dash": 3
+        }
+      }
+    },
+    "text": {
+      "today": {
+        "n": 210,
+        "passed": 195,
+        "byKind": {
+          "change": "90/105",
+          "copy": "60/60",
+          "none": "45/45"
+        },
+        "errors": 0,
+        "usdPerCase": 0.00016975371428571432,
+        "writerMsMedian": 729,
+        "writerMsP90": 1229,
+        "writerTokensMedian": 56,
+        "failed": {
+          "t-change-domain": 3,
+          "t-change-time": 3,
+          "t-change-msg-late": 3,
+          "t-change-msg-yes": 3,
+          "t-change-msg-ask": 3
+        }
+      },
+      "today, careful prompt": {
+        "n": 210,
+        "passed": 200,
+        "byKind": {
+          "change": "95/105",
+          "copy": "60/60",
+          "none": "45/45"
+        },
+        "errors": 0,
+        "usdPerCase": 0.00018007514285714284,
+        "writerMsMedian": 670,
+        "writerMsP90": 1105,
+        "writerTokensMedian": 48,
+        "failed": {
+          "t-change-time": 3,
+          "t-change-msg-yes": 3,
+          "t-change-msg-ask": 2,
+          "t-change-domain": 2
+        }
+      },
+      "none, careful prompt": {
+        "n": 210,
+        "passed": 204,
+        "byKind": {
+          "change": "99/105",
+          "copy": "60/60",
+          "none": "45/45"
+        },
+        "errors": 0,
+        "usdPerCase": 0.0001295322857142856,
+        "writerMsMedian": 388,
+        "writerMsP90": 889,
+        "writerTokensMedian": 13,
+        "failed": {
+          "t-change-time": 3,
+          "t-change-msg-yes": 3
+        }
+      }
+    }
+  }
+}
