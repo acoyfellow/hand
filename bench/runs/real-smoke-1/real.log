@@ -1,0 +1,74 @@
+24 episodes to run, 0 already done, cap $0.98, $0.0000 already spent
+PASS deepseek-v4.1-flash gocalendar-4 r0 ended=no-tool-call turns=22 $0.0243 26s total=$0.0841
+fail deepseek-v4.1-flash zilloft-3 r0 ended=turn-limit turns=40 $0.0482 41s total=$0.1513
+fail deepseek-v4.1-flash zilloft-6 r0 ended=turn-limit turns=40 $0.0473 43s total=$0.1594
+PASS deepseek-v4.1-flash gocalendar-3 r0 ended=done turns=12 $0.0140 18s total=$0.2178
+fail deepseek-v4.1-flash fly-unified-6 r0 ended=turn-limit turns=40 $0.0660 77s total=$0.2835
+fail deepseek-v4.1-flash opendining-10 r0 ended=turn-limit turns=40 $0.0406 53s total=$0.3785
+fail deepseek-v4.1-flash gocalendar-1 r0 ended=turn-limit turns=40 $0.0810 76s total=$0.4105
+fail deepseek-v4.1-flash opendining-8 r0 ended=turn-limit turns=40 $0.0876 57s total=$0.4844
+fail deepseek-v4.1-flash opendining-5 r0 ended=turn-limit turns=40 $0.0779 61s total=$0.5745
+fail deepseek-v4.1-flash staynb-6 r0 ended=turn-limit turns=40 $0.0455 38s total=$0.5823
+fail gemini-4-neon fly-unified-6 r0 ended=error turns=0 $0.0000 4s total=$0.5823 err=403: 
+fail gemini-4-neon zilloft-3 r0 ended=error turns=0 $0.0000 4s total=$0.5867 err=403: 
+fail gemini-4-neon zilloft-6 r0 ended=error turns=0 $0.0000 4s total=$0.5895 err=403: 
+fail gemini-4-neon gocalendar-4 r0 ended=error turns=0 $0.0000 4s total=$0.5939 err=403: 
+fail deepseek-v4.1-flash staynb-8 r0 ended=turn-limit turns=40 $0.0460 34s total=$0.5953
+fail gemini-4-neon gocalendar-1 r0 ended=error turns=0 $0.0000 4s total=$0.5953 err=403: 
+fail gemini-4-neon gocalendar-3 r0 ended=error turns=0 $0.0000 4s total=$0.5953 err=403: 
+fail gemini-4-neon opendining-10 r0 ended=error turns=0 $0.0000 4s total=$0.5953 err=403: 
+fail gemini-4-neon opendining-8 r0 ended=error turns=0 $0.0000 4s total=$0.5953 err=403: 
+fail gemini-4-neon opendining-5 r0 ended=error turns=0 $0.0000 4s total=$0.5953 err=403: 
+fail gemini-4-neon staynb-2 r0 ended=error turns=0 $0.0000 4s total=$0.5953 err=403: 
+fail gemini-4-neon staynb-6 r0 ended=error turns=0 $0.0000 4s total=$0.5953 err=403: 
+fail gemini-4-neon staynb-8 r0 ended=error turns=0 $0.0000 4s total=$0.5953 err=403: 
+fail deepseek-v4.1-flash staynb-2 r0 ended=turn-limit turns=40 $0.0399 386s total=$0.6183 err=newPage: Target page, context or browser has been closed
+{
+ "complete": true,
+ "capUsd": 0.98,
+ "spentUsd": 0.6182724599999996,
+ "stoppedBySpend": false,
+ "notRun": [],
+ "cells": {
+  "deepseek-v4.1-flash dev": {
+   "episodes": 12,
+   "success": 2,
+   "successRate": 0.16666666666666666,
+   "claimedDone": 1,
+   "falseDone": 0,
+   "turns": 36.166666666666664,
+   "usdPerTask": 0.051522704999999995,
+   "seconds": 75.79497833333333
+  },
+  "deepseek-v4.1-flash held-out": {
+   "episodes": 0,
+   "success": 0,
+   "successRate": 0,
+   "claimedDone": 0,
+   "falseDone": 0,
+   "turns": 0,
+   "usdPerTask": 0,
+   "seconds": 0
+  },
+  "gemini-4-neon dev": {
+   "episodes": 12,
+   "success": 0,
+   "successRate": 0,
+   "claimedDone": 0,
+   "falseDone": 0,
+   "turns": 0,
+   "usdPerTask": 0,
+   "seconds": 4.136512062499999
+  },
+  "gemini-4-neon held-out": {
+   "episodes": 0,
+   "success": 0,
+   "successRate": 0,
+   "claimedDone": 0,
+   "falseDone": 0,
+   "turns": 0,
+   "usdPerTask": 0,
+   "seconds": 0
+  }
+ }
+}
