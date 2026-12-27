@@ -1,12 +1,21 @@
-import { createHash } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { createHash } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
 
-interface Bar { o: number; h: number; l: number; c: number; v: number; }
-interface Slice { id: string; bars: Bar[]; }
+interface Bar {
+  o: number;
+  h: number;
+  l: number;
+  c: number;
+  v: number;
+}
+interface Slice {
+  id: string;
+  bars: Bar[];
+}
 
 async function fetchCoinbase(product: string, granularity = 900): Promise<Bar[]> {
   const url = `https://api.exchange.coinbase.com/products/${product}/candles?granularity=${granularity}`;
-  const res = await fetch(url, { headers: { "User-Agent": "hand-blind-l16" } });
+  const res = await fetch(url, { headers: { 'User-Agent': 'hand-blind-l16' } });
   if (!res.ok) throw new Error(`Coinbase ${product} HTTP ${res.status}`);
   const rows = (await res.json()) as number[][];
   // Coinbase returns [time, low, high, open, close, volume] newest-first
@@ -15,12 +24,12 @@ async function fetchCoinbase(product: string, granularity = 900): Promise<Bar[]>
 
 async function fetchStooq(symbol: string): Promise<Bar[]> {
   const url = `https://stooq.com/q/d/l/?s=${symbol}&i=d`;
-  const res = await fetch(url, { headers: { "User-Agent": "hand-blind-l16" } });
+  const res = await fetch(url, { headers: { 'User-Agent': 'hand-blind-l16' } });
   if (!res.ok) throw new Error(`Stooq ${symbol} HTTP ${res.status}`);
   const text = await res.text();
-  const lines = text.trim().split("\n").slice(1);
+  const lines = text.trim().split('\n').slice(1);
   return lines
-    .map((line) => line.split(","))
+    .map((line) => line.split(','))
     .filter((p) => p.length >= 6 && Number.isFinite(Number(p[4])))
     .slice(-300)
     .map((p) => ({ o: +p[1], h: +p[2], l: +p[3], c: +p[4], v: +p[5] || 1 }));
@@ -30,10 +39,10 @@ function blindNormalize(raw: Bar[]): Bar[] {
   const base = raw[0].o || raw[0].c;
   const vBase = raw.reduce((a, b) => a + b.v, 0) / raw.length || 1;
   return raw.map((b) => ({
-    o: +(b.o / base * 100).toFixed(4),
-    h: +(b.h / base * 100).toFixed(4),
-    l: +(b.l / base * 100).toFixed(4),
-    c: +(b.c / base * 100).toFixed(4),
+    o: +((b.o / base) * 100).toFixed(4),
+    h: +((b.h / base) * 100).toFixed(4),
+    l: +((b.l / base) * 100).toFixed(4),
+    c: +((b.c / base) * 100).toFixed(4),
     v: +(b.v / vBase).toFixed(3),
   }));
 }
@@ -125,20 +134,24 @@ const handL16Coach = (h: Bar[], pos: number, entry: number): -1 | 0 | 1 => {
   // Require clear trend impulse (>0.45 ATR separation) so we stay FLAT in chop
   if (spread > 0.45) return 1;
   if (spread < -0.45) return -1;
-  return pos === 0 ? 0 : (Math.abs(spread) < 0.15 ? 0 : (pos as -1 | 1));
+  return pos === 0 ? 0 : Math.abs(spread) < 0.15 ? 0 : (pos as -1 | 1);
 };
 
 // Fetch real datasets (blinded)
 const sources: Array<{ tag: string; bars: Bar[] }> = [];
-for (const prod of ["BTC-USD", "ETH-USD", "SOL-USD"]) {
+for (const prod of ['BTC-USD', 'ETH-USD', 'SOL-USD']) {
   try {
     sources.push({ tag: `coinbase:${prod}:15m`, bars: await fetchCoinbase(prod, 900) });
-  } catch (e) { console.error(`skip ${prod}:`, e); }
+  } catch (e) {
+    console.error(`skip ${prod}:`, e);
+  }
 }
-for (const sym of ["spy.us", "qqq.us", "nvda.us"]) {
+for (const sym of ['spy.us', 'qqq.us', 'nvda.us']) {
   try {
     sources.push({ tag: `stooq:${sym}:1d`, bars: await fetchStooq(sym) });
-  } catch (e) { console.error(`skip ${sym}:`, e); }
+  } catch (e) {
+    console.error(`skip ${sym}:`, e);
+  }
 }
 
 const slices: Slice[] = [];
@@ -147,16 +160,16 @@ for (const src of sources) {
   // Take 2 non-overlapping 120-bar windows per source
   for (let start = 0; start + 120 <= src.bars.length && slices.length < 12; start += 140) {
     slices.push({
-      id: `BLIND-${String(idx++).padStart(2, "0")}`,
+      id: `BLIND-${String(idx++).padStart(2, '0')}`,
       bars: blindNormalize(src.bars.slice(start, start + 120)),
     });
   }
 }
 
 const strategies = [
-  { name: "Buy & Hold", fn: buyAndHold },
-  { name: "EMA(9/21) Always-In", fn: emaCross },
-  { name: "hand L16 Coach (ATR + Chop Filter)", fn: handL16Coach },
+  { name: 'Buy & Hold', fn: buyAndHold },
+  { name: 'EMA(9/21) Always-In', fn: emaCross },
+  { name: 'hand L16 Coach (ATR + Chop Filter)', fn: handL16Coach },
 ];
 
 const summary: Record<string, { meanRetPct: number; meanMaxDdPct: number; meanSharpe: number; winSlices: number; totalTrades: number }> = {};
@@ -178,10 +191,10 @@ const report = {
   barsPerSlice: 120,
   feeBpsPerSide: FEE_BPS,
   sourcesUsed: sources.map((s) => `${s.tag} (${s.bars.length} bars)`),
-  normalization: "bar[0].open = 100.00; tickers/dates stripped; strict bar-by-bar zero-lookahead",
+  normalization: 'bar[0].open = 100.00; tickers/dates stripped; strict bar-by-bar zero-lookahead',
   summary,
 };
-const sha256 = createHash("sha256").update(JSON.stringify(report)).digest("hex");
+const sha256 = createHash('sha256').update(JSON.stringify(report)).digest('hex');
 const sealed = { ...report, receiptSha256: sha256 };
-writeFileSync("blind-l16-results.json", JSON.stringify(sealed, null, 2));
+writeFileSync('blind-l16-results.json', JSON.stringify(sealed, null, 2));
 console.log(JSON.stringify(sealed, null, 2));
