@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 process.env.HAND_SKIP_CACHE = '1';
 import { jsonl, pool, ROOT, transport, writeJson } from '../../bench/lib.ts';
 import type { Msg } from '../../src/llm.ts';
-import { GRID_MODELS, plannerChat } from '../desk/models.ts';
+import { GRID_MODELS, ModelUnavailable, plannerChat } from '../desk/models.ts';
 import { handOnWeb } from './hand-web.ts';
 import { BudgetStop, meter } from './spend.ts';
 import { CONTEXT, grade, openTask, readState, REAL_TASKS, type CheckResult, type RealTask } from './tasks.ts';
@@ -39,11 +39,11 @@ interface Episode {
   app: string;
   split: string;
   repeat: number;
-  /** false when the spend stop, not the planner, ended it: such an episode is never scored. */
+  /** false when the spend stop or a refused planner ended it: such an episode is never scored. */
   finished: boolean;
   success: boolean;
   claimedDone: boolean;
-  ended: 'done' | 'no-tool-call' | 'turn-limit' | 'error' | 'spend-stop';
+  ended: 'done' | 'no-tool-call' | 'turn-limit' | 'error' | 'spend-stop' | 'planner-unavailable';
   turns: number;
   toolCalls: number;
   ms: number;
@@ -99,6 +99,7 @@ async function drive(episode: Episode, task: RealTask, hand: Awaited<ReturnType<
         args = {};
       }
       episode.toolCalls++;
+      if (process.env.LAB_VERBOSE) console.log(`  ${episode.task} ${turn} ${name} ${JSON.stringify(args).slice(0, 120)}`);
       const result = await hand.call(name, args).catch((error: Error) => {
         if (budget.stopped()) throw error;
         return `hand error: ${error.message.slice(0, 300)}`;
@@ -115,11 +116,13 @@ async function drive(episode: Episode, task: RealTask, hand: Awaited<ReturnType<
 const jobs = Array.from({ length: repeats }, (_, repeat) => planners.flatMap((planner) => tasks.map((task) => ({ planner, task, repeat }))))
   .flat()
   .filter((job) => !have.has(key({ ...job, task: job.task.id })));
+/** Planners the gateway will not serve. They are listed as not run, never scored as failures. */
+const refused = new Set<string>();
 const browser = await chromium.launch();
 console.log(`${jobs.length} episodes to run, ${have.size} already done, cap $${cap}, $${budget.spent().toFixed(4)} already spent`);
 
 const ran = await pool(jobs, conc, async ({ planner, task, repeat }): Promise<Episode | undefined> => {
-  if (budget.stopped()) return undefined;
+  if (budget.stopped() || refused.has(planner)) return undefined;
   const episode: Episode = { planner, task: task.id, app: task.app, split: task.split, repeat, finished: true, success: false, claimedDone: false, ended: 'error', turns: 0, toolCalls: 0, ms: 0, plannerUsd: 0, toolUsd: 0, plannerIn: 0, plannerOut: 0, trace: [] };
   const context = await browser.newContext(CONTEXT);
   const t0 = performance.now();
@@ -130,6 +133,11 @@ const ran = await pool(jobs, conc, async ({ planner, task, repeat }): Promise<Ep
       await drive(episode, task, hand);
     } catch (error) {
       episode.ended = 'error';
+      if (error instanceof ModelUnavailable) {
+        refused.add(planner);
+        episode.finished = false;
+        episode.ended = 'planner-unavailable';
+      }
       episode.error = String((error as Error).message ?? error).slice(0, 300);
     }
     episode.toolUsd = hand.toolUsd();
@@ -172,6 +180,7 @@ const summary = {
   capUsd: cap,
   spentUsd: budget.spent(),
   stoppedBySpend: budget.stopped(),
+  plannersRefused: [...refused],
   notRun,
   cells: Object.fromEntries(planners.flatMap((planner) => ['dev', 'held-out'].map((s) => [`${planner} ${s}`, report(scored.filter((e) => e.planner === planner && e.split === s))]))),
 };

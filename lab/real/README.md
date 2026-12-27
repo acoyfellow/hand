@@ -56,6 +56,19 @@ hand's real `outline`, `act`, `type`, `key`, `set_value` and `look`, with the de
 - When a link opens a new tab the harness moves hand to it and says so. hand does not follow tabs by itself.
 - Only the two newest outlines stay in the conversation, to keep the cost down.
 
+A tool call that has not answered in 90 seconds is returned to the planner as an error. A planner the gateway
+refuses is listed as not run.
+
+### Changes after the first smoke run
+
+`real-smoke-1` ran at commit `660f952`. It showed three faults in our harness, fixed before any run that counts:
+
+- New tabs were noticed one step late, so the planner was told "No change" after opening a stay. This made staynb harder than it is.
+- One staynb-2 episode stopped answering for over four minutes in the browser step and was killed; there was no limit on a tool call.
+- gemini-4-neon was refused (403) by the gateway and was scored as 12 failures. Those are not results.
+
+Tasks, checks, pass rule, turn limit and hand itself did not change.
+
 ## Spend stop
 
 `spend.ts` wraps every model request, retries included. It sets aside the most a request could
