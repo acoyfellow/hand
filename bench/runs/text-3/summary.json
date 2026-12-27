@@ -1,0 +1,257 @@
+{
+  "run": "text-3",
+  "commit": "4f986d982c1e2d65d3f16810403905bc817d1357",
+  "writer": "deepseek-v4.1-flash",
+  "cases": 70,
+  "repeats": 1,
+  "spendUsd": 0.031924699999999966,
+  "rules": {
+    "before: writer only when Clairic doubts its text": {
+      "n": 70,
+      "passed": 49,
+      "byKind": {
+        "copy": "17/20",
+        "change": "17/35",
+        "none": "15/15"
+      },
+      "writerAsked": 21,
+      "usdPerCase": 0.00012365800000000001,
+      "failed": {
+        "t-change-code-underscore": 1,
+        "t-change-domain": 1,
+        "t-change-ext": 1,
+        "t-change-fix-typo": 1,
+        "t-change-lower": 1,
+        "t-change-minutes": 1,
+        "t-change-msg-ask": 1,
+        "t-change-msg-late": 1,
+        "t-change-msg-yes": 1,
+        "t-change-phone": 1,
+        "t-change-prefix": 1,
+        "t-change-price": 1,
+        "t-change-suffix": 1,
+        "t-change-swap": 1,
+        "t-change-tag": 1,
+        "t-change-time": 1,
+        "t-change-upper": 1,
+        "t-change-version": 1,
+        "t-copy-mail": 1,
+        "t-copy-url": 1,
+        "t-copy-version": 1
+      }
+    },
+    "textForFields in src/writer.ts": {
+      "n": 70,
+      "passed": 65,
+      "byKind": {
+        "copy": "20/20",
+        "change": "30/35",
+        "none": "15/15"
+      },
+      "writerAsked": 53,
+      "usdPerCase": 0.00018487085714285714,
+      "failed": {
+        "t-change-domain": 1,
+        "t-change-msg-ask": 1,
+        "t-change-msg-late": 1,
+        "t-change-msg-yes": 1,
+        "t-change-time": 1
+      }
+    },
+    "Clairic decides whether, writer decides which": {
+      "n": 70,
+      "passed": 61,
+      "byKind": {
+        "copy": "17/20",
+        "change": "29/35",
+        "none": "15/15"
+      },
+      "writerAsked": 50,
+      "usdPerCase": 0.000179848,
+      "failed": {
+        "t-change-code-underscore": 1,
+        "t-change-domain": 1,
+        "t-change-msg-ask": 1,
+        "t-change-msg-late": 1,
+        "t-change-msg-yes": 1,
+        "t-change-time": 1,
+        "t-copy-mail": 1,
+        "t-copy-url": 1,
+        "t-copy-version": 1
+      }
+    },
+    "as above, and a blank from the writer wins": {
+      "n": 70,
+      "passed": 62,
+      "byKind": {
+        "copy": "17/20",
+        "change": "30/35",
+        "none": "15/15"
+      },
+      "writerAsked": 50,
+      "usdPerCase": 0.000179848,
+      "failed": {
+        "t-change-domain": 1,
+        "t-change-msg-ask": 1,
+        "t-change-msg-late": 1,
+        "t-change-msg-yes": 1,
+        "t-change-time": 1,
+        "t-copy-mail": 1,
+        "t-copy-url": 1,
+        "t-copy-version": 1
+      }
+    },
+    "writer for every field Clairic is under 0.9 sure to leave empty": {
+      "n": 70,
+      "passed": 65,
+      "byKind": {
+        "copy": "20/20",
+        "change": "30/35",
+        "none": "15/15"
+      },
+      "writerAsked": 51,
+      "usdPerCase": 0.0001802722857142857,
+      "failed": {
+        "t-change-domain": 1,
+        "t-change-mail-company": 1,
+        "t-change-msg-late": 1,
+        "t-change-msg-yes": 1,
+        "t-change-time": 1
+      }
+    },
+    "the same, under 0.97": {
+      "n": 70,
+      "passed": 66,
+      "byKind": {
+        "copy": "20/20",
+        "change": "32/35",
+        "none": "14/15"
+      },
+      "writerAsked": 55,
+      "usdPerCase": 0.00018904514285714285,
+      "failed": {
+        "t-change-domain": 1,
+        "t-change-mail-company": 1,
+        "t-change-time": 1,
+        "t-none-theme": 1
+      }
+    },
+    "the same, under 0.99": {
+      "n": 70,
+      "passed": 65,
+      "byKind": {
+        "copy": "19/20",
+        "change": "32/35",
+        "none": "14/15"
+      },
+      "writerAsked": 58,
+      "usdPerCase": 0.000225658,
+      "failed": {
+        "t-change-domain": 1,
+        "t-change-mail-company": 1,
+        "t-change-msg-ask": 1,
+        "t-copy-quoted-msg": 1,
+        "t-none-theme": 1
+      }
+    },
+    "Clef checks the text, 0.3": {
+      "n": 70,
+      "passed": 57,
+      "byKind": {
+        "copy": "17/20",
+        "change": "25/35",
+        "none": "15/15"
+      },
+      "writerAsked": 29,
+      "usdPerCase": 0.00017229057142857142,
+      "failed": {
+        "t-change-code-underscore": 1,
+        "t-change-domain": 1,
+        "t-change-ext": 1,
+        "t-change-msg-ask": 1,
+        "t-change-msg-late": 1,
+        "t-change-msg-yes": 1,
+        "t-change-phone": 1,
+        "t-change-price": 1,
+        "t-change-tag": 1,
+        "t-change-time": 1,
+        "t-copy-mail": 1,
+        "t-copy-url": 1,
+        "t-copy-version": 1
+      }
+    },
+    "Clef checks the text, 0.5": {
+      "n": 70,
+      "passed": 57,
+      "byKind": {
+        "copy": "17/20",
+        "change": "25/35",
+        "none": "15/15"
+      },
+      "writerAsked": 30,
+      "usdPerCase": 0.0001748062857142857,
+      "failed": {
+        "t-change-code-underscore": 1,
+        "t-change-domain": 1,
+        "t-change-ext": 1,
+        "t-change-msg-ask": 1,
+        "t-change-msg-late": 1,
+        "t-change-msg-yes": 1,
+        "t-change-phone": 1,
+        "t-change-price": 1,
+        "t-change-tag": 1,
+        "t-change-time": 1,
+        "t-copy-mail": 1,
+        "t-copy-url": 1,
+        "t-copy-version": 1
+      }
+    },
+    "Clef checks the text, 0.7": {
+      "n": 70,
+      "passed": 57,
+      "byKind": {
+        "copy": "17/20",
+        "change": "25/35",
+        "none": "15/15"
+      },
+      "writerAsked": 30,
+      "usdPerCase": 0.0001748062857142857,
+      "failed": {
+        "t-change-code-underscore": 1,
+        "t-change-domain": 1,
+        "t-change-ext": 1,
+        "t-change-msg-ask": 1,
+        "t-change-msg-late": 1,
+        "t-change-msg-yes": 1,
+        "t-change-phone": 1,
+        "t-change-price": 1,
+        "t-change-tag": 1,
+        "t-change-time": 1,
+        "t-copy-mail": 1,
+        "t-copy-url": 1,
+        "t-copy-version": 1
+      }
+    },
+    "always the writer": {
+      "n": 70,
+      "passed": 62,
+      "byKind": {
+        "copy": "18/20",
+        "change": "32/35",
+        "none": "12/15"
+      },
+      "writerAsked": 70,
+      "usdPerCase": 0.00025103800000000003,
+      "failed": {
+        "t-change-domain": 1,
+        "t-change-msg-ask": 1,
+        "t-change-msg-late": 1,
+        "t-copy-quoted-msg": 1,
+        "t-copy-reason": 1,
+        "t-none-keep": 1,
+        "t-none-pin": 1,
+        "t-none-theme": 1
+      }
+    }
+  }
+}

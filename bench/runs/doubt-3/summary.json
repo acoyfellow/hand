@@ -1,0 +1,143 @@
+{
+  "run": "doubt-3",
+  "commit": "4f986d982c1e2d65d3f16810403905bc817d1357",
+  "writer": "deepseek-v4.1-flash",
+  "cases": 60,
+  "repeats": 1,
+  "spendUsd": 0.02285888,
+  "policies": {
+    "no doubt rule": {
+      "n": 60,
+      "passed": 46,
+      "byKind": {
+        "copy": "19/20",
+        "change": "16/28",
+        "none": "11/12"
+      },
+      "writerAsked": 17,
+      "usdPerCase": 0.00011213066666666672,
+      "failed": [
+        "change-amount",
+        "change-code-dash",
+        "change-file-ext",
+        "change-folder-date",
+        "change-hash",
+        "change-msg-ask",
+        "change-msg-late",
+        "change-name-title",
+        "change-phone",
+        "change-plate",
+        "change-sum",
+        "change-zip",
+        "copy-search",
+        "none-archive"
+      ]
+    },
+    "before the writer had the last word: doubt over 0.1": {
+      "n": 60,
+      "passed": 51,
+      "byKind": {
+        "copy": "19/20",
+        "change": "21/28",
+        "none": "11/12"
+      },
+      "writerAsked": 24,
+      "usdPerCase": 0.0001249356666666667,
+      "failed": [
+        "change-amount",
+        "change-file-ext",
+        "change-hash",
+        "change-msg-ask",
+        "change-msg-late",
+        "change-phone",
+        "change-zip",
+        "copy-search",
+        "none-archive"
+      ]
+    },
+    "textForFields in src/writer.ts": {
+      "n": 60,
+      "passed": 56,
+      "byKind": {
+        "copy": "20/20",
+        "change": "26/28",
+        "none": "10/12"
+      },
+      "writerAsked": 51,
+      "usdPerCase": 0.00017153566666666664,
+      "failed": [
+        "change-msg-ask",
+        "change-msg-late",
+        "none-archive",
+        "none-keep-name"
+      ]
+    },
+    "doubt over 0.05": {
+      "n": 60,
+      "passed": 53,
+      "byKind": {
+        "copy": "19/20",
+        "change": "23/28",
+        "none": "11/12"
+      },
+      "writerAsked": 26,
+      "usdPerCase": 0.0001282306666666667,
+      "failed": [
+        "change-file-ext",
+        "change-msg-ask",
+        "change-msg-late",
+        "change-phone",
+        "change-zip",
+        "copy-search",
+        "none-archive"
+      ]
+    },
+    "doubt over 0.2": {
+      "n": 60,
+      "passed": 48,
+      "byKind": {
+        "copy": "19/20",
+        "change": "18/28",
+        "none": "11/12"
+      },
+      "writerAsked": 20,
+      "usdPerCase": 0.00011762066666666672,
+      "failed": [
+        "change-amount",
+        "change-code-dash",
+        "change-file-ext",
+        "change-folder-date",
+        "change-hash",
+        "change-msg-ask",
+        "change-msg-late",
+        "change-phone",
+        "change-plate",
+        "change-zip",
+        "copy-search",
+        "none-archive"
+      ]
+    },
+    "always the writer, no Clairic or gate": {
+      "n": 60,
+      "passed": 51,
+      "byKind": {
+        "copy": "17/20",
+        "change": "26/28",
+        "none": "8/12"
+      },
+      "writerAsked": 60,
+      "usdPerCase": 0.000131015,
+      "failed": [
+        "change-msg-ask",
+        "change-msg-late",
+        "copy-amount",
+        "copy-coupon",
+        "copy-message",
+        "none-archive",
+        "none-coupon",
+        "none-keep-name",
+        "none-star"
+      ]
+    }
+  }
+}

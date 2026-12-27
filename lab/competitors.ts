@@ -370,6 +370,21 @@ export const COMPETITORS: readonly Competitor[] = [
     adapter: 'none',
   },
   {
+    id: 'bonker',
+    name: 'Bonker 0.4.4',
+    repo: 'andreaskruszakin/Bonker',
+    url: 'https://github.com/andreaskruszakin/Bonker',
+    layer: 'browser',
+    sees: 'accessibility',
+    brain: 'caller decides',
+    platforms: ['Linux', 'macOS', 'Windows'],
+    ships: 'CLI + MCP (10 tools) + Playwright test runner, Apache-2.0',
+    strength:
+      'Runs existing Playwright tests unchanged, saves a session as a test, and stops waiting for a control once no timer, request or animation is left that could bring it. Its authors report six agent commands in 0.4 s against 3.3 s for the Playwright CLI.',
+    gap: 'New (December 2026). No small-model picking of controls. Not run by hand, so no measured numbers.',
+    adapter: 'none',
+  },
+  {
     id: 'frontier-cu',
     name: 'Claude, OpenAI, Gemini computer use',
     url: 'https://docs.anthropic.com/en/docs/agents-and-tools/computer-use',
@@ -385,6 +400,8 @@ export const COMPETITORS: readonly Competitor[] = [
 ];
 
 export const BENCHMARKS = [
+  { id: 'field-text', name: 'hand: picking the text to type', repo: 'acoyfellow/hand', status: 'measured', note: 'A small model used to copy the text out of the request, and was often sure of the wrong text, such as "report" for "report.pdf". Now it only picks the fields and a writer model decides the text. On 60 held-out requests: 51 to 56 right, six fixed and one worse. It costs about 5% more per task. All 30 app tasks still pass, 3 times out of 3.' },
+  { id: 'w3b', name: 'W3B: old office software', repo: 'arXiv 2612.33378', status: 'not started', note: '165 tasks in six rebuilt copies of old business software, checked by a program. Not run by hand. Its authors report average success of 78.5% for closed models and 43.9% for open ones over ten models; the SAP R/3 copy was the hardest.' },
   { id: 'settle-requests', name: 'hand: waiting for the server after a click', repo: 'acoyfellow/hand', status: 'measured', note: 'hand used to say nothing changed when a page needed 200 ms or more to answer. It now waits for the requests its action started. On six test pages it went from 0 of 20 right to 20 of 20; a 300 ms answer takes 503 ms to report instead of a wrong reply at 264 ms. Search suggestions on Wikipedia: 0 of 10 right to 10 of 10, 81 to 844 ms. Clicks with instant results take about as long as before. A request that never ends now costs about 1.8 s, up from 0.3 s. Changes on a timer with no request are still missed.' },
   { id: 'press-keys', name: 'hand: pressing keys in browsers', repo: 'acoyfellow/hand', status: 'measured', note: 'hand said it pressed a key even when Chrome ignored it. Letters, digits and symbols typed nothing: 0 of 94 before, 94 of 94 now. Page Up, Page Down, Home and End now scroll, and shortcuts such as cmd+a reach the page. All 121 keys tried send the page the same events as Playwright, up from 11; 120 have the same effect, up from 16. The one that differs is ctrl+k, which deletes to the end of the line on a Mac. Shortcuts that could send, save, paste or delete need confirm.' },
   { id: 'enter-key', name: 'hand: the Enter key in browsers', repo: 'acoyfellow/hand', status: 'measured', note: 'Enter did nothing in Chrome: it submitted no form, pressed no button and added no new line. All three now work. On crates.io and pub.dev, typing a search and pressing Enter changed the page 0 of 10 times before and 10 of 10 after.' },

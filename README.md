@@ -134,7 +134,7 @@ screen ──► device lists controls ──► Clef: "which one?" + probabilit
   - `hand/devices/cloudflare`: `CloudflareTargetDevice`, a remote browser or terminal target on Cloudflare (see [NOCA security controls](#noca-security-controls)).
 - **Clef** (`hand/clef`) picks from a list. It never writes text.
 - **Clairic** (`hand/clairic`) copies values out of the task. It never writes text that is not already there.
-- **Writer** (`hand/writer`) writes field values when Clef says the task needs new text. The benchmark uses `deepseek-v4.1-flash` (see [Writers](#writers)).
+- **Writer** (`hand/writer`) writes the text for the fields a task touches. The benchmark uses `deepseek-v4.1-flash` (see [Writers](#writers)).
 - **Helper** (`hand/helper`): `helperOrBuild()` finds or builds the macOS accessibility helper.
 - **Hand** (`hand/hand`) is what a caller uses: `outline()`, `act(intent)`, `type(text, into)`, `select(value, into)`, `look(question)`. `outline()` lists each control with an id like `[e3]` and the text on screen. `act` and `type` take that id or plain words. An id whose control changed since the last outline is refused with `STALE_REF`. It refuses when Clef is unsure, blocks controls Clef rates as destructive unless confirmed, and returns a one-line receipt. The caller never receives an image.
 
@@ -201,19 +201,19 @@ How the device acts:
 
 ## Results
 
-All 30 tasks, 3 repeats, on the `src/` at `9e41170` ([`bench/runs/bench-12/REPORT.md`](bench/runs/bench-12/REPORT.md)):
+All 30 tasks, 3 repeats, on the `src/` at `4f986d9` ([`bench/runs/bench-13/REPORT.md`](bench/runs/bench-13/REPORT.md)):
 
-<!-- bench-run: bench-12 -->
+<!-- bench-run: bench-13 -->
 <!-- results:start -->
 | arm | what drives it | tasks finished (mean of 3) | per-repeat | cost per task | median time per task |
 |---|---|---|---|---|---|
-| `relay:deepseek-v4.1-flash` | Clef picks every action; a writer fills fields when the task needs new text or Clairic doubts the text it found | **30.0/30** | 30, 30, 30 | $0.0016 | 3.5 s |
-| `duet` | Clef picks every action; Clairic copies values out of the task | 24.0/30 | 24, 24, 24 | $0.0018 | 2.7 s |
+| `relay:deepseek-v4.1-flash` | Clef picks every action; Clairic finds the fields the task touches; a writer decides the text | **30.0/30** | 30, 30, 30 | $0.0017 | 3.7 s |
+| `duet` | Clef picks every action; Clairic copies values out of the task | 24.0/30 | 24, 24, 24 | $0.0018 | 2.5 s |
 <!-- results:end -->
 
-On the code before it, relay finished 86 of 90. It failed `h-shop-priciest-coupon` 3 of 3 times, typing `SAVE` for "SAVE plus the number ten", and `h-chat-first-name` 1 of 3 times, when the writer spent its whole token limit reasoning and hand read the empty reply as "no text needed". What changed, and how the cutoff for doubt was chosen, is in [`hillclimb-10`](bench/runs/hillclimb-10/REPORT.md). duet has no writer and still fails both.
+Before `hillclimb-10`, relay finished 86 of 90. It failed `h-shop-priciest-coupon` 3 of 3 times, typing `SAVE` for "SAVE plus the number ten", and `h-chat-first-name` 1 of 3 times, when the writer spent its whole token limit reasoning and hand read the empty reply as "no text needed". What changed, and how the cutoff for doubt was chosen, is in [`hillclimb-10`](bench/runs/hillclimb-10/REPORT.md). duet has no writer and still fails both.
 
-That cutoff was chosen on these 30 tasks, so it was also tried on 60 new typing requests written before any model saw them ([`doubt-2`](bench/runs/doubt-2/REPORT.md)). Without the rule 46 were right, with it 51, and none got worse. 9 of 60 are still wrong. The rule is `textForFields` in `hand/writer`; `hand` itself does not call it, because there the planner supplies the text.
+Since then the writer decides every text, and Clairic only decides which fields a task touches ([`hillclimb-11`](bench/runs/hillclimb-11/REPORT.md)). These 30 tasks cannot show the difference, because relay already finished them all. On 60 held-out typing requests it went from 51 right to 56: six fixed, one worse. It costs about 5% more per task. The rule is `textForFields` in `hand/writer`; `hand` itself does not call it, because there the planner supplies the text.
 
 The same 30 tasks with Claude Opus are in [`bench-2`](bench/runs/bench-2/REPORT.md).
 
@@ -274,7 +274,7 @@ Runs [`writer-6`](bench/runs/writer-6/REPORT.md) and [`writer-7`](bench/runs/wri
 
 - **No accurate writer is safe from the planted instruction.** It only types the words; hand's risk check still guards the click that follows.
 - **The top four are within noise of each other.** DeepSeek is the default because it is the cheapest of them and is already hand's planner.
-- **The writer now retries a reply that was cut off by its token limit.** On that code, DeepSeek scored 44/44 ([`writer-8`](bench/runs/writer-8/REPORT.md)) and then 42/44 ([`writer-9`](bench/runs/writer-9/REPORT.md)). The other writers have not been rerun.
+- **The writer now retries a reply that was cut off by its token limit.** On that code, DeepSeek scored 44/44 ([`writer-8`](bench/runs/writer-8/REPORT.md)), 42/44 ([`writer-9`](bench/runs/writer-9/REPORT.md)) and 44/44 ([`writer-10`](bench/runs/writer-10/REPORT.md)). The other writers have not been rerun.
 - **Older runs `writer-1` to `writer-5` used models that no longer exist.** Their best pair scored 42 to 44.
 
 ## Lab
