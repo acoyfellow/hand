@@ -1,0 +1,63 @@
+{
+  "run": "reasoning-4",
+  "commit": "d8782ad34869fb8423fe39e5c0b3a0d17243b393",
+  "writer": "deepseek-v4.1-flash",
+  "arms": {
+    "today": {
+      "effort": null,
+      "prompt": "plain"
+    },
+    "today, careful prompt": {
+      "effort": null,
+      "prompt": "careful"
+    }
+  },
+  "repeats": 5,
+  "spendUsd": 0.1087624000000001,
+  "sets": {
+    "held-out": {
+      "today": {
+        "n": 300,
+        "passed": 276,
+        "byKind": {
+          "change": "130/140",
+          "copy": "100/100",
+          "none": "46/60"
+        },
+        "errors": 0,
+        "usdPerCase": 0.00017051166666666668,
+        "writerMsMedian": 766,
+        "writerMsP90": 1220,
+        "writerTokensMedian": 54,
+        "failed": {
+          "change-msg-ask": 5,
+          "change-msg-late": 5,
+          "none-archive": 5,
+          "none-delete": 4,
+          "none-keep-name": 5
+        }
+      },
+      "today, careful prompt": {
+        "n": 300,
+        "passed": 280,
+        "byKind": {
+          "change": "134/140",
+          "copy": "100/100",
+          "none": "46/60"
+        },
+        "errors": 0,
+        "usdPerCase": 0.00019202966666666656,
+        "writerMsMedian": 714,
+        "writerMsP90": 1223,
+        "writerTokensMedian": 47,
+        "failed": {
+          "change-msg-ask": 5,
+          "none-archive": 5,
+          "none-delete": 4,
+          "none-keep-name": 5,
+          "change-msg-late": 1
+        }
+      }
+    }
+  }
+}
