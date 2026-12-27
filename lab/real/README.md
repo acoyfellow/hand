@@ -19,9 +19,8 @@ choice of tasks, the scripted solutions, the hand adapter and the runner.
 | --- | --- |
 | all of omnizon | the site was taken down (DMCA notice) |
 | fly-unified-4, -5, -2 | the card in the task has expired since it was written; -4 was tried and the site refuses it |
-| fly-unified-9 | asks for a 10:00 flight; the site lists none |
-| opendining-3, -4 | search results book the wrong date and the restaurant page never finishes loading |
-| udriver-10 | asks for 4 pm; the site only offers times later than the real clock |
+| fly-unified-9 | asks for a 10:00 flight; the site lists 8:13, 8:55 and 11:56 |
+| opendining-3, -4 | after searching for another date, every time slot still links to July 18; the restaurant page shows no way to book |
 | gocalendar-7 | the goal says July 19, the check wants July 18 |
 | networkin-6 | says "a random person", but the check wants one particular person |
 
@@ -67,7 +66,9 @@ refuses is listed as not run.
 - One staynb-2 episode stopped answering for over four minutes in the browser step and was killed; there was no limit on a tool call.
 - gemini-4-neon was refused (403) by the gateway and was scored as 12 failures. Those are not results.
 
-Tasks, checks, pass rule, turn limit and hand itself did not change.
+We also found a mistake in our task choice. udriver-10 (a hard task) had been left out as impossible, with
+udriver-1 (an easy one) in its place. It can be done, so it is back and udriver-1 is out. This was fixed before any
+planner had seen a held-out task. The other tasks, the checks, the pass rule, the turn limit and hand did not change.
 
 ## Spend stop
 

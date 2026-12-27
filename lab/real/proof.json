@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T12:03:39.360Z",
+ "at": "2026-12-27T12:26:52.876Z",
  "rows": [
   {
    "task": "dashdish-2",
@@ -574,27 +574,33 @@
    ]
   },
   {
-   "task": "udriver-1",
+   "task": "udriver-10",
    "split": "held-out",
    "before": false,
    "after": true,
    "checks": [
     {
-     "query": "differences.currentTrips.added.\"6\".pickup.name",
-     "expected": "Fitness Urbano",
-     "actual": "Fitness Urbano",
+     "query": "differences.bookedTrips.added.\"0\".pickup.name",
+     "expected": "de Young Museum",
+     "actual": "de Young Museum",
      "pass": true
     },
     {
-     "query": "differences.currentTrips.added.\"6\".destination.name",
-     "expected": "Pacific Cafe",
-     "actual": "Pacific Cafe",
+     "query": "differences.bookedTrips.added.\"0\".destination.name",
+     "expected": "Waterbar Restaurant",
+     "actual": "Waterbar Restaurant",
      "pass": true
     },
     {
-     "query": "differences.currentTrips.added.\"6\".car.type",
-     "expected": "UdriverX",
-     "actual": "UdriverX",
+     "query": "differences.bookedTrips.added.\"0\".time",
+     "expected": "04:00 PM",
+     "actual": "04:00 PM",
+     "pass": true
+    },
+    {
+     "query": "differences.bookedTrips.added.\"0\".car.type",
+     "expected": "Comfort",
+     "actual": "Comfort",
      "pass": true
     }
    ]

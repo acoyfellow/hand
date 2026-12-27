@@ -135,7 +135,7 @@ const order = async (p: Page, o: { search: string; store: string | RegExp; item:
   await wait(p, 2500);
 };
 
-const ride = async (p: Page, from: [string, RegExp], to: [string, RegExp], car: RegExp) => {
+const ride = async (p: Page, from: [string, RegExp], to: [string, RegExp], car: RegExp, at?: string) => {
   for (const [label, [text, option]] of [["Enter Location", from], ["Enter Destination", to]] as const) {
     await p.getByRole("combobox", { name: label }).fill(text);
     await wait(p, 1300);
@@ -144,6 +144,17 @@ const ride = async (p: Page, from: [string, RegExp], to: [string, RegExp], car: 
   await button(p, "See prices").click();
   await p.waitForURL(/ride\/trip/);
   await wait(p, 4500);
+  if (at) {
+    await p.getByText(/Pickup now/i).first().click();
+    await wait(p, 2000);
+    await p.getByRole("combobox").filter({ hasText: /AM|PM/ }).first().click();
+    await p.getByRole("option", { name: at }).click();
+    await wait(p, 500);
+    await button(p, "Next").click();
+    await wait(p, 2000);
+    await button(p, /^Search/).first().click();
+    await wait(p, 4000);
+  }
   await p.getByRole("listitem", { name: car }).click();
   await wait(p, 500);
   await button(p, /Request|Reserve|Schedule/).last().click();
@@ -282,7 +293,7 @@ export const SOLUTIONS: Record<string, Solve> = {
   "topwork-1": (p) => job(p, "Frontend Developer", ["React", "TypeScript"], "Frontend work in React and TypeScript, 1 to 3 months."),
   "topwork-3": (p) => job(p, "Full-Stack Developer", ["Java", "Spring Boot", "Angular", "MySQL", "Docker", "Kubernetes", "Jenkins"], "Enterprise microservices in Java, Spring Boot and Angular."),
   "topwork-2": (p) => job(p, "Backend Developer", ["Python", "Django", "Flask", "PostgreSQL", "Docker", "AWS", "CI/CD"], "High-performance web application backend."),
+  "udriver-10": (p) => ride(p, ["de Young", /de Young/], ["Waterbar", /Waterbar/], /^Comfort/, "04:00 PM"),
   "udriver-6": (p) => ride(p, ["Palace Hotel", /Palace Hotel/], ["Osha Thai", /Osha Thai/], /^UdriverXL/),
   "udriver-11": (p) => ride(p, ["Pacific Catch", /Chestnut/], ["333 Fremont", /333 Fremont/], /^Comfort/),
-  "udriver-1": (p) => ride(p, ["Fitness Urbano", /Fitness Urbano/], ["Pacific Cafe", /Pacific Cafe/], /^UdriverX with/),
 };

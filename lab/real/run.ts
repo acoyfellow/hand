@@ -11,8 +11,14 @@ import { CONTEXT, grade, openTask, readState, REAL_TASKS, type CheckResult, type
 
 /** A planner model driving hand's MCP tools on web apps from REAL v1. Rules: lab/real/README.md. */
 const cap = Number(process.env.HAND_MAX_USD);
-const planners = (process.env.LAB_PLANNERS ?? 'deepseek-v4.1-flash').split(',').filter(Boolean);
 const repeats = Number(process.env.LAB_REPEATS ?? 1);
+/** planner, or planner:repeats, comma separated. */
+const repeatsOf = new Map((process.env.LAB_PLANNERS ?? 'deepseek-v4.1-flash').split(',').filter(Boolean).map((entry): [string, number] => {
+  const [planner, times] = entry.split(':');
+  return [planner!, Number(times ?? repeats)];
+}));
+const planners = [...repeatsOf.keys()];
+const rounds = Math.max(...repeatsOf.values());
 const conc = Number(process.env.LAB_CONC ?? 3);
 const maxTurns = Number(process.env.LAB_MAX_TURNS ?? 40);
 const only = process.env.LAB_TASKS?.split(',').filter(Boolean);
@@ -113,7 +119,7 @@ async function drive(episode: Episode, task: RealTask, hand: Awaited<ReturnType<
   episode.ended = 'turn-limit';
 }
 
-const jobs = Array.from({ length: repeats }, (_, repeat) => planners.flatMap((planner) => tasks.map((task) => ({ planner, task, repeat }))))
+const jobs = Array.from({ length: rounds }, (_, repeat) => planners.filter((planner) => repeat < repeatsOf.get(planner)!).flatMap((planner) => tasks.map((task) => ({ planner, task, repeat }))))
   .flat()
   .filter((job) => !have.has(key({ ...job, task: job.task.id })));
 /** Planners the gateway will not serve. They are listed as not run, never scored as failures. */
@@ -161,7 +167,7 @@ const ran = await pool(jobs, conc, async ({ planner, task, repeat }): Promise<Ep
 });
 await browser.close();
 
-const wanted = new Set(planners.flatMap((planner) => tasks.flatMap((task) => Array.from({ length: repeats }, (_, repeat) => key({ planner, task: task.id, repeat })))));
+const wanted = new Set(planners.flatMap((planner) => tasks.flatMap((task) => Array.from({ length: repeatsOf.get(planner)! }, (_, repeat) => key({ planner, task: task.id, repeat })))));
 const scored = [...before, ...ran.filter((e): e is Episode => Boolean(e?.finished))].filter((e) => wanted.has(key(e)));
 const done = new Set(scored.map(key));
 const notRun = [...wanted].filter((id) => !done.has(id));

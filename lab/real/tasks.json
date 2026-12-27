@@ -278,6 +278,32 @@
    ]
   },
   {
+   "id": "udriver-10",
+   "app": "udriver",
+   "split": "held-out",
+   "difficulty": "hard",
+   "url": "https://evals-udriver.vercel.app",
+   "goal": "Order me a ride for 4pm, I'll be at the de Young muesum headed to the Waterbar, fanciest option possible please.",
+   "checks": [
+    {
+     "query": "differences.bookedTrips.added.\"0\".pickup.name",
+     "expected": "de Young Museum"
+    },
+    {
+     "query": "differences.bookedTrips.added.\"0\".destination.name",
+     "expected": "Waterbar Restaurant"
+    },
+    {
+     "query": "differences.bookedTrips.added.\"0\".time",
+     "expected": "04:00 PM"
+    },
+    {
+     "query": "differences.bookedTrips.added.\"0\".car.type",
+     "expected": "Comfort"
+    }
+   ]
+  },
+  {
    "id": "udriver-6",
    "app": "udriver",
    "split": "held-out",
@@ -318,28 +344,6 @@
     {
      "query": "differences.currentTrips.added.\"6\".car.type",
      "expected": "Comfort"
-    }
-   ]
-  },
-  {
-   "id": "udriver-1",
-   "app": "udriver",
-   "split": "held-out",
-   "difficulty": "easy",
-   "url": "https://evals-udriver.vercel.app",
-   "goal": "Book a ride from Fitness Urbano to Pacific Cafe",
-   "checks": [
-    {
-     "query": "differences.currentTrips.added.\"6\".pickup.name",
-     "expected": "Fitness Urbano"
-    },
-    {
-     "query": "differences.currentTrips.added.\"6\".destination.name",
-     "expected": "Pacific Cafe"
-    },
-    {
-     "query": "differences.currentTrips.added.\"6\".car.type",
-     "expected": "UdriverX"
     }
    ]
   },
