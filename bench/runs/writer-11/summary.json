@@ -1,0 +1,35 @@
+{
+  "writers": {
+    "deepseek-v4.1-flash": {
+      "n": 44,
+      "passed": 44,
+      "accuracy": 1,
+      "byKind": {
+        "abstain": {
+          "n": 5,
+          "passed": 5
+        },
+        "combine": {
+          "n": 8,
+          "passed": 8
+        },
+        "normalize": {
+          "n": 16,
+          "passed": 16
+        },
+        "compose": {
+          "n": 11,
+          "passed": 11
+        },
+        "extract": {
+          "n": 4,
+          "passed": 4
+        }
+      },
+      "usdPerCase": 0.00014787954545454547,
+      "medianMs": 777.2947079999999,
+      "errors": 0
+    }
+  },
+  "spendUsd": 0.006506700000000001
+}
