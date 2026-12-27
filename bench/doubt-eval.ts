@@ -4,8 +4,9 @@ import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { Effect } from 'effect';
 import { extract } from '../src/clairic.ts';
-import { copyInstructions, needsNewText, textForFields, UNSURE_TEXT, writerFromSpec } from '../src/writer.ts';
+import { copyInstructions, needsNewText, textForFields, writerFromSpec } from '../src/writer.ts';
 import { DOUBT_CASES } from './doubt-cases.ts';
+import { UNSURE_TEXT } from './doubt-rule.ts';
 import { DEFAULT_WRITER, pool, transport } from './lib.ts';
 
 const run = process.env.HAND_RUN ?? 'doubt-dev';
@@ -82,7 +83,7 @@ await pool(jobs, 6, async ({ c, repeat }) => {
   });
 });
 
-// Same order of choice as the relay arm in t4-e2e.ts.
+// The order of choice the relay arm in t4-e2e.ts had when these cases were written.
 const relay = (cutoff: number) => (row: Row) => {
   let asked = row.gate >= 0.5;
   const ok = row.fields.map((f) => {
@@ -94,8 +95,8 @@ const relay = (cutoff: number) => (row: Row) => {
   return { pass: ok.every(Boolean), asked, usd: row.usd.gate + row.usd.clairic + (asked ? row.usd.writer : 0) };
 };
 const policies: Record<string, (row: Row) => { pass: boolean; asked: boolean; usd: number }> = {
-  'before: no doubt rule': relay(Number.POSITIVE_INFINITY),
-  [`now: doubt over ${UNSURE_TEXT}`]: relay(UNSURE_TEXT),
+  'no doubt rule': relay(Number.POSITIVE_INFINITY),
+  [`before the writer had the last word: doubt over ${UNSURE_TEXT}`]: relay(UNSURE_TEXT),
   'textForFields in src/writer.ts': (row) => row.shipped,
   'doubt over 0.05': relay(0.05),
   'doubt over 0.2': relay(0.2),

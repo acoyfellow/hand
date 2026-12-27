@@ -5,7 +5,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { Effect } from 'effect';
 import { extract } from '../src/clairic.ts';
 import { ask } from '../src/clef.ts';
-import { copyInstructions, needsNewText, textForFields, unsureOfText, writerFromSpec } from '../src/writer.ts';
+import { copyInstructions, needsNewText, SURE_EMPTY, textForFields, writerFromSpec } from '../src/writer.ts';
+import { unsureOfText } from './doubt-rule.ts';
 import { DEFAULT_WRITER, pool, transport } from './lib.ts';
 import { TEXT_CASES } from './text-cases.ts';
 
@@ -95,7 +96,8 @@ await pool(jobs, 6, async ({ c, repeat }) => {
 
 type Pick = { readonly text: string | null; readonly asked: boolean };
 const generate = (row: Row) => row.gate >= 0.5;
-const now = (row: Row, f: FieldRow): Pick => {
+/** The rule hand had when these cases were written. */
+const before = (row: Row, f: FieldRow): Pick => {
   const asked = generate(row) || f.unsure;
   return { asked, text: (asked && f.writer) || (f.unsure ? null : f.found) };
 };
@@ -116,7 +118,7 @@ const sureEmpty =
     const asked = f.found !== null || f.pNull < cutoff;
     return { asked, text: asked ? f.writer : null };
   };
-/** As now, and the writer is also asked when Clef does not find the text exact. */
+/** As before, and the writer is also asked when Clef does not find the text exact. */
 const checked =
   (tau: number) =>
   (row: Row, f: FieldRow): Pick => {
@@ -125,8 +127,8 @@ const checked =
     return { asked, text: (asked && f.writer) || (doubtful ? null : f.found) };
   };
 const rules: Record<string, { pick: (row: Row, f: FieldRow) => Pick; check?: boolean }> = {
-  now: { pick: now },
-  'now, through textForFields': { pick: (row, f) => ({ asked: generate(row) || f.unsure, text: f.shipped }) },
+  'before: writer only when Clairic doubts its text': { pick: before },
+  'textForFields in src/writer.ts': { pick: (row, f) => ({ asked: generate(row) || f.found !== null || f.pNull < SURE_EMPTY, text: f.shipped }) },
   'Clairic decides whether, writer decides which': { pick: split },
   'as above, and a blank from the writer wins': { pick: strict },
   'writer for every field Clairic is under 0.9 sure to leave empty': { pick: sureEmpty(0.9) },

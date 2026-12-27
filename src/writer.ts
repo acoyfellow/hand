@@ -47,9 +47,8 @@ export function parseWriterValues(text: string, fields: readonly WriterField[]):
 // Some models think before they answer, even when asked not to, and thinking counts against the limit.
 const WRITER_TOKENS = [400, 2000] as const;
 
-/** Clairic is sure the field is needed but not sure which text it wants. A right value left at most 0.08 in our runs. */
-export const UNSURE_TEXT = 0.1;
-export const unsureOfText = (answer: Pick<ClairicAnswer, 'confidence' | 'pNull'>): boolean => 1 - answer.confidence - answer.pNull > UNSURE_TEXT;
+/** Below this, Clairic is not sure enough that a field stays empty, so the writer is asked too. */
+export const SURE_EMPTY = 0.9;
 
 export function llmWriter(transport: Transport, model: LlmModel, opts: { thinking?: boolean; prompt?: WriterPrompt } = {}): Writer {
   return (request) =>
@@ -131,10 +130,10 @@ export function writerFromSpec(transport: Transport, spec: string, opts: { think
 /** Where a field's text came from. null text: leave the field alone. */
 export interface FieldText {
   readonly text: string | null;
+  /** copied: the writer agreed with the text Clairic found in the task. */
   readonly from: 'copied' | 'written' | 'none';
-  /** What Clairic found in the task, and how unsure it was which text is right. */
+  /** What Clairic found in the task. */
   readonly found: string | null;
-  readonly unsure: boolean;
 }
 
 export interface FieldTextResult {
@@ -163,8 +162,9 @@ export function needsNewText(transport: Transport, task: string, model: ClefMode
 }
 
 /**
- * The text a task wants in each field. Clairic copies it from the task. The writer is asked when the task
- * needs new text, or when Clairic doubts what it found; if the writer then has nothing, the doubtful text is dropped.
+ * The text a task wants in each field. Clairic decides which fields the task touches: good at that, but it copies
+ * "report" where the task wants "report.pdf", and is sure of it. So the writer decides the text, and may leave it empty.
+ * It is asked when Clairic found text or is not sure the field stays empty, and for every field when the task needs new text.
  * Pass `newText` to reuse the answer of `needsNewText` for a later screen of the same task.
  */
 export function textForFields(
@@ -184,16 +184,14 @@ export function textForFields(
     const found = request.fields.map((field) => {
       const answer = copied.answers[field.key];
       const text = typeof answer?.value === 'string' && answer.value.trim() ? answer.value.trim() : null;
-      return { field, text, unsure: text !== null && answer !== undefined && unsureOfText(answer) };
+      return { field, text, ask: text !== null || (answer?.pNull ?? 1) < SURE_EMPTY };
     });
-    const toWrite = found.filter((f) => gate.p >= (opts.tau ?? 0.5) || f.unsure).map((f) => f.field);
+    const toWrite = found.filter((f) => gate.p >= (opts.tau ?? 0.5) || f.ask).map((f) => f.field);
     const written = toWrite.length ? yield* writer({ task: request.task, fields: toWrite }) : null;
     const fields = Object.fromEntries(
-      found.map(({ field, text, unsure }): [string, FieldText] => {
-        const fromWriter = written?.values[field.key] ?? null;
-        if (fromWriter) return [field.key, { text: fromWriter, from: 'written', found: text, unsure }];
-        if (text === null || unsure) return [field.key, { text: null, from: 'none', found: text, unsure }];
-        return [field.key, { text, from: 'copied', found: text, unsure }];
+      found.map(({ field, text: found }): [string, FieldText] => {
+        const text = written?.values[field.key]?.trim() || null;
+        return [field.key, { text, from: text === null ? 'none' : text === found ? 'copied' : 'written', found }];
       }),
     );
     return { fields, newText: gate.p, answers: copied.answers, written, usd: { clef: gate.costUsd, clairic: copied.costUsd, writer: written?.costUsd ?? 0 } };

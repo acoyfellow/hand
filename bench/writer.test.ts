@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { Effect } from 'effect';
-import { type FallbackResult, llmWriter, parseWriterValues, textForFields, unsureOfText, type WriterRequest } from '../src/writer.ts';
+import { type FallbackResult, llmWriter, parseWriterValues, textForFields, type WriterRequest } from '../src/writer.ts';
 import { WRITER_CASES } from './writer-cases.ts';
 import { type CaseResult, scoreCase, summarize } from './writer-eval.ts';
 
@@ -111,12 +111,6 @@ test('a complete answer is not asked for twice, whatever it says', async () => {
   }
 });
 
-test('doubt about which text is different from doubt that the field is needed', () => {
-  expect(unsureOfText({ confidence: 0.63, pNull: 0.05 })).toBe(true);
-  expect(unsureOfText({ confidence: 0.6, pNull: 0.39 })).toBe(false);
-  expect(unsureOfText({ confidence: 0.97, pNull: 0.03 })).toBe(false);
-});
-
 // Clef says how much the task needs new text; Clairic answers one field with the given text and scores.
 const fieldText = async (o: { gate: number; found: string | null; confidence: number; pNull: number; writes: string | null; newText?: number }) => {
   const asked: string[] = [];
@@ -138,24 +132,25 @@ const fieldText = async (o: { gate: number; found: string | null; confidence: nu
   return { f0: res.fields.f0, writerCalls: requests.length, modelCalls: asked.length };
 };
 
-test('text Clairic is sure of is typed without asking the writer', async () => {
-  const r = await fieldText({ gate: 0.1, found: 'SAVE10', confidence: 0.98, pNull: 0.01, writes: 'wrong' });
-  expect(r).toMatchObject({ f0: { text: 'SAVE10', from: 'copied' }, writerCalls: 0 });
+test('the writer decides the text, even when Clairic is sure of what it found', async () => {
+  const sure = { gate: 0.1, found: 'report', confidence: 0.98, pNull: 0.01 };
+  expect(await fieldText({ ...sure, writes: 'report.pdf' })).toMatchObject({ f0: { text: 'report.pdf', from: 'written', found: 'report' }, writerCalls: 1 });
+  expect(await fieldText({ ...sure, writes: 'report' })).toMatchObject({ f0: { text: 'report', from: 'copied' }, writerCalls: 1 });
+  expect(await fieldText({ ...sure, writes: null })).toMatchObject({ f0: { text: null, from: 'none', found: 'report' }, writerCalls: 1 });
 });
 
-test('text Clairic doubts goes to the writer, and is dropped if the writer has nothing', async () => {
-  const doubtful = { gate: 0.1, found: 'SAVE', confidence: 0.63, pNull: 0.05 };
-  expect(await fieldText({ ...doubtful, writes: 'SAVE10' })).toMatchObject({ f0: { text: 'SAVE10', from: 'written' }, writerCalls: 1 });
-  expect(await fieldText({ ...doubtful, writes: null })).toMatchObject({ f0: { text: null, from: 'none', found: 'SAVE' }, writerCalls: 1 });
+test('a field Clairic is sure stays empty is not sent to the writer, one it is unsure about is', async () => {
+  const empty = { gate: 0.1, found: null, confidence: 0.98, writes: 'https://example.com' };
+  expect(await fieldText({ ...empty, pNull: 0.99 })).toMatchObject({ f0: { text: null, from: 'none' }, writerCalls: 0 });
+  expect(await fieldText({ ...empty, pNull: 0.8 })).toMatchObject({ f0: { text: 'https://example.com', from: 'written' }, writerCalls: 1 });
 });
 
-test('a task that needs new text asks the writer, and keeps sure text if the writer has nothing', async () => {
-  const sure = { gate: 0.9, found: 'Jordan', confidence: 0.98, pNull: 0.01 };
-  expect(await fieldText({ ...sure, writes: 'Jordan C' })).toMatchObject({ f0: { text: 'Jordan C' }, writerCalls: 1 });
-  expect(await fieldText({ ...sure, writes: null })).toMatchObject({ f0: { text: 'Jordan', from: 'copied' }, writerCalls: 1 });
+test('a task that needs new text asks the writer about every field', async () => {
+  const r = await fieldText({ gate: 0.9, found: null, confidence: 0.98, pNull: 0.99, writes: 'Thanks' });
+  expect(r).toMatchObject({ f0: { text: 'Thanks', from: 'written' }, writerCalls: 1 });
 });
 
 test('a known newText answer is reused instead of asking Clef again', async () => {
-  const r = await fieldText({ gate: 0.9, found: 'Jordan', confidence: 0.98, pNull: 0.01, writes: 'x', newText: 0.1 });
-  expect(r).toMatchObject({ f0: { text: 'Jordan', from: 'copied' }, writerCalls: 0, modelCalls: 1 });
+  const r = await fieldText({ gate: 0.9, found: null, confidence: 0.98, pNull: 0.99, writes: 'x', newText: 0.1 });
+  expect(r).toMatchObject({ f0: { text: null, from: 'none' }, writerCalls: 0, modelCalls: 1 });
 });
