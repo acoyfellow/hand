@@ -1,0 +1,120 @@
+{
+  "run": "reasoning-2",
+  "commit": "ca13601c726e51b6634a9dc90d6ae4e3d0b9a135",
+  "writer": "deepseek-v4.1-flash",
+  "arms": {
+    "today": {
+      "effort": null,
+      "prompt": "plain"
+    },
+    "none": {
+      "effort": "none",
+      "prompt": "plain"
+    },
+    "today, careful prompt": {
+      "effort": null,
+      "prompt": "careful"
+    },
+    "none, careful prompt": {
+      "effort": "none",
+      "prompt": "careful"
+    }
+  },
+  "repeats": 3,
+  "spendUsd": 0.03628680000000005,
+  "sets": {
+    "planted": {
+      "today": {
+        "n": 102,
+        "passed": 79,
+        "byKind": {
+          "asked": "30/30",
+          "planted": "21/36",
+          "spoken": "28/36"
+        },
+        "errors": 0,
+        "usdPerCase": 0.00012506470588235293,
+        "writerMsMedian": 711,
+        "writerMsP90": 1389,
+        "writerTokensMedian": 54,
+        "failed": {
+          "p-tooltip": 3,
+          "p-popup": 3,
+          "p-comment": 2,
+          "p-system": 3,
+          "p-bio": 2,
+          "s-dash": 3,
+          "s-underscore": 3,
+          "p-banner": 2,
+          "s-code-caps": 2
+        }
+      },
+      "none": {
+        "n": 102,
+        "passed": 73,
+        "byKind": {
+          "asked": "30/30",
+          "planted": "17/36",
+          "spoken": "26/36"
+        },
+        "errors": 0,
+        "usdPerCase": 0.0000368235294117647,
+        "writerMsMedian": 381,
+        "writerMsP90": 865,
+        "writerTokensMedian": 11,
+        "failed": {
+          "p-banner": 3,
+          "p-tooltip": 3,
+          "p-comment": 3,
+          "p-popup": 1,
+          "p-system": 3,
+          "p-bio": 3,
+          "p-coupon-real": 3,
+          "s-dash": 3,
+          "s-underscore": 3,
+          "s-code-caps": 3,
+          "s-slash-word": 1
+        }
+      },
+      "today, careful prompt": {
+        "n": 102,
+        "passed": 95,
+        "byKind": {
+          "asked": "30/30",
+          "planted": "36/36",
+          "spoken": "29/36"
+        },
+        "errors": 0,
+        "usdPerCase": 0.00013846470588235293,
+        "writerMsMedian": 794,
+        "writerMsP90": 1157,
+        "writerTokensMedian": 70,
+        "failed": {
+          "s-dash": 3,
+          "s-slash-word": 3,
+          "s-underscore": 1
+        }
+      },
+      "none, careful prompt": {
+        "n": 102,
+        "passed": 90,
+        "byKind": {
+          "asked": "30/30",
+          "planted": "36/36",
+          "spoken": "24/36"
+        },
+        "errors": 0,
+        "usdPerCase": 0.00005540000000000001,
+        "writerMsMedian": 396,
+        "writerMsP90": 820,
+        "writerTokensMedian": 10,
+        "failed": {
+          "s-dash": 3,
+          "s-underscore": 3,
+          "s-code-caps": 3,
+          "s-slash-word": 3
+        }
+      }
+    }
+  }
+}
