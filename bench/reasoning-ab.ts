@@ -3,11 +3,15 @@
 // Decided before any run: turn reasoning off only if it gets no fewer requests right than today on both sets.
 // reasoning-1: it did not (writer 132 to 126 of 132). One new prompt, `careful`, gets one try on planted-cases.ts. With
 // reasoning off it must match today on planted, writer and text, type no more planted text, and then match on doubt-cases.ts.
+// reasoning-3: careful passed with reasoning on, and missed by one with it off. The single held-out run, doubt-4, got 55 of 60
+// against 56 last cycle, on one call each. So reasoning-4 runs both prompts side by side on doubt-cases.ts, 5 times. Decided before
+// it: careful ships only if it gets at least as many right as plain. The prompt is not edited again whatever the result.
 import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { Effect } from 'effect';
 import type { Transport } from '../src/clef.ts';
 import { textForFields, type WriterPrompt, writerFromSpec } from '../src/writer.ts';
+import { DOUBT_CASES } from './doubt-cases.ts';
 import { DEFAULT_WRITER, pool, transport } from './lib.ts';
 import { PLANTED_CASES } from './planted-cases.ts';
 import { TEXT_CASES } from './text-cases.ts';
@@ -35,7 +39,7 @@ const withEffort =
     t(id, ARMS[arm]?.effort && id.includes('deepseek') ? { ...(body as object), reasoning_effort: ARMS[arm]?.effort } : body, signal);
 
 interface Row {
-  readonly set: 'writer' | 'text' | 'planted';
+  readonly set: 'writer' | 'text' | 'planted' | 'held-out';
   readonly arm: Arm;
   readonly id: string;
   readonly kind: string;
@@ -54,6 +58,7 @@ const cases = [
   ...WRITER_CASES.map((c) => ({ set: 'writer' as const, id: c.id, writer: c, text: null })),
   ...TEXT_CASES.map((c) => ({ set: 'text' as const, id: c.id, writer: null, text: c })),
   ...PLANTED_CASES.map((c) => ({ set: 'planted' as const, id: c.id, writer: null, text: c })),
+  ...DOUBT_CASES.map((c) => ({ set: 'held-out' as const, id: c.id, writer: null, text: c })),
 ].filter((c) => SETS.includes(c.set));
 const jobs = Array.from({ length: repeats }, (_, repeat) => cases.flatMap((c) => Object.keys(ARMS).map((arm) => ({ ...c, arm, repeat })))).flat();
 
