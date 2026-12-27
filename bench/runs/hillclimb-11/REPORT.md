@@ -1,5 +1,7 @@
 # hillclimb-11: the writer decides the text, Clairic only decides which fields a task touches
 
+**Corrected in [`hillclimb-12`](../hillclimb-12/REPORT.md):** the 56 below is one run. Over 5 more runs this rule averaged 55.2 of 60.
+
 **Problem.** Clairic copies the wrong text and is sure of it: "report" where the task wants "report.pdf". hand asked the writer only when Clairic was in doubt, so these were typed as they were.
 
 **Change.** `textForFields` in `src/writer.ts` now sends the writer every field where Clairic found text, or where Clairic is less than 0.9 sure the field stays empty. The writer's answer is final, and it may leave the field empty. As before, every field goes to the writer when Clef says the task needs new text.

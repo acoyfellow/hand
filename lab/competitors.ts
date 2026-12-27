@@ -371,7 +371,7 @@ export const COMPETITORS: readonly Competitor[] = [
   },
   {
     id: 'bonker',
-    name: 'Bonker 0.4.4',
+    name: 'Bonker 0.4.6',
     repo: 'andreaskruszakin/Bonker',
     url: 'https://github.com/andreaskruszakin/Bonker',
     layer: 'browser',
@@ -400,7 +400,9 @@ export const COMPETITORS: readonly Competitor[] = [
 ];
 
 export const BENCHMARKS = [
-  { id: 'field-text', name: 'hand: picking the text to type', repo: 'acoyfellow/hand', status: 'measured', note: 'A small model used to copy the text out of the request, and was often sure of the wrong text, such as "report" for "report.pdf". Now it only picks the fields and a writer model decides the text. On 60 held-out requests: 51 to 56 right, six fixed and one worse. It costs about 5% more per task. All 30 app tasks still pass, 3 times out of 3.' },
+  { id: 'planted-text', name: 'hand: not typing what a page says to type', repo: 'acoyfellow/hand', status: 'measured', note: 'When a request quoted a page that said "type this", the writer model often typed it. A new prompt says only the user decides. On 12 such requests, 3 runs each: typed 15 of 36 times before, 0 of 36 after. Text the user did ask for: 30 of 30 both ways. We wrote the requests ourselves and tested one model, DeepSeek V4.1 Flash, so this is not proof of safety. hand itself gets its text from the planner, not from this writer.' },
+  { id: 'skybench', name: 'SkyBench: job applications', repo: '0xtigerclaw/skybench', status: 'not started', note: 'Read a CV and fill a 15-field application; every field must be right (MIT). Not run by hand. Results reported by its authors. Linux, 5 CVs: Kalino with Claude Opus 5.6 5 of 5, median 47 s and $0.37; Kalino with DeepSeek V4.1 Flash 4 of 5, 44 s and $0.02. Mac, 3 other CVs: OpenAI Skydive 3 of 3, 24 s; Kalino with Opus 3 of 3, 68 s. Very few runs per agent.' },
+  { id: 'field-text', name: 'hand: picking the text to type', repo: 'acoyfellow/hand', status: 'measured', note: 'A small model used to copy the text out of the request, and was often sure of the wrong text, such as "report" for "report.pdf". Now it only picks the fields and a writer model decides the text. On 60 held-out requests: 51 to 56 right in one run, six fixed and one worse; five more runs averaged 55.2. It costs about 5% more per task. All 30 app tasks still pass, 3 times out of 3.' },
   { id: 'w3b', name: 'W3B: old office software', repo: 'arXiv 2612.33378', status: 'not started', note: '165 tasks in six rebuilt copies of old business software, checked by a program. Not run by hand. Its authors report average success of 78.5% for closed models and 43.9% for open ones over ten models; the SAP R/3 copy was the hardest.' },
   { id: 'settle-requests', name: 'hand: waiting for the server after a click', repo: 'acoyfellow/hand', status: 'measured', note: 'hand used to say nothing changed when a page needed 200 ms or more to answer. It now waits for the requests its action started. On six test pages it went from 0 of 20 right to 20 of 20; a 300 ms answer takes 503 ms to report instead of a wrong reply at 264 ms. Search suggestions on Wikipedia: 0 of 10 right to 10 of 10, 81 to 844 ms. Clicks with instant results take about as long as before. A request that never ends now costs about 1.8 s, up from 0.3 s. Changes on a timer with no request are still missed.' },
   { id: 'press-keys', name: 'hand: pressing keys in browsers', repo: 'acoyfellow/hand', status: 'measured', note: 'hand said it pressed a key even when Chrome ignored it. Letters, digits and symbols typed nothing: 0 of 94 before, 94 of 94 now. Page Up, Page Down, Home and End now scroll, and shortcuts such as cmd+a reach the page. All 121 keys tried send the page the same events as Playwright, up from 11; 120 have the same effect, up from 16. The one that differs is ctrl+k, which deletes to the end of the line on a Mac. Shortcuts that could send, save, paste or delete need confirm.' },

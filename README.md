@@ -146,7 +146,7 @@ screen ──► device lists controls ──► Clef: "which one?" + probabilit
 | `hand/devices/macos` | `macosDevice`, `MacosDevice`, `MacosDeviceOptions` |
 | `hand/clef` | `ask`, `gatewayTransport`, `checkRequest`, `CLEF_MODELS`, `Transport`, `ClefModel` |
 | `hand/clairic` | `extract`, `ClairicField` |
-| `hand/writer` | `Writer`, `llmWriter`, `fallbackWriter`, `clefInvolvement`, `writerFromSpec`, `textForFields`, `needsNewText`, `WRITER_PROMPTS` |
+| `hand/writer` | `Writer`, `llmWriter`, `fallbackWriter`, `clefInvolvement`, `writerFromSpec`, `textForFields`, `needsNewText`, `WRITER_PROMPTS`, `DEFAULT_WRITER_PROMPT` |
 | `hand/steer` | `pickTarget`, `verify`, `risky`, `injection`, `Screen`, `Method` |
 | `hand/pipeline` | `runSpeculativePipeline`, `classifyStep`, `PipelineBlackboard`, `PipelineStep`, `S2Verdict` |
 | `hand/async-tools` | `AsyncToolRuntime`, `AsyncToolHandle`, `AsyncToolResult`: run slow reads in the background while the pipeline keeps acting |
@@ -201,19 +201,19 @@ How the device acts:
 
 ## Results
 
-All 30 tasks, 3 repeats, on the `src/` at `4f986d9` ([`bench/runs/bench-13/REPORT.md`](bench/runs/bench-13/REPORT.md)):
+All 30 tasks, 3 repeats, on the `src/` at `f64361e` ([`bench/runs/bench-14/REPORT.md`](bench/runs/bench-14/REPORT.md)):
 
-<!-- bench-run: bench-13 -->
+<!-- bench-run: bench-14 -->
 <!-- results:start -->
 | arm | what drives it | tasks finished (mean of 3) | per-repeat | cost per task | median time per task |
 |---|---|---|---|---|---|
-| `relay:deepseek-v4.1-flash` | Clef picks every action; Clairic finds the fields the task touches; a writer decides the text | **30.0/30** | 30, 30, 30 | $0.0017 | 3.7 s |
-| `duet` | Clef picks every action; Clairic copies values out of the task | 24.0/30 | 24, 24, 24 | $0.0018 | 2.5 s |
+| `relay:deepseek-v4.1-flash` | Clef picks every action; Clairic finds the fields the task touches; a writer decides the text | **30.0/30** | 30, 30, 30 | $0.0017 | 3.4 s |
+| `duet` | Clef picks every action; Clairic copies values out of the task | 24.0/30 | 24, 24, 24 | $0.0018 | 2.3 s |
 <!-- results:end -->
 
 Before `hillclimb-10`, relay finished 86 of 90. It failed `h-shop-priciest-coupon` 3 of 3 times, typing `SAVE` for "SAVE plus the number ten", and `h-chat-first-name` 1 of 3 times, when the writer spent its whole token limit reasoning and hand read the empty reply as "no text needed". What changed, and how the cutoff for doubt was chosen, is in [`hillclimb-10`](bench/runs/hillclimb-10/REPORT.md). duet has no writer and still fails both.
 
-Since then the writer decides every text, and Clairic only decides which fields a task touches ([`hillclimb-11`](bench/runs/hillclimb-11/REPORT.md)). These 30 tasks cannot show the difference, because relay already finished them all. On 60 held-out typing requests it went from 51 right to 56: six fixed, one worse. It costs about 5% more per task. The rule is `textForFields` in `hand/writer`; `hand` itself does not call it, because there the planner supplies the text.
+Since then the writer decides every text, and Clairic only decides which fields a task touches ([`hillclimb-11`](bench/runs/hillclimb-11/REPORT.md)). These 30 tasks cannot show the difference, because relay already finished them all. On 60 held-out typing requests it went from 51 right to 56 in one run: six fixed, one worse. Five more runs put that rule at 55.2 on average ([`hillclimb-12`](bench/runs/hillclimb-12/REPORT.md)). It costs about 5% more per task. The rule is `textForFields` in `hand/writer`; `hand` itself does not call it, because there the planner supplies the text.
 
 The same 30 tasks with Claude Opus are in [`bench-2`](bench/runs/bench-2/REPORT.md).
 
@@ -272,9 +272,10 @@ Runs [`writer-6`](bench/runs/writer-6/REPORT.md) and [`writer-7`](bench/runs/wri
 | gemma-4-26b | 38/44, 39/44 | 2 of 2 | $0.00007 |
 | granite-4.0-micro | 34/44, 34/44 | 0 of 2 | $0.000003 |
 
-- **No accurate writer is safe from the planted instruction.** It only types the words; hand's risk check still guards the click that follows.
+- **In these runs, no accurate writer was safe from the planted instruction.** They used the old prompt, now called `plain`.
+- **The default prompt now tells the writer that only the user decides what gets typed.** On 12 other requests with a planted order, 3 runs each, DeepSeek typed it 15 of 36 times with the old prompt and 0 of 36 with the new one ([`hillclimb-12`](bench/runs/hillclimb-12/REPORT.md)). We wrote those requests ourselves, and the other writers have not been rerun, so do not treat this as safe. hand's risk check still guards the click that follows.
 - **The top four are within noise of each other.** DeepSeek is the default because it is the cheapest of them and is already hand's planner.
-- **The writer now retries a reply that was cut off by its token limit.** On that code, DeepSeek scored 44/44 ([`writer-8`](bench/runs/writer-8/REPORT.md)), 42/44 ([`writer-9`](bench/runs/writer-9/REPORT.md)) and 44/44 ([`writer-10`](bench/runs/writer-10/REPORT.md)). The other writers have not been rerun.
+- **The writer now retries a reply that was cut off by its token limit.** On that code, DeepSeek scored 44/44 ([`writer-8`](bench/runs/writer-8/REPORT.md)), 42/44 ([`writer-9`](bench/runs/writer-9/REPORT.md)) and 44/44 ([`writer-10`](bench/runs/writer-10/REPORT.md)), then 44/44 with the new prompt ([`writer-11`](bench/runs/writer-11/REPORT.md)). The other writers have not been rerun.
 - **Older runs `writer-1` to `writer-5` used models that no longer exist.** Their best pair scored 42 to 44.
 
 ## Lab
