@@ -22,6 +22,8 @@ interface FieldRow {
   readonly want: string | null;
   readonly found: string | null;
   readonly unsure: boolean;
+  readonly confidence: number;
+  readonly pNull: number;
   readonly exact: number;
   readonly writer: string | null;
   readonly shipped: string | null;
@@ -67,6 +69,8 @@ await pool(jobs, 6, async ({ c, repeat }) => {
       want: c.fields[f.label]?.source ?? null,
       found,
       unsure: found !== null && answer !== undefined && unsureOfText(answer),
+      confidence: answer?.confidence ?? 0,
+      pNull: answer?.pNull ?? 1,
       exact,
       writer: written.values[f.key]?.trim() || null,
       shipped: shipped.fields[f.key]?.text ?? null,
@@ -100,6 +104,18 @@ const split = (row: Row, f: FieldRow): Pick => {
   const asked = generate(row) || f.found !== null;
   return { asked, text: (asked && f.writer) || (f.unsure ? null : f.found) };
 };
+/** As split, but a writer that has nothing also clears what Clairic found. */
+const strict = (row: Row, f: FieldRow): Pick => {
+  const asked = generate(row) || f.found !== null;
+  return { asked, text: asked ? f.writer : null };
+};
+/** As strict, and the writer is also asked about a field Clairic is not sure to leave empty; a field it is sure about stays empty. */
+const sureEmpty =
+  (cutoff: number) =>
+  (_: Row, f: FieldRow): Pick => {
+    const asked = f.found !== null || f.pNull < cutoff;
+    return { asked, text: asked ? f.writer : null };
+  };
 /** As now, and the writer is also asked when Clef does not find the text exact. */
 const checked =
   (tau: number) =>
@@ -112,6 +128,10 @@ const rules: Record<string, { pick: (row: Row, f: FieldRow) => Pick; check?: boo
   now: { pick: now },
   'now, through textForFields': { pick: (row, f) => ({ asked: generate(row) || f.unsure, text: f.shipped }) },
   'Clairic decides whether, writer decides which': { pick: split },
+  'as above, and a blank from the writer wins': { pick: strict },
+  'writer for every field Clairic is under 0.9 sure to leave empty': { pick: sureEmpty(0.9) },
+  'the same, under 0.97': { pick: sureEmpty(0.97) },
+  'the same, under 0.99': { pick: sureEmpty(0.99) },
   'Clef checks the text, 0.3': { pick: checked(0.3), check: true },
   'Clef checks the text, 0.5': { pick: checked(0.5), check: true },
   'Clef checks the text, 0.7': { pick: checked(0.7), check: true },
