@@ -1,0 +1,187 @@
+6 episodes to run, 0 already done, cap $0.37, $0.0000 already spent
+  staynb-2 1 outline {}
+  staynb-6 1 outline {}
+  staynb-8 1 outline {}
+  staynb-2 2 act {"intent":"e22"}
+  staynb-8 2 key {"key":"pagedown"}
+  staynb-8 3 outline {}
+  staynb-6 2 act {"intent":"e4"}
+  staynb-2 3 outline {}
+  staynb-8 4 key {"key":"pagedown"}
+  staynb-8 5 outline {}
+  staynb-6 3 key {"key":"pagedown"}
+  staynb-2 4 outline {}
+  staynb-6 4 outline {}
+  staynb-8 6 key {"key":"pagedown"}
+  staynb-2 5 key {"key":"pagedown"}
+  staynb-8 7 outline {}
+  staynb-6 5 key {"key":"pagedown"}
+  staynb-2 6 outline {}
+  staynb-8 8 key {"key":"pagedown"}
+  staynb-6 6 outline {}
+  staynb-8 9 outline {}
+  staynb-6 7 key {"key":"pagedown"}
+  staynb-8 10 key {"key":"pagedown"}
+  staynb-2 7 look {"question":"Is the booking form (check-in, check-out, guests, Reserve button) visible on screen?"}
+  staynb-6 8 outline {}
+  staynb-8 11 outline {}
+  staynb-8 12 key {"key":"pagedown"}
+  staynb-6 9 key {"key":"pagedown"}
+  staynb-8 13 outline {}
+  staynb-2 8 act {"intent":"e30"}
+  staynb-6 10 outline {}
+  staynb-8 14 key {"key":"pagedown"}
+  staynb-6 11 key {"key":"pagedown"}
+  staynb-2 9 outline {}
+  staynb-8 15 outline {}
+  staynb-6 12 outline {}
+  staynb-2 10 act {"intent":"e33"}
+  staynb-6 13 key {"key":"pagedown"}
+  staynb-8 16 key {"key":"pagedown"}
+  staynb-8 17 outline {}
+  staynb-2 11 act {"intent":"e35"}
+  staynb-6 14 outline {}
+  staynb-8 18 key {"key":"pagedown"}
+  staynb-2 12 act {"intent":"e35"}
+  staynb-8 19 outline {}
+  staynb-6 15 key {"key":"pagedown"}
+  staynb-6 16 outline {}
+  staynb-2 13 outline {}
+  staynb-8 20 key {"key":"pagedown"}
+  staynb-6 17 key {"key":"pagedown"}
+  staynb-2 14 act {"intent":"e34"}
+  staynb-8 21 outline {}
+  staynb-6 18 outline {}
+  staynb-8 22 key {"key":"pagedown"}
+  staynb-6 19 key {"key":"pagedown"}
+  staynb-2 15 outline {}
+  staynb-8 23 outline {}
+  staynb-6 20 outline {}
+  staynb-6 21 key {"key":"pagedown"}
+  staynb-2 16 look {"question":"Are the CHECK-IN and CHECK-OUT date fields filled in with dates?"}
+  staynb-8 24 key {"key":"pagedown"}
+  staynb-6 22 outline {}
+  staynb-2 17 act {"intent":"e29"}
+  staynb-8 25 outline {}
+  staynb-6 23 key {"key":"pagedown"}
+  staynb-6 24 outline {}
+  staynb-2 18 outline {}
+  staynb-8 26 key {"key":"pagedown"}
+  staynb-6 25 key {"key":"pagedown"}
+  staynb-8 27 outline {}
+  staynb-6 26 outline {}
+  staynb-8 28 key {"key":"pagedown"}
+  staynb-2 19 key {"key":"escape"}
+  staynb-6 27 key {"key":"pagedown"}
+  staynb-8 29 outline {}
+  staynb-6 28 outline {}
+  staynb-2 20 act {"intent":"e30"}
+  staynb-6 29 key {"key":"pagedown"}
+  staynb-2 21 act {"intent":"e29"}
+  staynb-8 30 key {"key":"pagedown"}
+  staynb-8 31 outline {}
+  staynb-6 30 outline {}
+  staynb-2 22 act {"intent":"e30"}
+  staynb-6 31 key {"key":"pagedown"}
+  staynb-6 32 outline {}
+  staynb-8 32 key {"key":"pagedown"}
+  staynb-2 23 outline {}
+  staynb-8 33 outline {}
+  staynb-6 33 key {"key":"space"}
+  staynb-2 24 act {"intent":"e14"}
+  staynb-6 34 key {"key":"down"}
+  staynb-8 34 key {"key":"pageup"}
+  staynb-6 35 outline {}
+  staynb-8 35 outline {}
+  staynb-2 25 outline {}
+  staynb-6 36 act {"intent":"e23"}
+  staynb-2 26 act {"intent":"e24"}
+  staynb-8 36 key {"key":"pagedown"}
+  staynb-8 37 outline {}
+  staynb-2 27 outline {}
+  staynb-6 37 outline {}
+  staynb-2 28 key {"key":"pagedown"}
+  staynb-8 38 key {"key":"pagedown"}
+  staynb-6 38 key {"key":"pagedown"}
+  staynb-2 29 outline {}
+  staynb-6 39 outline {}
+  staynb-8 39 outline {}
+  staynb-6 40 key {"key":"cmd+w"}
+  staynb-2 30 type {"text":"4242 4242 4242 4242","into":"e2"}
+  staynb-2 30 type {"text":"12/28","into":"e3"}
+fail deepseek-v4.1-flash staynb-6 r0 ended=turn-limit turns=40 $0.0459 37s total=$0.1258
+  staynb-2 30 type {"text":"123","into":"e4"}
+  staynb-2 30 type {"text":"28801","into":"e5"}
+  staynb-2 30 type {"text":"United States","into":"e7"}
+  staynb-2 30 type {"text":"Hi Alexa, we're a family of four visiting Asheville for a week with our two kids. Looking forward to the cabin!
+  staynb-2 31 outline {}
+  staynb-8 40 key {"key":"space"}
+fail deepseek-v4.1-flash staynb-8 r0 ended=turn-limit turns=40 $0.0459 38s total=$0.1288
+  staynb-2 32 look {"question":"Are the card number, expiration, CVV, ZIP and country fields filled in with values?"}
+  staynb-2 33 key {"key":"pagedown"}
+  staynb-2 34 outline {}
+STOP gemini-4-neon staynb-2 r0 ended=planner-unavailable turns=0 $0.0000 4s total=$0.1336 err=403: 
+  staynb-2 35 act {"intent":"e5"}
+STOP gemini-4-neon staynb-6 r0 ended=planner-unavailable turns=0 $0.0000 4s total=$0.1354 err=403: 
+  staynb-2 36 act {"intent":"e5","confirm":true}
+  staynb-2 37 outline {}
+  staynb-2 38 act {"intent":"e11"}
+  staynb-2 39 outline {}
+  staynb-2 40 act {"intent":"Trips"}
+PASS deepseek-v4.1-flash staynb-2 r0 ended=turn-limit turns=40 $0.0528 49s total=$0.1450
+{
+ "complete": false,
+ "capUsd": 0.37,
+ "spentUsd": 0.14498987999999996,
+ "stoppedBySpend": false,
+ "plannersRefused": [
+  "gemini-4-neon"
+ ],
+ "notRun": [
+  "gemini-4-neon|staynb-2|0",
+  "gemini-4-neon|staynb-6|0",
+  "gemini-4-neon|staynb-8|0"
+ ],
+ "cells": {
+  "deepseek-v4.1-flash dev": {
+   "episodes": 3,
+   "success": 1,
+   "successRate": 0.3333333333333333,
+   "claimedDone": 0,
+   "falseDone": 0,
+   "turns": 40,
+   "usdPerTask": 0.048225,
+   "seconds": 41.19627244466667
+  },
+  "deepseek-v4.1-flash held-out": {
+   "episodes": 0,
+   "success": 0,
+   "successRate": 0,
+   "claimedDone": 0,
+   "falseDone": 0,
+   "turns": 0,
+   "usdPerTask": 0,
+   "seconds": 0
+  },
+  "gemini-4-neon dev": {
+   "episodes": 0,
+   "success": 0,
+   "successRate": 0,
+   "claimedDone": 0,
+   "falseDone": 0,
+   "turns": 0,
+   "usdPerTask": 0,
+   "seconds": 0
+  },
+  "gemini-4-neon held-out": {
+   "episodes": 0,
+   "success": 0,
+   "successRate": 0,
+   "claimedDone": 0,
+   "falseDone": 0,
+   "turns": 0,
+   "usdPerTask": 0,
+   "seconds": 0
+  }
+ }
+}

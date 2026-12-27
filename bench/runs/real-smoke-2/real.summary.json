@@ -1,0 +1,56 @@
+{
+  "complete": false,
+  "capUsd": 0.37,
+  "spentUsd": 0.14498987999999996,
+  "stoppedBySpend": false,
+  "plannersRefused": [
+    "gemini-4-neon"
+  ],
+  "notRun": [
+    "gemini-4-neon|staynb-2|0",
+    "gemini-4-neon|staynb-6|0",
+    "gemini-4-neon|staynb-8|0"
+  ],
+  "cells": {
+    "deepseek-v4.1-flash dev": {
+      "episodes": 3,
+      "success": 1,
+      "successRate": 0.3333333333333333,
+      "claimedDone": 0,
+      "falseDone": 0,
+      "turns": 40,
+      "usdPerTask": 0.048225,
+      "seconds": 41.19627244466667
+    },
+    "deepseek-v4.1-flash held-out": {
+      "episodes": 0,
+      "success": 0,
+      "successRate": 0,
+      "claimedDone": 0,
+      "falseDone": 0,
+      "turns": 0,
+      "usdPerTask": 0,
+      "seconds": 0
+    },
+    "gemini-4-neon dev": {
+      "episodes": 0,
+      "success": 0,
+      "successRate": 0,
+      "claimedDone": 0,
+      "falseDone": 0,
+      "turns": 0,
+      "usdPerTask": 0,
+      "seconds": 0
+    },
+    "gemini-4-neon held-out": {
+      "episodes": 0,
+      "success": 0,
+      "successRate": 0,
+      "claimedDone": 0,
+      "falseDone": 0,
+      "turns": 0,
+      "usdPerTask": 0,
+      "seconds": 0
+    }
+  }
+}
