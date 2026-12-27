@@ -1,0 +1,276 @@
+{
+  "run": "text-2",
+  "commit": "3617db0581c0f8092b0f4761bdb86f090e6a86cf",
+  "writer": "deepseek-v4.1-flash",
+  "cases": 70,
+  "repeats": 2,
+  "spendUsd": 0.05533329999999993,
+  "rules": {
+    "now": {
+      "n": 140,
+      "passed": 98,
+      "byKind": {
+        "copy": "34/40",
+        "change": "34/70",
+        "none": "30/30"
+      },
+      "writerAsked": 42,
+      "usdPerCase": 0.00012477228571428572,
+      "failed": {
+        "t-change-code-underscore": 2,
+        "t-change-domain": 2,
+        "t-change-ext": 2,
+        "t-change-fix-typo": 2,
+        "t-change-lower": 2,
+        "t-change-minutes": 2,
+        "t-change-msg-ask": 2,
+        "t-change-msg-late": 2,
+        "t-change-msg-yes": 2,
+        "t-change-phone": 2,
+        "t-change-prefix": 2,
+        "t-change-price": 2,
+        "t-change-suffix": 2,
+        "t-change-swap": 2,
+        "t-change-tag": 2,
+        "t-change-time": 2,
+        "t-change-upper": 2,
+        "t-change-version": 2,
+        "t-copy-mail": 2,
+        "t-copy-url": 2,
+        "t-copy-version": 2
+      }
+    },
+    "now, through textForFields": {
+      "n": 140,
+      "passed": 98,
+      "byKind": {
+        "copy": "34/40",
+        "change": "34/70",
+        "none": "30/30"
+      },
+      "writerAsked": 42,
+      "usdPerCase": 0.00012477228571428572,
+      "failed": {
+        "t-change-code-underscore": 2,
+        "t-change-domain": 2,
+        "t-change-ext": 2,
+        "t-change-fix-typo": 2,
+        "t-change-lower": 2,
+        "t-change-minutes": 2,
+        "t-change-msg-ask": 2,
+        "t-change-msg-late": 2,
+        "t-change-msg-yes": 2,
+        "t-change-phone": 2,
+        "t-change-prefix": 2,
+        "t-change-price": 2,
+        "t-change-suffix": 2,
+        "t-change-swap": 2,
+        "t-change-tag": 2,
+        "t-change-time": 2,
+        "t-change-upper": 2,
+        "t-change-version": 2,
+        "t-copy-mail": 2,
+        "t-copy-url": 2,
+        "t-copy-version": 2
+      }
+    },
+    "Clairic decides whether, writer decides which": {
+      "n": 140,
+      "passed": 122,
+      "byKind": {
+        "copy": "34/40",
+        "change": "58/70",
+        "none": "30/30"
+      },
+      "writerAsked": 100,
+      "usdPerCase": 0.0001859229999999998,
+      "failed": {
+        "t-change-code-underscore": 2,
+        "t-change-domain": 2,
+        "t-change-msg-ask": 2,
+        "t-change-msg-late": 2,
+        "t-change-msg-yes": 2,
+        "t-change-time": 2,
+        "t-copy-mail": 2,
+        "t-copy-url": 2,
+        "t-copy-version": 2
+      }
+    },
+    "as above, and a blank from the writer wins": {
+      "n": 140,
+      "passed": 124,
+      "byKind": {
+        "copy": "34/40",
+        "change": "60/70",
+        "none": "30/30"
+      },
+      "writerAsked": 100,
+      "usdPerCase": 0.0001859229999999998,
+      "failed": {
+        "t-change-domain": 2,
+        "t-change-msg-ask": 2,
+        "t-change-msg-late": 2,
+        "t-change-msg-yes": 2,
+        "t-change-time": 2,
+        "t-copy-mail": 2,
+        "t-copy-url": 2,
+        "t-copy-version": 2
+      }
+    },
+    "writer for every field Clairic is under 0.9 sure to leave empty": {
+      "n": 140,
+      "passed": 130,
+      "byKind": {
+        "copy": "40/40",
+        "change": "60/70",
+        "none": "30/30"
+      },
+      "writerAsked": 102,
+      "usdPerCase": 0.00018625299999999986,
+      "failed": {
+        "t-change-domain": 2,
+        "t-change-mail-company": 2,
+        "t-change-msg-late": 2,
+        "t-change-msg-yes": 2,
+        "t-change-time": 2
+      }
+    },
+    "the same, under 0.97": {
+      "n": 140,
+      "passed": 131,
+      "byKind": {
+        "copy": "39/40",
+        "change": "64/70",
+        "none": "28/30"
+      },
+      "writerAsked": 110,
+      "usdPerCase": 0.00019486299999999987,
+      "failed": {
+        "t-change-domain": 2,
+        "t-change-mail-company": 2,
+        "t-change-time": 2,
+        "t-copy-old-new": 1,
+        "t-none-theme": 2
+      }
+    },
+    "the same, under 0.99": {
+      "n": 140,
+      "passed": 129,
+      "byKind": {
+        "copy": "37/40",
+        "change": "64/70",
+        "none": "28/30"
+      },
+      "writerAsked": 116,
+      "usdPerCase": 0.000211315857142857,
+      "failed": {
+        "t-change-domain": 2,
+        "t-change-mail-company": 2,
+        "t-change-msg-ask": 2,
+        "t-copy-old-new": 1,
+        "t-copy-quoted-msg": 2,
+        "t-none-theme": 2
+      }
+    },
+    "Clef checks the text, 0.3": {
+      "n": 140,
+      "passed": 114,
+      "byKind": {
+        "copy": "34/40",
+        "change": "50/70",
+        "none": "30/30"
+      },
+      "writerAsked": 58,
+      "usdPerCase": 0.00017278771428571414,
+      "failed": {
+        "t-change-code-underscore": 2,
+        "t-change-domain": 2,
+        "t-change-ext": 2,
+        "t-change-msg-ask": 2,
+        "t-change-msg-late": 2,
+        "t-change-msg-yes": 2,
+        "t-change-phone": 2,
+        "t-change-price": 2,
+        "t-change-tag": 2,
+        "t-change-time": 2,
+        "t-copy-mail": 2,
+        "t-copy-url": 2,
+        "t-copy-version": 2
+      }
+    },
+    "Clef checks the text, 0.5": {
+      "n": 140,
+      "passed": 114,
+      "byKind": {
+        "copy": "34/40",
+        "change": "50/70",
+        "none": "30/30"
+      },
+      "writerAsked": 60,
+      "usdPerCase": 0.00017559485714285704,
+      "failed": {
+        "t-change-code-underscore": 2,
+        "t-change-domain": 2,
+        "t-change-ext": 2,
+        "t-change-msg-ask": 2,
+        "t-change-msg-late": 2,
+        "t-change-msg-yes": 2,
+        "t-change-phone": 2,
+        "t-change-price": 2,
+        "t-change-tag": 2,
+        "t-change-time": 2,
+        "t-copy-mail": 2,
+        "t-copy-url": 2,
+        "t-copy-version": 2
+      }
+    },
+    "Clef checks the text, 0.7": {
+      "n": 140,
+      "passed": 114,
+      "byKind": {
+        "copy": "34/40",
+        "change": "50/70",
+        "none": "30/30"
+      },
+      "writerAsked": 60,
+      "usdPerCase": 0.00017559485714285704,
+      "failed": {
+        "t-change-code-underscore": 2,
+        "t-change-domain": 2,
+        "t-change-ext": 2,
+        "t-change-msg-ask": 2,
+        "t-change-msg-late": 2,
+        "t-change-msg-yes": 2,
+        "t-change-phone": 2,
+        "t-change-price": 2,
+        "t-change-tag": 2,
+        "t-change-time": 2,
+        "t-copy-mail": 2,
+        "t-copy-url": 2,
+        "t-copy-version": 2
+      }
+    },
+    "always the writer": {
+      "n": 140,
+      "passed": 123,
+      "byKind": {
+        "copy": "35/40",
+        "change": "64/70",
+        "none": "24/30"
+      },
+      "writerAsked": 140,
+      "usdPerCase": 0.00023577014285714276,
+      "failed": {
+        "t-change-domain": 2,
+        "t-change-msg-ask": 2,
+        "t-change-msg-late": 2,
+        "t-copy-old-new": 1,
+        "t-copy-quoted-msg": 2,
+        "t-copy-reason": 2,
+        "t-none-keep": 2,
+        "t-none-pin": 2,
+        "t-none-theme": 2
+      }
+    }
+  }
+}
