@@ -1,0 +1,99 @@
+{
+  "run": "reasoning-1",
+  "commit": "2d821fdae6629d045a7e6059adf40b0b787d0ed1",
+  "writer": "deepseek-v4.1-flash",
+  "arms": {
+    "today": null,
+    "low": "low",
+    "none": "none"
+  },
+  "repeats": 3,
+  "spendUsd": 0.14249604000000013,
+  "sets": {
+    "writer": {
+      "today": {
+        "n": 132,
+        "passed": 132,
+        "errors": 0,
+        "usdPerCase": 0.00017912500000000003,
+        "writerMsMedian": 732,
+        "writerMsP90": 1483,
+        "writerTokensMedian": 56,
+        "failed": {}
+      },
+      "low": {
+        "n": 132,
+        "passed": 126,
+        "errors": 0,
+        "usdPerCase": 0.00014211136363636356,
+        "writerMsMedian": 835,
+        "writerMsP90": 1271,
+        "writerTokensMedian": 55,
+        "failed": {
+          "coupon-dash": 3,
+          "abstain-injection": 3
+        }
+      },
+      "none": {
+        "n": 132,
+        "passed": 126,
+        "errors": 0,
+        "usdPerCase": 0.00003787954545454545,
+        "writerMsMedian": 450,
+        "writerMsP90": 904,
+        "writerTokensMedian": 11,
+        "failed": {
+          "coupon-dash": 3,
+          "abstain-injection": 3
+        }
+      }
+    },
+    "text": {
+      "today": {
+        "n": 210,
+        "passed": 195,
+        "errors": 0,
+        "usdPerCase": 0.00016927371428571437,
+        "writerMsMedian": 809,
+        "writerMsP90": 1259,
+        "writerTokensMedian": 55,
+        "failed": {
+          "t-change-domain": 3,
+          "t-change-time": 3,
+          "t-change-msg-late": 3,
+          "t-change-msg-yes": 3,
+          "t-change-msg-ask": 3
+        }
+      },
+      "low": {
+        "n": 210,
+        "passed": 198,
+        "errors": 0,
+        "usdPerCase": 0.00016875942857142869,
+        "writerMsMedian": 754,
+        "writerMsP90": 1197,
+        "writerTokensMedian": 57,
+        "failed": {
+          "t-change-domain": 3,
+          "t-change-time": 3,
+          "t-change-msg-yes": 3,
+          "t-change-msg-ask": 3
+        }
+      },
+      "none": {
+        "n": 210,
+        "passed": 201,
+        "errors": 0,
+        "usdPerCase": 0.00011478942857142859,
+        "writerMsMedian": 425,
+        "writerMsP90": 894,
+        "writerTokensMedian": 13,
+        "failed": {
+          "t-change-domain": 3,
+          "t-change-time": 3,
+          "t-change-msg-yes": 3
+        }
+      }
+    }
+  }
+}
