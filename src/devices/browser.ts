@@ -453,7 +453,15 @@ interface PageRead {
 
 async function readCandidates(cdp: Cdp, viewport: { width: number; height: number }, wholeTree: boolean): Promise<PageRead> {
   const unplaced: number[] = [];
-  const [, scan] = await Promise.all([cdp.send('DOM.getDocument', { depth: 0 }), scanPage(cdp)]);
+  const [, scan] = await Promise.all([
+    cdp.send('DOM.getDocument', { depth: 0 }),
+    // The page can go to another one halfway through the scan.
+    scanPage(cdp).catch((error) => {
+      if (wholeTree) throw error;
+      return undefined;
+    }),
+  ]);
+  if (!scan) return { candidates: [], unplaced, lost: true };
   const controls = wholeTree ? undefined : scan.controls;
   const axNode = async (target: { objectId: string } | { backendNodeId: number }) =>
     (await cdp.send('Accessibility.getPartialAXTree', { ...target, fetchRelatives: false })).nodes[0] as AxNode | undefined;
