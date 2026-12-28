@@ -40,3 +40,7 @@ Desk-3's limits apply: 30 turns and 4 minutes per task, one scored attempt.
 
 - The code under test is `main` at `bfd4396`, not `3bc68fd`. It adds the check that refuses an old id when it may now be another control of the same name.
 - That check has only been tested against a simulated Mac app. This run also counts how often hand refuses an id as stale, and in which tasks.
+
+## Second addendum, 2026-12-27, before any episode
+
+- The code under test is now `main` at `8c48f11`, not `bfd4396`. Most of what it adds is for browsers: replies name new controls with their ids.
