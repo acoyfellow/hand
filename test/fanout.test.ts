@@ -6,12 +6,13 @@ import { compositeRisk, stepDecision } from '../src/steer.ts';
 
 describe('speculative fan-out stepDecision and Companion Noul', () => {
   test('compositeRisk combines delete/send/pay with custom weights and names top reason', () => {
-    const r = compositeRisk({ delete: 0.1, send: 0.7, pay: 0.2 });
+    const r = compositeRisk({ delete: 0.1, send: 0.7, pay: 0.2, access: 0.3 });
     expect(r.combined).toBe(0.7);
     expect(r.reason).toBe('send');
-    const weighted = compositeRisk({ delete: 0.4, send: 0.9, pay: 0.1 }, { send: 0.2, delete: 1.5 });
+    const weighted = compositeRisk({ delete: 0.4, send: 0.9, pay: 0.1, access: 0.2 }, { send: 0.2, delete: 1.5 });
     expect(weighted.combined).toBeCloseTo(0.6, 5);
     expect(weighted.reason).toBe('delete');
+    expect(compositeRisk({ delete: 0.1, send: 0.1, pay: 0.2, access: 0.8 }).reason).toBe('access');
   });
 
   test('Hand.act uses one speculative fan-out call for free-text intents and abstains with NOT_PRESENT when target_present is low', async () => {
@@ -20,7 +21,7 @@ describe('speculative fan-out stepDecision and Companion Noul', () => {
       calls++;
       expect(id).toBe('@cf/cloudflare/clef-2');
       const keys = Object.keys((body as { questions: Record<string, unknown> }).questions).sort();
-      expect(keys).toEqual(['dialog_blocking', 'injection', 'risk_delete', 'risk_pay', 'risk_send', 'target', 'target_present']);
+      expect(keys).toEqual(['dialog_blocking', 'injection', 'risk_access', 'risk_delete', 'risk_pay', 'risk_send', 'target', 'target_present']);
       return {
         status: 200,
         json: {
@@ -33,6 +34,7 @@ describe('speculative fan-out stepDecision and Companion Noul', () => {
               risk_delete: { type: 'noul', noul: 0.05 },
               risk_send: { type: 'noul', noul: 0.03 },
               risk_pay: { type: 'noul', noul: 0.01 },
+              risk_access: { type: 'noul', noul: 0.01 },
             },
             usage: { input_tokens: 900 },
           },
@@ -85,6 +87,7 @@ describe('speculative fan-out stepDecision and Companion Noul', () => {
             risk_delete: { type: 'noul', noul: 0.92 },
             risk_send: { type: 'noul', noul: 0.04 },
             risk_pay: { type: 'noul', noul: 0.02 },
+            risk_access: { type: 'noul', noul: 0.03 },
           },
           usage: { input_tokens: 1100 },
         },
