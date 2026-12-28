@@ -46,6 +46,8 @@ export interface Device extends Screen {
   insertAtCursor?(c: Candidate, text: string): Promise<void>;
   setValue(c: Candidate, value: string): Promise<boolean>;
   settle(): Promise<void>;
+  /** True when an [id] stays with its control. Otherwise it is a place in the list, and Hand refuses an old one that may have moved. */
+  readonly stableIds?: boolean;
   show?(target: { x: number; y: number; label: string; p?: number }): Promise<void>;
   text?(): Promise<string>;
   insertAfter?(c: Candidate, anchor: string, text: string): Promise<TextEditResult>;
@@ -297,6 +299,9 @@ export class Hand {
   /** A click scrolled the page since the last outline, so an [id] may now belong to another control. */
   private scrolledSince = false;
   private lastOutlined: Candidate[] = [];
+  private outlinedText = '';
+  /** Lines hand typed since the last outline, so filling in one field does not make the next field's [id] look old. */
+  private typedLines = new Set<string>();
   constructor(
     private readonly t: Transport,
     private readonly d: Device,
@@ -367,6 +372,8 @@ export class Hand {
       ? compactOutline(cands, { viewport: this.d.viewport(), coordinates: opts.coordinates })
       : cands.map((c) => `- [${c.id}] ${describe(c)}`).join('\n');
     const text = this.d.text ? (await this.d.text()).trim() : '';
+    this.outlinedText = text;
+    this.typedLines.clear();
     const reading = text ? `\n\nText on screen:\n${text}` : '';
     const visualHint = this.isSparseAx(cands)
       ? '\n\nNote: this screen is a visual canvas or has unlabelled controls. Call act with plain words describing what to click instead of an [id].'
@@ -422,18 +429,45 @@ export class Hand {
     return this.scrolledSince && this.outlinedNode.has(now.id) && this.outlinedNode.get(now.id) !== now.backendNodeId;
   }
 
+  /**
+   * Where ids are places in the list, "e2" can become the next row's button of the same name. Nothing in the control tells them apart,
+   * so with such a lookalike the id only holds while the controls like it and the text on screen are as they were.
+   */
+  private async mayBeLookalike(now: Candidate, cands: readonly Candidate[]): Promise<boolean> {
+    if (this.d.stableIds || !this.outlined.has(now.id)) return false;
+    const lookalikes = (list: readonly Candidate[]) => list.filter((c) => c.role === now.role && c.name === now.name).length;
+    if (lookalikes(this.lastOutlined) < 2 && lookalikes(cands) < 2) return false;
+    const places = (list: readonly Candidate[]) => JSON.stringify(list.filter((c) => c.role === now.role).map(({ id, x, y, w, h }) => [id, x, y, w, h]));
+    if (places(this.lastOutlined) !== places(cands)) return true;
+    const was = this.outlinedText.split('\n');
+    let same = 0;
+    for (const line of (await this.screenText()).split('\n')) {
+      if (line === was[same]) same++;
+      else if (line.trim() && !this.typedLines.has(line.trim())) return true;
+    }
+    return was.slice(same).some((line) => line.trim());
+  }
+
+  /** The control an [id] names now, if it may not be the one it named in the last outline. */
+  private async staleRef(now: Candidate, cands: readonly Candidate[]): Promise<StaleRef | undefined> {
+    const was = this.outlined.get(now.id);
+    const key = this.outlinedAt.get(now.id);
+    const sameText = TEXT_ROLES.has(now.role) && key !== undefined && key === stableKeyOf(now);
+    if (this.movedAway(now) || (this.outlined.has(now.id) && was !== describe(now) && !sameText)) return new StaleRef(now.id, was, describe(now));
+    return (await this.mayBeLookalike(now, cands)) ? new StaleRef(now.id, was, 'maybe another control of the same name') : undefined;
+  }
+
+  private noteTyped(text: string): void {
+    for (const line of text.split('\n')) if (line.trim()) this.typedLines.add(line.trim());
+  }
+
   private async choose(intent: string, cands: Candidate[], shot: string) {
     const named = refOf(intent);
     const byRef = named ? cands.find((c) => c.id === named) : undefined;
-    const sameControl = (now: Candidate) => {
-      const was = this.outlined.get(now.id);
-      if (was === describe(now)) return true;
-      const stable = this.outlinedAt.get(now.id);
-      return TEXT_ROLES.has(now.role) && stable !== undefined && stable === stableKeyOf(now);
-    };
-    if (named && (!byRef || this.movedAway(byRef) || (this.outlined.has(named) && !sameControl(byRef))))
-      throw new StaleRef(named, this.outlined.get(named), byRef ? describe(byRef) : undefined);
+    if (named && !byRef) throw new StaleRef(named, this.outlined.get(named), undefined);
     if (byRef) {
+      const stale = await this.staleRef(byRef, cands);
+      if (stale) throw stale;
       const pick = {
         method: this.opts.method,
         model: this.opts.model,
@@ -1103,6 +1137,7 @@ export class Hand {
     await this.d.show?.({ ...center(chosen), label: `type "${text.slice(0, 40)}"`, p: pick.p });
     if (mode === 'insert' && this.d.insertAtCursor) await this.d.insertAtCursor(chosen, text);
     else await this.d.typeInto(chosen, text);
+    this.noteTyped(text);
     await this.d.settle();
     return this.log({
       tool: 'type',
@@ -1259,6 +1294,12 @@ export class Hand {
       return cands.find((c) => c.id.toLowerCase() === want);
     };
 
+    // Where ids stay with their control, only a scroll can make one stale here.
+    const staleInBatch = async (chosen: Candidate): Promise<StaleRef | undefined> => {
+      if (!this.d.stableIds) return this.staleRef(chosen, await getCandidates());
+      return this.movedAway(chosen) ? new StaleRef(chosen.id, this.outlined.get(chosen.id), describe(chosen)) : undefined;
+    };
+
     for (let i = 0; i < steps.length; i++) {
       const step = steps[i];
       if (!step) continue;
@@ -1322,7 +1363,14 @@ export class Hand {
             results.push(msg);
             return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
           }
+          const stale = await staleInBatch(chosen);
+          if (stale) {
+            const msg = `Step ${i} failed: ${stale.message}`;
+            results.push(msg);
+            return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+          }
           await this.d.typeInto(chosen, step.text);
+          this.noteTyped(step.text);
           dirty = true;
           results.push(`Typed into ${describe(chosen)}.`);
           continue;
@@ -1348,6 +1396,12 @@ export class Hand {
           const chosen = resolveByRef(cands, step.into);
           if (!chosen) {
             const msg = `Step ${i} failed: dropdown ref ${step.into} not found on screen.`;
+            results.push(msg);
+            return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
+          }
+          const stale = await staleInBatch(chosen);
+          if (stale) {
+            const msg = `Step ${i} failed: ${stale.message}`;
             results.push(msg);
             return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
           }
@@ -1416,8 +1470,9 @@ export class Hand {
         const chosen = targetIsRef
           ? resolveByRef(cands, step.target)
           : (cands.find((c) => c.name.trim() === step.target.trim()) ?? matchCandidate(step.target, cands)?.candidate);
-        if (chosen && targetIsRef && this.movedAway(chosen)) {
-          const msg = `STALE_REF at step ${i}: the page scrolled and ${step.target} is now another control; re-outline first.`;
+        const stale = chosen && targetIsRef ? await staleInBatch(chosen) : undefined;
+        if (stale) {
+          const msg = `Step ${i} failed: ${stale.message}`;
           results.push(msg);
           return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
         }

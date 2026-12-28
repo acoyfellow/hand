@@ -189,6 +189,7 @@ export const FIELD_NOTES: Record<string, Record<string, string>> = {
   },
   'Device extends Screen': {
     drag: 'Smooth interpolated pointer drag between two screen points (3D orbit, canvas pan, sliders).',
+    stableIds: 'True when an [id] stays with its control. Without it, Hand refuses an old [id] that may now be a lookalike.',
     aim: 'Find a point where a click reaches a control, scrolling if needed, or name what covers it.',
     holdDrag: 'Hold pointer down and stream through multiple waypoints without releasing.',
     candidates: 'Everything on screen that can be acted on.',

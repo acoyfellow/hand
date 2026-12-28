@@ -751,6 +751,7 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
     return cands;
   };
   return {
+    stableIds: true,
     viewport: () => viewport,
     screenshot: (clip) => browserScreenshot(cdp, clip, opts.jpegQuality),
     marked: (cands) => withOverlay(cdp, cands),
