@@ -32,14 +32,8 @@ export interface McpTool {
 
 const app = { type: 'string', description: 'Exact app name as shown by the apps tool, for example "TextEdit" or "Google Chrome".' };
 const agent = { type: 'string', description: 'Optional id of the agent acting, so parallel agents get their own cursor and take turns.' };
-const intoArg = {
-  type: 'string',
-  description: 'The control: its id from outline or from a later reply, such as "e3", or plain words, such as "the note body".',
-};
-const intentArg = {
-  type: 'string',
-  description: 'What to click: an id from outline or from a later reply, such as "e3", or plain words, such as "the New Document button".',
-};
+const intoArg = { type: 'string', description: 'The control: its id from outline, such as "e3", or plain words, such as "the note body".' };
+const intentArg = { type: 'string', description: 'What to click: an id from outline, such as "e3", or plain words, such as "the New Document button".' };
 const confirmArg = { type: 'boolean', description: 'Set true only when the user clearly asked for this destructive action. Default false.' };
 const textArg = { type: 'string', description: 'The text to type.' };
 const afterArg = { type: 'string', description: 'Text from the line to add to. The new text goes at the end of that line and nothing else changes.' };

@@ -237,35 +237,21 @@ const lineSet = (text: string) =>
       .filter(Boolean),
   );
 
-const MAX_NEW_CONTROLS = 25;
-const MAX_NEW_LINES = 20;
-
-/** Controls that came, or now say something else. One the page only rebuilt, with the same name and as many like it, is not new. */
-function newControls(before: readonly Candidate[], after: readonly Candidate[]): Candidate[] {
-  const wasAt = new Map(before.map((c) => [c.id, describe(c)]));
-  const count = (list: readonly Candidate[], name: string) => list.filter((c) => describe(c) === name).length;
-  return after.filter((c) => wasAt.get(c.id) !== describe(c) && count(after, describe(c)) > count(before, describe(c)));
-}
-
-/** With ids, the reply names new controls the way outline does, so a caller can use them without another outline. */
-export function describeChange(before: Candidate[], after: Candidate[], textBefore: string, textAfter: string, ids = false): string {
+export function describeChange(before: Candidate[], after: Candidate[], textBefore: string, textAfter: string): string {
   const was = new Set(before.map(describe));
   const now = new Set(after.map(describe));
-  const appeared = ids ? newControls(before, after).map((c) => `[${c.id}] ${describe(c)}`) : [...now].filter((control) => !was.has(control));
-  const [maxControls, maxLines] = ids ? [MAX_NEW_CONTROLS, MAX_NEW_LINES] : [6, 6];
+  const appeared = [...now].filter((control) => !was.has(control));
   const gone = [...was].filter((control) => !now.has(control));
   const linesWas = lineSet(textBefore);
   const newText = [...lineSet(textAfter)].filter((line) => !linesWas.has(line));
   const parts = [
     newText.length
       ? `new text: ${newText
-          .slice(0, maxLines)
+          .slice(0, 6)
           .map((line) => JSON.stringify(line.slice(0, 120)))
-          .join(', ')}${ids && newText.length > maxLines ? ` (+${newText.length - maxLines} more lines)` : ''}`
+          .join(', ')}`
       : '',
-    appeared.length
-      ? `new controls: ${appeared.slice(0, maxControls).join(', ')}${appeared.length > maxControls ? ` (+${appeared.length - maxControls} more)` : ''}`
-      : '',
+    appeared.length ? `new controls: ${appeared.slice(0, 6).join(', ')}${appeared.length > 6 ? ` (+${appeared.length - 6} more)` : ''}` : '',
     gone.length ? `gone: ${gone.slice(0, 6).join(', ')}${gone.length > 6 ? ` (+${gone.length - 6} more)` : ''}` : '',
   ].filter(Boolean);
   return parts.length ? `${parts.join('; ')}.` : '';
@@ -433,27 +419,6 @@ export class Hand {
     return { note: this.formatInjectionWarning(shot, r.p), cost: r.costUsd };
   }
 
-  /** What an action changed. Where ids stay with their control, the ids named here are as good as an outline's. */
-  private changeOf(before: Candidate[], after: Candidate[], textBefore: string, textAfter: string): string {
-    if (this.d.stableIds)
-      for (const c of newControls(before, after).slice(0, MAX_NEW_CONTROLS)) {
-        this.outlined.set(c.id, describe(c));
-        this.outlinedNode.set(c.id, c.backendNodeId);
-      }
-    return describeChange(before, after, textBefore, textAfter, this.d.stableIds);
-  }
-
-  private async see(): Promise<{ cands: Candidate[]; text: string }> {
-    const [cands, text] = await Promise.all([this.d.candidates(), this.screenText()]);
-    return { cands, text };
-  }
-
-  /** Text hand typed itself is not news. */
-  private async changeSince(seen: { cands: Candidate[]; text: string }, typed = ''): Promise<string> {
-    const now = await this.see();
-    return this.changeOf(seen.cands, now.cands, `${seen.text}\n${typed}`, now.text);
-  }
-
   private async aimAt(c: Candidate): Promise<Aim | undefined> {
     const aim = await this.d.aim?.(c);
     if (aim && ('coveredBy' in aim || aim.scrolled)) this.scrolledSince = true;
@@ -461,7 +426,7 @@ export class Hand {
   }
 
   private movedAway(now: Candidate): boolean {
-    return !this.d.stableIds && this.scrolledSince && this.outlinedNode.has(now.id) && this.outlinedNode.get(now.id) !== now.backendNodeId;
+    return this.scrolledSince && this.outlinedNode.has(now.id) && this.outlinedNode.get(now.id) !== now.backendNodeId;
   }
 
   /**
@@ -878,16 +843,16 @@ export class Hand {
     let tail = '';
     if (this.opts.verify) {
       const [candsAfter, textAfter] = await Promise.all([this.d.candidates(), this.screenText()]);
-      let change = this.changeOf(cands, candsAfter, textBefore, textAfter);
+      let change = describeChange(cands, candsAfter, textBefore, textAfter);
       if (!change) {
         await this.d.settle();
         const [candsLater, textLater] = await Promise.all([this.d.candidates(), this.screenText()]);
-        change = this.changeOf(cands, candsLater, textBefore, textLater);
+        change = describeChange(cands, candsLater, textBefore, textLater);
       }
       if (!change && !mouseFirst && chosen && this.d.press && this.d.pointerClick && (await this.d.pointerClick(chosen))) {
         await this.d.settle();
         const [candsRetry, textRetry] = await Promise.all([this.d.candidates(), this.screenText()]);
-        const retried = this.changeOf(cands, candsRetry, textBefore, textRetry);
+        const retried = describeChange(cands, candsRetry, textBefore, textRetry);
         if (retried) {
           this.pressIgnored = true;
           change = `${retried} (the accessibility press did nothing, so hand clicked it with the mouse)`;
@@ -909,11 +874,7 @@ export class Hand {
       }
     }
     const verifyMs = this.opts.verify ? performance.now() - verifyStart : 0;
-    const scrolledNote = !aim?.scrolled
-      ? ''
-      : this.d.stableIds
-        ? ' Scrolled to reach it.'
-        : ' Scrolled to reach it, so call outline before using another [id].';
+    const scrolledNote = aim?.scrolled ? ' Scrolled to reach it, so call outline before using another [id].' : '';
     const summaryText = `Clicked ${what} (p=${fmt(pick.p)}).${tail}${scrolledNote}${inj.note}`;
     let settledObsId: string | undefined;
     if (evidence && inFlightId) {
@@ -1094,7 +1055,7 @@ export class Hand {
     const textBefore = await this.screenText();
     const outcome = await this.d.gesture(action, found.chosen, dropOn?.chosen);
     await this.d.settle();
-    const change = this.changeOf(before, await this.d.candidates(), textBefore, await this.screenText());
+    const change = describeChange(before, await this.d.candidates(), textBefore, await this.screenText());
     return this.log({
       tool: 'pointer',
       args,
@@ -1174,16 +1135,14 @@ export class Hand {
         ms: performance.now() - t0,
       });
     await this.d.show?.({ ...center(chosen), label: `type "${text.slice(0, 40)}"`, p: pick.p });
-    const seen = this.d.stableIds ? await this.see() : undefined;
     if (mode === 'insert' && this.d.insertAtCursor) await this.d.insertAtCursor(chosen, text);
     else await this.d.typeInto(chosen, text);
     this.noteTyped(text);
     await this.d.settle();
-    const change = seen ? await this.changeSince(seen, text) : '';
     return this.log({
       tool: 'type',
       args: { text, into },
-      result: `${mode === 'insert' ? 'Inserted at the cursor in' : 'Typed into'} ${describe(chosen)} (p=${fmt(pick.p)}).${change ? ` Changed: ${change}` : ''}`,
+      result: `${mode === 'insert' ? 'Inserted at the cursor in' : 'Typed into'} ${describe(chosen)} (p=${fmt(pick.p)}).`,
       clicked: describe(chosen),
       p: pick.p,
       costUsd: pick.costUsd,
@@ -1213,16 +1172,12 @@ export class Hand {
         costUsd: pick.costUsd,
         ms: performance.now() - t0,
       });
-    const seen = this.d.stableIds ? await this.see() : undefined;
     const ok = await this.d.setValue(chosen, value);
     await this.d.settle();
-    const change = seen && ok ? await this.changeSince(seen) : '';
     return this.log({
       tool: 'select',
       args: { value, into },
-      result: ok
-        ? `Set ${describe(chosen)} to "${value}".${change ? ` Changed: ${change}` : ''}`
-        : `Could not set ${describe(chosen)} to "${value}" (no such option?).`,
+      result: ok ? `Set ${describe(chosen)} to "${value}".` : `Could not set ${describe(chosen)} to "${value}" (no such option?).`,
       clicked: describe(chosen),
       p: pick.p,
       costUsd: pick.costUsd,
@@ -1246,17 +1201,14 @@ export class Hand {
         ms: performance.now() - t0,
       });
     }
-    const seen = this.d.stableIds ? await this.see() : undefined;
     try {
       await this.d.pressKey(key);
     } catch (error) {
       if (!(error instanceof UnknownKeyError)) throw error;
       return this.log({ tool: 'key', args: { key }, result: `FAILED: ${error.message}. Nothing was pressed.`, costUsd: 0, ms: performance.now() - t0 });
     }
-    if (risk || seen) await this.d.settle();
-    const change = seen ? await this.changeSince(seen) : undefined;
-    const tail = change === undefined ? '' : change ? ` Changed: ${change}` : ' No change in the controls or text.';
-    return this.log({ tool: 'key', args: { key }, result: `Pressed ${key}.${tail}`, costUsd: 0, ms: performance.now() - t0 });
+    if (risk) await this.d.settle();
+    return this.log({ tool: 'key', args: { key }, result: `Pressed ${key}.`, costUsd: 0, ms: performance.now() - t0 });
   }
 
   async typeFocused(text: string): Promise<string> {
