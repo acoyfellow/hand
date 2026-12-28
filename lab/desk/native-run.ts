@@ -46,6 +46,23 @@ const spent = () => [...read(join(dir, 'native.jsonl')), ...read(join(dir, 'smok
 const mine = () => read(path).filter((row) => row.planner === planner && row.phase === phase);
 
 const box = defaultVm();
+
+// While an autocorrect bubble is open in Notes, Notes answers no script question about notes,
+// so setup and grading hang. Ask first; only if the app hangs, dismiss the bubble with Escape.
+const ASK: Record<string, string> = { Notes: 'get name of every note', Reminders: 'get name of every reminder' };
+const unstick = async (app: string): Promise<string[]> => {
+  const stuck: string[] = [];
+  for (const [name, question] of Object.entries(ASK)) {
+    if (!app.includes(name)) continue;
+    const ask = `osascript -e 'if application "${name}" is running then' -e 'with timeout of 10 seconds' -e 'tell application "${name}" to ${question}' -e 'end timeout' -e 'end if' >/dev/null 2>&1`;
+    if ((await box.status(ask)) === 0) continue;
+    stuck.push(name);
+    // activate would hang as well, so bring the app forward with open
+    await box.status(`open -a '${name}'; sleep 1; osascript -e 'tell application "System Events" to key code 53'; sleep 2`);
+    if ((await box.status(ask)) !== 0) throw new Error(`${name} does not answer scripts, even after Escape`);
+  }
+  return stuck;
+};
 const hand = handWith(planner);
 const install = await hand.install(box);
 if (!install.ok) throw new Error(install.reason);
@@ -56,13 +73,19 @@ for (const task of tasks) {
     const rows = mine().filter((row) => row.task === task.id);
     if (rows.some((row) => !row.void) || rows.length >= 2) break;
     if (spent() >= STOP_AT_USD) throw new Error(`stopping: spend reached $${STOP_AT_USD}`);
+    await unstick(task.app);
     await task.prepare(box);
     const started = Date.now();
     const result = await hand
       .run(box, task.text, { maxTurns: MAX_TURNS, deadline: started + DEADLINE_MS })
       .catch((error: Error) => ({ claimedDone: false, turns: 0, usd: 0, trace: [], error: `harness: ${error.message.slice(0, 300)}` }));
     const seconds = Math.round((Date.now() - started) / 1000);
-    const isVoid = result.error?.startsWith('harness:') ?? false;
+    let harnessError = result.error?.startsWith('harness:') ? result.error : undefined;
+    const unstuck = await unstick(task.app).catch((error: Error) => {
+      harnessError ??= `harness: ${error.message.slice(0, 300)}`;
+      return [];
+    });
+    const isVoid = harnessError !== undefined;
     const success = !isVoid && (await task.passed(box).catch(() => false));
     appendFileSync(
       path,
@@ -77,7 +100,8 @@ for (const task of tasks) {
         usd: Number(result.usd.toFixed(5)),
         seconds,
         turns: result.turns,
-        error: result.error,
+        error: harnessError ?? result.error,
+        ...(unstuck.length ? { unstuck } : {}),
         trace: result.trace,
       })}\n`,
     );

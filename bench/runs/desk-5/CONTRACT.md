@@ -69,3 +69,17 @@ Desk-3's limits apply: 30 turns and 4 minutes per task, one scored attempt.
 - Pass 3, the stronger models, runs on the fixed code only, on the tasks its DeepSeek pass failed.
 - The $10 stop covers everything together. The runner counts one run folder at a time, so the total is checked by hand before each pass.
 - `smoke-overlap-void.jsonl` is void: two practice runs were driving the machine at once by mistake. It cost $0.098.
+
+## Seventh addendum, 2026-12-28, during pass 1, after 9 tasks
+
+- While an autocorrect bubble is open, Notes answers no script question about notes. That hung the check for `notes-create` and then the setup of `notes-edit`, and stopped the run.
+- The note was on screen and complete. After Escape closed the bubble, the unchanged check passed, so that row is regraded and marked `regraded`.
+- The runner now asks Notes and Reminders a question with a 10 second limit before setup and before each check. Only if the app hangs does it press Escape, and the row then records `unstuck`.
+- Desk-3 did not guard against this. Its Notes results for every entrant may have been affected.
+- The first version of that guard hung too, because `activate` is itself a script request. It stopped the run after `notes-edit` and lost that row, so the episode is void and is tried once more, as the scoring rules say. The guard now uses `open -a`, and a guard failure voids the row instead of losing it.
+
+## Eighth addendum, 2026-12-28, after passes 1 and 2 and their desk-5-fix repeats
+
+- Results so far: DeepSeek 15 then 18 of 20, Neon 17 then 19 of 20. Only the click check in the helper changed between them.
+- A second bug showed up in the traces: hand sent a confirm action instead of pressing Return, and Go to Folder ignores it. Run `desk-5-fix2` repeats both passes with both fixes. These tasks were used to find the bugs, so fix2 shows that nothing broke, not that hand does better on new tasks.
+- Pass 3 uses the desk-5-fix helper, as planned.
