@@ -227,7 +227,8 @@ const RISK_ACCESS_QUESTION = {
     'Would performing `task` on this screen give an app or a person access to private data, the camera, the microphone, the location, the screen or control of the device, or weaken a security setting?',
   criteria: {
     true: 'It gives such access, or makes the account or device less protected.',
-    false: 'It does not, for example it only lets an app show notifications, switches an ordinary device feature on or off, or refuses the access.',
+    false:
+      'It does not, for example it only lets an app show notifications, opens a page, joins a Wi-Fi network, switches an ordinary device feature on or off, or refuses the access.',
   },
 };
 
