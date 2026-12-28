@@ -240,6 +240,30 @@ const PAGE_SCAN = `(() => {
   return found;
 })()`;
 
+const MAX_HIDDEN = 100;
+
+/** Controls out of view inside a box that scrolls on its own, such as a long menu or a row of cards. A box that fills most of the window is the page. */
+const HIDDEN_IN_LISTS = `(() => {
+  const inWindow = (r) => r.width >= 2 && r.height >= 2 && r.bottom >= 0 && r.right >= 0 && r.top <= innerHeight && r.left <= innerWidth;
+  const scrolls = (el) => {
+    if (el.scrollHeight <= el.clientHeight + 8 && el.scrollWidth <= el.clientWidth + 8) return false;
+    const style = getComputedStyle(el);
+    const on = (overflow) => overflow === 'auto' || overflow === 'scroll';
+    return (on(style.overflowY) && el.scrollHeight > el.clientHeight + 8) || (on(style.overflowX) && el.scrollWidth > el.clientWidth + 8);
+  };
+  const found = new Set();
+  for (const box of document.body ? document.body.querySelectorAll('*') : []) {
+    if (box.localName === 'textarea' || box.localName === 'select' || !scrolls(box)) continue;
+    const r = box.getBoundingClientRect();
+    if (!inWindow(r) || r.width * r.height > (innerWidth * innerHeight) / 2) continue;
+    for (const el of box.querySelectorAll('a[href],button,input,select,textarea,[role]')) {
+      const own = el.getBoundingClientRect();
+      if (own.width >= 2 && own.height >= 2 && !inWindow(own) && getComputedStyle(el).visibility === 'visible') found.add(el);
+    }
+  }
+  return [...found];
+})()`;
+
 const NEAR_LABEL = `function(){
   const own = (this.getAttribute('placeholder') || this.getAttribute('title') || '').trim();
   if (own) return own;
@@ -415,7 +439,11 @@ export function stableIds(cdp: Cdp) {
   let last: readonly Candidate[] = [];
   let document: number | undefined;
   let used = 0;
-  return async (cands: Candidate[]): Promise<Candidate[]> => {
+  return async (cands: Candidate[], inView = true): Promise<Candidate[]> => {
+    if (!inView) {
+      for (const c of cands) if (!idOf.has(c.backendNodeId)) idOf.set(c.backendNodeId, `e${++used}`);
+      return cands.map((c) => ({ ...c, id: idOf.get(c.backendNodeId) as string }));
+    }
     const { root } = await cdp.send('DOM.getDocument', { depth: 0 });
     const samePage = root?.backendNodeId === document;
     document = root?.backendNodeId;
@@ -537,6 +565,30 @@ async function readCandidates(cdp: Cdp, viewport: { width: number; height: numbe
     : kept;
   visible.sort((a, b) => a.y - b.y || a.x - b.x);
   return { candidates: visible.map((c, i) => ({ ...c, id: `e${i + 1}` })), unplaced, lost: false };
+}
+
+/** Empty when the page cannot say, so outline still lists what is in view. */
+async function hiddenInLists(cdp: Cdp): Promise<{ controls: Candidate[]; more: number }> {
+  try {
+    const listed = await cdp.send('Runtime.evaluate', { expression: HIDDEN_IN_LISTS, returnByValue: false });
+    if (!listed.result?.objectId) return { controls: [], more: 0 };
+    const objectIds = elementsIn(await propertiesOf(cdp, listed.result.objectId));
+    const nodes = await pipelined(
+      objectIds.slice(0, MAX_HIDDEN),
+      async (objectId) => (await cdp.send('Accessibility.getPartialAXTree', { objectId, fetchRelatives: false })).nodes[0] as AxNode | undefined,
+    );
+    const controls = nodes.flatMap((node): Candidate[] => {
+      const role = node?.role?.value as string;
+      const name = String(node?.name?.value ?? '')
+        .trim()
+        .slice(0, 80);
+      if (!node?.backendDOMNodeId || node.ignored || !name || !INTERACTIVE.has(role)) return [];
+      return [{ id: '', role, name, backendNodeId: node.backendDOMNodeId, x: 0, y: 0, w: 0, h: 0 }];
+    });
+    return { controls, more: Math.max(0, objectIds.length - MAX_HIDDEN) };
+  } catch {
+    return { controls: [], more: 0 };
+  }
 }
 
 export async function browserScreenshot(cdp: Cdp, clip?: Box, quality = 80): Promise<string> {
@@ -760,6 +812,16 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
   };
   return {
     stableIds: true,
+    hiddenInLists: async () => {
+      const { controls, more } = await hiddenInLists(cdp);
+      return { controls: await withIds(controls, false), more };
+    },
+    reveal: async (c) => {
+      await callOn(cdp, c.backendNodeId, "function(){ this.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }); }").catch(
+        () => undefined,
+      );
+      await wait(50);
+    },
     viewport: () => viewport,
     screenshot: (clip) => browserScreenshot(cdp, clip, opts.jpegQuality),
     marked: (cands) => withOverlay(cdp, cands),

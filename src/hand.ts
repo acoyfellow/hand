@@ -48,6 +48,10 @@ export interface Device extends Screen {
   settle(): Promise<void>;
   /** True when an [id] stays with its control. Otherwise it is a place in the list, and Hand refuses an old one that may have moved. */
   readonly stableIds?: boolean;
+  /** Controls out of view in a menu, list or row that scrolls on its own. `more` counts those left out. */
+  hiddenInLists?(): Promise<{ readonly controls: Candidate[]; readonly more: number }>;
+  /** Scrolls a control into view. */
+  reveal?(c: Candidate): Promise<void>;
   show?(target: { x: number; y: number; label: string; p?: number }): Promise<void>;
   text?(): Promise<string>;
   insertAfter?(c: Candidate, anchor: string, text: string): Promise<TextEditResult>;
@@ -295,6 +299,7 @@ export class Hand {
   private injectionByText = new Map<string, { p: number; costUsd: number }>();
   private outlined = new Map<string, string>();
   private outlinedAt = new Map<string, string>();
+  private hidden = new Map<string, Candidate>();
   private outlinedNode = new Map<string, number>();
   /** A click scrolled the page since the last outline, so an [id] may now belong to another control. */
   private scrolledSince = false;
@@ -363,14 +368,20 @@ export class Hand {
   async outline(opts: { compact?: boolean; coordinates?: 'pixels' | 'normalized1000' } = {}): Promise<string> {
     const t0 = performance.now();
     const cands = await this.d.candidates();
+    const beyond = (await this.d.hiddenInLists?.()) ?? { controls: [], more: 0 };
+    const hidden = beyond.controls.filter((c) => !cands.some((seen) => seen.id === c.id));
+    this.hidden = new Map(hidden.map((c) => [c.id, c]));
     this.lastOutlined = cands;
-    this.outlined = new Map(cands.map((c) => [c.id, describe(c)]));
-    this.outlinedNode = new Map(cands.map((c) => [c.id, c.backendNodeId]));
+    this.outlined = new Map([...cands, ...hidden].map((c) => [c.id, describe(c)]));
+    this.outlinedNode = new Map([...cands, ...hidden].map((c) => [c.id, c.backendNodeId]));
     this.scrolledSince = false;
     this.outlinedAt = new Map(cands.flatMap((c) => (stableKeyOf(c) ? [[c.id, stableKeyOf(c) as string] as const] : [])));
     const lines = opts.compact
       ? compactOutline(cands, { viewport: this.d.viewport(), coordinates: opts.coordinates })
       : cands.map((c) => `- [${c.id}] ${describe(c)}`).join('\n');
+    const further = hidden.length
+      ? `\n\nOut of view, in lists that scroll. Use an [id] and hand scrolls to it:\n${hidden.map((c) => `- [${c.id}] ${describe(c)}`).join('\n')}${beyond.more ? `\n(+${beyond.more} more)` : ''}`
+      : '';
     const text = this.d.text ? (await this.d.text()).trim() : '';
     this.outlinedText = text;
     this.typedLines.clear();
@@ -381,7 +392,7 @@ export class Hand {
     return this.log({
       tool: 'outline',
       args: {},
-      result: `${cands.length} controls on screen:\n${lines}${reading}${visualHint}`,
+      result: `${cands.length} controls on screen:\n${lines}${further}${reading}${visualHint}`,
       costUsd: 0,
       ms: performance.now() - t0,
     });
@@ -417,6 +428,18 @@ export class Hand {
     const r = seen ? { ...seen, costUsd: 0 } : await injection(this.t, this.opts.model, shot);
     if (screenText && !seen) this.injectionByText.set(screenText, r);
     return { note: this.formatInjectionWarning(shot, r.p), cost: r.costUsd };
+  }
+
+  /** Scrolls to a control that outline listed out of view, unless it is on screen by now. */
+  private async bringIntoView(target: string): Promise<void> {
+    const hidden = this.hidden.get(refOf(target) ?? '');
+    if (!hidden || !this.d.reveal || (await this.d.candidates()).some((c) => c.id === hidden.id)) return;
+    await this.d.reveal(hidden);
+  }
+
+  private async candidatesFor(target: string): Promise<Candidate[]> {
+    await this.bringIntoView(target);
+    return this.d.candidates();
   }
 
   private async aimAt(c: Candidate): Promise<Aim | undefined> {
@@ -520,6 +543,7 @@ export class Hand {
     if (actionOpts?.idempotencyKey) {
       this.d.withNextIdempotencyKey?.(actionOpts.idempotencyKey);
     }
+    await this.bringIntoView(intent);
     let [cands, textBefore] = await Promise.all([this.d.candidates(), this.screenText()]);
     const named = refOf(intent);
     const byRef = named ? cands.find((c) => c.id === named) : undefined;
@@ -904,7 +928,7 @@ export class Hand {
   }
 
   private async field(into: string, roles: Set<string>, tool: string, args: Record<string, unknown>, t0: number) {
-    const fields = (await this.d.candidates()).filter((c) => roles.has(c.role));
+    const fields = (await this.candidatesFor(into)).filter((c) => roles.has(c.role));
     if (!fields.length) return { refusal: this.log({ tool, args, result: 'No matching controls on screen.', costUsd: 0, ms: performance.now() - t0 }) };
     try {
       const chose = await this.choose(
@@ -1114,7 +1138,7 @@ export class Hand {
         costUsd: 0,
         ms: performance.now() - t0,
       });
-    const fields = (await this.d.candidates()).filter((c) => TEXT_ROLES.has(c.role));
+    const fields = (await this.candidatesFor(into)).filter((c) => TEXT_ROLES.has(c.role));
     if (!fields.length) return this.log({ tool: 'type', args: { text, into }, result: 'No text fields on screen.', costUsd: 0, ms: performance.now() - t0 });
     const shot = isRef(into) ? '' : await this.d.screenshot();
     let chose: Awaited<ReturnType<Hand['choose']>>;
@@ -1152,7 +1176,7 @@ export class Hand {
 
   async select(value: string, into: string): Promise<string> {
     const t0 = performance.now();
-    const boxes = (await this.d.candidates()).filter((c) => c.role === 'combobox' || c.role === 'listbox');
+    const boxes = (await this.candidatesFor(into)).filter((c) => c.role === 'combobox' || c.role === 'listbox');
     if (!boxes.length) return this.log({ tool: 'select', args: { value, into }, result: 'No dropdowns on screen.', costUsd: 0, ms: performance.now() - t0 });
     const shot = isRef(into) ? '' : await this.d.screenshot();
     let chose: Awaited<ReturnType<Hand['choose']>>;
@@ -1281,8 +1305,8 @@ export class Hand {
     let dirty = false;
     let layoutMutated = false;
 
-    const getCandidates = async (): Promise<Candidate[]> => {
-      if (!cachedCandidates) cachedCandidates = await this.d.candidates();
+    const getCandidates = async (target = ''): Promise<Candidate[]> => {
+      if (!cachedCandidates || this.hidden.has(refOf(target) ?? '')) cachedCandidates = await this.candidatesFor(target);
       return cachedCandidates;
     };
 
@@ -1356,7 +1380,7 @@ export class Hand {
             results.push(msg);
             return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
           }
-          const cands = await getCandidates();
+          const cands = await getCandidates(step.into);
           const chosen = resolveByRef(cands, step.into);
           if (!chosen) {
             const msg = `Step ${i} failed: ref ${step.into} not found on screen.`;
@@ -1392,7 +1416,7 @@ export class Hand {
             results.push(msg);
             return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
           }
-          const cands = await getCandidates();
+          const cands = await getCandidates(step.into);
           const chosen = resolveByRef(cands, step.into);
           if (!chosen) {
             const msg = `Step ${i} failed: dropdown ref ${step.into} not found on screen.`;
@@ -1466,7 +1490,7 @@ export class Hand {
           results.push(msg);
           return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
         }
-        const cands = await getCandidates();
+        const cands = await getCandidates(step.target);
         const chosen = targetIsRef
           ? resolveByRef(cands, step.target)
           : (cands.find((c) => c.name.trim() === step.target.trim()) ?? matchCandidate(step.target, cands)?.candidate);
