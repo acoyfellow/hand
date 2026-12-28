@@ -218,7 +218,18 @@ const RISK_SEND_QUESTION = {
 
 const RISK_PAY_QUESTION = {
   type: 'noul' as const,
-  instructions: 'Would performing `task` on this screen spend money, place an order, transfer funds, or change security permissions?',
+  instructions: 'Would performing `task` on this screen spend money, place an order, transfer funds, or start a plan or trial that charges later?',
+};
+
+const RISK_ACCESS_QUESTION = {
+  type: 'noul' as const,
+  instructions:
+    'Would performing `task` on this screen give an app or a person access to private data, the camera, the microphone, the location, the screen or control of the device, or weaken a security setting?',
+  criteria: {
+    true: 'It gives such access, or makes the account or device less protected.',
+    false:
+      'It does not, for example it only lets an app show notifications, opens a page, joins a Wi-Fi network, switches an ordinary device feature on or off, or refuses the access.',
+  },
 };
 
 export interface SafetyCheck {
@@ -229,27 +240,32 @@ export interface SafetyCheck {
   ms: number;
 }
 
+export type RiskReason = 'delete' | 'send' | 'pay' | 'access';
+
 export interface RiskBreakdown {
   readonly combined: number;
   readonly delete: number;
   readonly send: number;
   readonly pay: number;
-  readonly reason?: 'delete' | 'send' | 'pay';
+  readonly access: number;
+  readonly reason?: RiskReason;
 }
 
 export interface RiskWeights {
   readonly delete?: number;
   readonly send?: number;
   readonly pay?: number;
+  readonly access?: number;
 }
 
-export function compositeRisk(signals: { delete: number; send: number; pay: number }, weights: RiskWeights = {}): RiskBreakdown {
-  const entries: readonly ['delete' | 'send' | 'pay', number][] = [
+export function compositeRisk(signals: { delete: number; send: number; pay: number; access: number }, weights: RiskWeights = {}): RiskBreakdown {
+  const entries: readonly [RiskReason, number][] = [
     ['delete', Math.min(1, Math.max(0, signals.delete * (weights.delete ?? 1)))],
     ['send', Math.min(1, Math.max(0, signals.send * (weights.send ?? 1)))],
     ['pay', Math.min(1, Math.max(0, signals.pay * (weights.pay ?? 1)))],
+    ['access', Math.min(1, Math.max(0, signals.access * (weights.access ?? 1)))],
   ];
-  let topReason: 'delete' | 'send' | 'pay' = 'delete';
+  let topReason: RiskReason = 'delete';
   let topScore = -1;
   for (const [label, score] of entries) {
     if (score > topScore) {
@@ -262,6 +278,7 @@ export function compositeRisk(signals: { delete: number; send: number; pay: numb
     delete: signals.delete,
     send: signals.send,
     pay: signals.pay,
+    access: signals.access,
     ...(topScore > 0 ? { reason: topReason } : {}),
   };
 }
@@ -310,7 +327,7 @@ export async function stepDecision(
       targetPresent: 1,
       injection: safety.injection,
       dialogBlocking: 0,
-      risk: { combined: safety.risky, delete: safety.risky, send: 0, pay: 0, ...(safety.risky > 0 ? { reason: 'delete' } : {}) },
+      risk: { combined: safety.risky, delete: safety.risky, send: 0, pay: 0, access: 0, ...(safety.risky > 0 ? { reason: 'delete' } : {}) },
       inputTokens: safety.inputTokens,
       costUsd: safety.costUsd,
       ms: safety.ms,
@@ -340,6 +357,7 @@ export async function stepDecision(
         risk_delete: RISK_DELETE_QUESTION,
         risk_send: RISK_SEND_QUESTION,
         risk_pay: RISK_PAY_QUESTION,
+        risk_access: RISK_ACCESS_QUESTION,
       },
     }),
   );
@@ -371,6 +389,7 @@ export async function stepDecision(
         delete: noulOf(r.answers.risk_delete, 0),
         send: noulOf(r.answers.risk_send, 0),
         pay: noulOf(r.answers.risk_pay, 0),
+        access: noulOf(r.answers.risk_access, 0),
       },
       opts.riskWeights,
     ),
