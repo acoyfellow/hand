@@ -944,6 +944,12 @@
           "doc": ""
         },
         {
+          "name": "stableIds",
+          "type": "boolean",
+          "optional": true,
+          "doc": ""
+        },
+        {
           "name": "show(target: { x: number; y: number; label: string; p?: number })",
           "type": "Promise<void>",
           "optional": true,

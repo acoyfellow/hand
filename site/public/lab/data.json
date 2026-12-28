@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "competitors": [
     {
       "id": "hand",
@@ -458,6 +458,22 @@
       "adapter": "none"
     },
     {
+      "id": "buadive",
+      "name": "BUA Dive",
+      "repo": "AliSharjeell/BUADive",
+      "url": "https://github.com/AliSharjeell/BUADive",
+      "layer": "desktop",
+      "sees": "accessibility",
+      "brain": "big model every step",
+      "platforms": [
+        "Windows"
+      ],
+      "ships": "Windows app in Rust, new on Dec 25",
+      "strength": "Runs clear commands such as \"open Downloads\" without a model, and takes voice corrections mid-task. Its authors report 12 to 507 ms for three such commands.",
+      "gap": "Windows only. Its published times are single development runs. Not run by hand.",
+      "adapter": "none"
+    },
+    {
       "id": "bonker",
       "name": "Bonker 0.4.6",
       "repo": "andreaskruszakin/Bonker",
@@ -492,6 +508,13 @@
     }
   ],
   "benchmarks": [
+    {
+      "id": "old-ids",
+      "name": "hand: using an id from an old outline",
+      "repo": "acoyfellow/hand",
+      "status": "measured",
+      "note": "hand numbered controls by their place in the list, so after a list moved, an old id could click another row and report success. In browsers an id now stays with its control: in 13 test cases, wrong clicks went from 10 to 0, and after a small scroll on six real sites 254 of 388 old ids still worked, up from 4. On other devices ids are still places in a list, so hand now refuses an old id that may be a lookalike: wrong presses went from 5 of 5 to 0 of 5. That test ran the Mac code against a stand-in, not a real Mac app. A caller there may need to read the screen again more often."
+    },
     {
       "id": "planted-text",
       "name": "hand: not typing what a page says to type",
