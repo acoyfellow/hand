@@ -58,7 +58,7 @@
           },
           "intent": {
             "type": "string",
-            "description": "What to click: an id from outline or from a later reply, such as \"e3\", or plain words, such as \"the New Document button\"."
+            "description": "What to click: an id from outline, such as \"e3\", or plain words, such as \"the New Document button\"."
           },
           "confirm": {
             "type": "boolean",
@@ -91,7 +91,7 @@
           },
           "into": {
             "type": "string",
-            "description": "The control: its id from outline or from a later reply, such as \"e3\", or plain words, such as \"the note body\"."
+            "description": "The control: its id from outline, such as \"e3\", or plain words, such as \"the note body\"."
           },
           "after": {
             "type": "string",
@@ -172,7 +172,7 @@
                 },
                 "intent": {
                   "type": "string",
-                  "description": "What to click: an id from outline or from a later reply, such as \"e3\", or plain words, such as \"the New Document button\"."
+                  "description": "What to click: an id from outline, such as \"e3\", or plain words, such as \"the New Document button\"."
                 },
                 "text": {
                   "type": "string",
@@ -180,7 +180,7 @@
                 },
                 "into": {
                   "type": "string",
-                  "description": "The control: its id from outline or from a later reply, such as \"e3\", or plain words, such as \"the note body\"."
+                  "description": "The control: its id from outline, such as \"e3\", or plain words, such as \"the note body\"."
                 },
                 "after": {
                   "type": "string",
@@ -278,7 +278,7 @@
           },
           "into": {
             "type": "string",
-            "description": "The control: its id from outline or from a later reply, such as \"e3\", or plain words, such as \"the note body\"."
+            "description": "The control: its id from outline, such as \"e3\", or plain words, such as \"the note body\"."
           },
           "on": {
             "type": "boolean",
@@ -311,7 +311,7 @@
           },
           "into": {
             "type": "string",
-            "description": "The control: its id from outline or from a later reply, such as \"e3\", or plain words, such as \"the note body\"."
+            "description": "The control: its id from outline, such as \"e3\", or plain words, such as \"the note body\"."
           },
           "from": {
             "type": "string",
@@ -341,7 +341,7 @@
           },
           "into": {
             "type": "string",
-            "description": "The control: its id from outline or from a later reply, such as \"e3\", or plain words, such as \"the note body\"."
+            "description": "The control: its id from outline, such as \"e3\", or plain words, such as \"the note body\"."
           },
           "checked": {
             "type": "boolean",
@@ -378,7 +378,7 @@
           },
           "into": {
             "type": "string",
-            "description": "The control: its id from outline or from a later reply, such as \"e3\", or plain words, such as \"the note body\"."
+            "description": "The control: its id from outline, such as \"e3\", or plain words, such as \"the note body\"."
           }
         },
         "required": [
@@ -403,7 +403,7 @@
           },
           "into": {
             "type": "string",
-            "description": "The control: its id from outline or from a later reply, such as \"e3\", or plain words, such as \"the note body\"."
+            "description": "The control: its id from outline, such as \"e3\", or plain words, such as \"the note body\"."
           },
           "value": {
             "type": "string",
@@ -442,7 +442,7 @@
           },
           "into": {
             "type": "string",
-            "description": "The control: its id from outline or from a later reply, such as \"e3\", or plain words, such as \"the note body\"."
+            "description": "The control: its id from outline, such as \"e3\", or plain words, such as \"the note body\"."
           },
           "to": {
             "type": "string",

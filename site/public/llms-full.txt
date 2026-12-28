@@ -19,7 +19,7 @@ List the controls in the app's front window and menu bar: role, name and box. Us
 Click one control in the app: pass its [id] from outline (for example "e3"), or describe it in plain words (for example "the New Document button"). A small model picks the control and checks the result. It refuses when unsure, and blocks controls that look destructive unless confirm is true. Only set confirm when the user clearly asked for that destructive action.
   - app: string — Exact app name as shown by the apps tool, for example "TextEdit" or "Google Chrome".
   - agent?: string — Optional id of the agent acting, so parallel agents get their own cursor and take turns.
-  - intent: string — What to click: an id from outline or from a later reply, such as "e3", or plain words, such as "the New Document button".
+  - intent: string — What to click: an id from outline, such as "e3", or plain words, such as "the New Document button".
   - confirm?: boolean — Set true only when the user clearly asked for this destructive action. Default false.
 
 ### type
@@ -27,7 +27,7 @@ Type text into a text field of the app, by its [id] from outline (fastest) or de
   - app: string — Exact app name as shown by the apps tool, for example "TextEdit" or "Google Chrome".
   - agent?: string — Optional id of the agent acting, so parallel agents get their own cursor and take turns.
   - text: string — The text to type.
-  - into: string — The control: its id from outline or from a later reply, such as "e3", or plain words, such as "the note body".
+  - into: string — The control: its id from outline, such as "e3", or plain words, such as "the note body".
   - after?: string — Text from the line to add to. The new text goes at the end of that line and nothing else changes.
   - mode?: replace | insert — replace (default) sets the whole field; insert types where the cursor is.
 
@@ -54,7 +54,7 @@ Choose a command from the app's menu bar by its exact path, for example ["Format
 Turn a check box or switch on (or off with on=false). Reads it first and does nothing if it is already right, then reads it back. Use this instead of act for check boxes so a second call never flips it back. For a checklist item inside a text (a Notes checklist), pass the text field as into and line with text from that item: hand ticks that line and reads it back.
   - app: string — Exact app name as shown by the apps tool, for example "TextEdit" or "Google Chrome".
   - agent?: string — Optional id of the agent acting, so parallel agents get their own cursor and take turns.
-  - into: string — The control: its id from outline or from a later reply, such as "e3", or plain words, such as "the note body".
+  - into: string — The control: its id from outline, such as "e3", or plain words, such as "the note body".
   - on?: boolean — true to tick or turn on (default), false to untick or turn off.
   - line?: string — Text from the checklist line to tick, when into is a text field.
 
@@ -62,14 +62,14 @@ Turn a check box or switch on (or off with on=false). Reads it first and does no
 Select text inside a text field, from the first occurrence of "from" through the end of "through" (or just "from"). Use it before a menu command that works on the selection, for example select two lines then menu ["Format", "Checklist"].
   - app: string — Exact app name as shown by the apps tool, for example "TextEdit" or "Google Chrome".
   - agent?: string — Optional id of the agent acting, so parallel agents get their own cursor and take turns.
-  - into: string — The control: its id from outline or from a later reply, such as "e3", or plain words, such as "the note body".
+  - into: string — The control: its id from outline, such as "e3", or plain words, such as "the note body".
   - from: string — Selection starts at the first place this text appears.
   - through?: string — Selection ends at the end of this text. Leave out to select just from.
 
 ### expect
 Check a control's real state without changing anything: checked, enabled, an exact value, or a value that contains some text. Answers satisfied, unsatisfied or unknown (unknown never means success). Use it to prove a step worked before you call done.
   - app: string — Exact app name as shown by the apps tool, for example "TextEdit" or "Google Chrome".
-  - into: string — The control: its id from outline or from a later reply, such as "e3", or plain words, such as "the note body".
+  - into: string — The control: its id from outline, such as "e3", or plain words, such as "the note body".
   - checked?: boolean — Expect the control to be ticked (true) or not (false).
   - enabled?: boolean — Expect the control to be usable (true) or greyed out (false).
   - value?: string — Expect exactly this value.
@@ -78,13 +78,13 @@ Check a control's real state without changing anything: checked, enabled, an exa
 ### read
 Read a text field line by line, by its [id] or plain words. Checklist items show as [ ] (unticked) or [x] (ticked), read from the app itself, so use this, not look, to see whether lines are a checklist or ticked.
   - app: string — Exact app name as shown by the apps tool, for example "TextEdit" or "Google Chrome".
-  - into: string — The control: its id from outline or from a later reply, such as "e3", or plain words, such as "the note body".
+  - into: string — The control: its id from outline, such as "e3", or plain words, such as "the note body".
 
 ### set_value
 Set a control to a value directly: choose an option in a popup or dropdown by its text, or set a slider, stepper, date or plain text field. Reads the value back.
   - app: string — Exact app name as shown by the apps tool, for example "TextEdit" or "Google Chrome".
   - agent?: string — Optional id of the agent acting, so parallel agents get their own cursor and take turns.
-  - into: string — The control: its id from outline or from a later reply, such as "e3", or plain words, such as "the note body".
+  - into: string — The control: its id from outline, such as "e3", or plain words, such as "the note body".
   - value: string — The option text, number, date or text to set.
 
 ### pointer
@@ -92,7 +92,7 @@ Mouse gestures on a control by its [id] (or plain words): double_click (open a f
   - app: string — Exact app name as shown by the apps tool, for example "TextEdit" or "Google Chrome".
   - agent?: string — Optional id of the agent acting, so parallel agents get their own cursor and take turns.
   - action: double_click | right_click | drag — The gesture.
-  - into: string — The control: its id from outline or from a later reply, such as "e3", or plain words, such as "the note body".
+  - into: string — The control: its id from outline, such as "e3", or plain words, such as "the note body".
   - to?: string — For drag: the control to drop onto, by id or plain words.
 
 ### clipboard

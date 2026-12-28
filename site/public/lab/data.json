@@ -509,11 +509,11 @@
   ],
   "benchmarks": [
     {
-      "id": "reply-ids",
-      "name": "hand: replies you can act on, and reading a page that is leaving",
+      "id": "read-while-leaving",
+      "name": "hand: reading a page that is leaving",
       "repo": "acoyfellow/hand",
       "status": "measured",
-      "note": "In browsers, hand now says what changed after a key or typing, and names new controls with ids that work at once. Before, a caller had to list the screen again to use them. Replies are longer, and a key press now takes about 0.3 s because hand waits to see what it did. Whether agents finish more tasks this way is not measured yet. Also fixed: if the page went to another one halfway through a read, the read could fail. Leaving at each of 28 points in a read, in a real Chrome: 23 reads right before, 28 after."
+      "note": "If the page went to another one halfway through a read, the read could fail. hand now reads again. Leaving at each of 28 points in a read, in a real Chrome: 23 reads right before, 28 after."
     },
     {
       "id": "old-ids",
