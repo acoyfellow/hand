@@ -406,6 +406,32 @@ const isGone = (cdp: Cdp, backendNodeId: number) =>
     () => true,
   );
 
+/**
+ * Ids that stay with their control. By position, "e2" would become the next row's button once a row above it goes, and a click on it would look fine.
+ * A control the page rebuilt keeps its id only when nothing else on screen looks like it.
+ */
+export function stableIds(cdp: Cdp) {
+  const idOf = new Map<number, string>();
+  let last: readonly Candidate[] = [];
+  let document: number | undefined;
+  let used = 0;
+  return async (cands: Candidate[]): Promise<Candidate[]> => {
+    const { root } = await cdp.send('DOM.getDocument', { depth: 0 });
+    const samePage = root?.backendNodeId === document;
+    document = root?.backendNodeId;
+    const alike = (list: readonly Candidate[], c: Candidate) => list.filter((other) => other.role === c.role && other.name === c.name);
+    for (const c of cands) {
+      if (idOf.has(c.backendNodeId)) continue;
+      const [before, ...others] = samePage ? alike(last, c) : [];
+      const rebuilt = before && !others.length && alike(cands, c).length === 1 && (await isGone(cdp, before.backendNodeId));
+      // Another read may have named it while this one waited.
+      if (!idOf.has(c.backendNodeId)) idOf.set(c.backendNodeId, rebuilt ? before.id : `e${++used}`);
+    }
+    last = cands.map((c) => ({ ...c, id: idOf.get(c.backendNodeId) as string }));
+    return [...last];
+  };
+}
+
 const MAX_READS = 3;
 
 export async function browserCandidates(cdp: Cdp, viewport: { width: number; height: number }): Promise<Candidate[]> {
@@ -700,6 +726,7 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
   let lastSeen: string | undefined;
   const requests: Requests = adaptive ? await trackRequests(cdp) : { open: new Map(), answeredAt: 0 };
   const { open } = requests;
+  const withIds = stableIds(cdp);
   let acted = false;
   /** When a search box was last typed into, if that was the last action. */
   let searchedAt: number | undefined;
@@ -719,7 +746,7 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
   };
   const readCandidates = async () => {
     viewport = await viewportOf(cdp);
-    const cands = await browserCandidates(cdp, viewport);
+    const cands = await withIds(await browserCandidates(cdp, viewport));
     lastSeen = candidateFingerprint(cands);
     return cands;
   };
