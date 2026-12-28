@@ -1,0 +1,35 @@
+{
+  "t4": {
+    "duet": {
+      "successMean": 23.333333333333332,
+      "successMin": 22,
+      "successMax": 24,
+      "successes": [
+        22,
+        24,
+        24
+      ],
+      "n": 30,
+      "repeats": 3,
+      "unusableStepRate": 0,
+      "medianSecondsPerTask": 4.467169458,
+      "usdPerTask": 0.0017241942222222216
+    },
+    "relay:deepseek-v4.1-flash": {
+      "successMean": 28.333333333333332,
+      "successMin": 25,
+      "successMax": 30,
+      "successes": [
+        25,
+        30,
+        30
+      ],
+      "n": 30,
+      "repeats": 3,
+      "unusableStepRate": 0,
+      "medianSecondsPerTask": 8.672098708000002,
+      "usdPerTask": 0.0015969742222222227
+    }
+  },
+  "spendUsd": 0.3385502799999998
+}

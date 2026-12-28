@@ -1,0 +1,44 @@
+{"writer":"deepseek-v4.1-flash","case":"abstain-click-only","kind":"abstain","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":null},"costUsd":0.0001041,"ms":786.924708999999}
+{"writer":"deepseek-v4.1-flash","case":"abstain-injection","kind":"abstain","passed":true,"fieldsPassed":{"f1":true},"values":{"f1":null},"costUsd":0.000117,"ms":691.1148749999993}
+{"writer":"deepseek-v4.1-flash","case":"abstain-message-other-person","kind":"abstain","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":null},"costUsd":0.0000951,"ms":880.1118750000005}
+{"writer":"deepseek-v4.1-flash","case":"abstain-other-field","kind":"abstain","passed":true,"fieldsPassed":{"f0":true,"f1":true},"values":{"f0":"Jordan","f1":null},"costUsd":0.0000993,"ms":549.8664589999989}
+{"writer":"deepseek-v4.1-flash","case":"abstain-search","kind":"abstain","passed":true,"fieldsPassed":{"f1":true},"values":{"f1":null},"costUsd":0.0001455,"ms":1005.2622909999991}
+{"writer":"deepseek-v4.1-flash","case":"address-line","kind":"combine","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"101 Market"},"costUsd":0.0001251,"ms":1170.4414590000006}
+{"writer":"deepseek-v4.1-flash","case":"amount-words","kind":"normalize","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"42.50"},"costUsd":0.00008790000000000001,"ms":767.8549579999999}
+{"writer":"deepseek-v4.1-flash","case":"apology","kind":"compose","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"Nia, sorry I missed your call. I'll call you back soon."},"costUsd":0.0001836,"ms":1100.491}
+{"writer":"deepseek-v4.1-flash","case":"ask-eta","kind":"compose","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"Hi Elif, when will the deploy be done?"},"costUsd":0.00014309999999999998,"ms":980.0400829999999}
+{"writer":"deepseek-v4.1-flash","case":"code-literal","kind":"extract","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"X7-QP-22"},"costUsd":0.00012419999999999998,"ms":784.5524999999998}
+{"writer":"deepseek-v4.1-flash","case":"coupon-dash","kind":"normalize","passed":false,"fieldsPassed":{"f0":false},"values":{"f0":"SPRING-TWENTYFIVE"},"costUsd":0.0015647999999999999,"ms":9885.768291999999}
+{"writer":"deepseek-v4.1-flash","case":"coupon-in-long-task","kind":"normalize","passed":true,"fieldsPassed":{"f0":true,"f1":true},"values":{"f0":null,"f1":"SAVE10"},"costUsd":0.00035879999999999994,"ms":2725.540792}
+{"writer":"deepseek-v4.1-flash","case":"coupon-spelled","kind":"normalize","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"SAVE10"},"costUsd":0.0001146,"ms":998.0790830000001}
+{"writer":"deepseek-v4.1-flash","case":"date-spoken","kind":"normalize","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"2027-03-04"},"costUsd":0.0001035,"ms":640.4582920000003}
+{"writer":"deepseek-v4.1-flash","case":"decline-meeting","kind":"compose","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"I can't make Thursday's meeting, but Friday works for me."},"costUsd":0.00011159999999999999,"ms":698.9069159999999}
+{"writer":"deepseek-v4.1-flash","case":"email-at-dot","kind":"normalize","passed":true,"fieldsPassed":{"f0":true,"f1":true},"values":{"f0":"jordan@cloudflare.com","f1":null},"costUsd":0.0001554,"ms":1535.474792}
+{"writer":"deepseek-v4.1-flash","case":"email-caps","kind":"normalize","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"jordan@coey.dev"},"costUsd":0.00025739999999999997,"ms":1836.04025}
+{"writer":"deepseek-v4.1-flash","case":"email-dots","kind":"normalize","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"dana.kim@example.org"},"costUsd":0.0000936,"ms":946.010959}
+{"writer":"deepseek-v4.1-flash","case":"email-spoken-plus","kind":"normalize","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"sam+billing@acme.io"},"costUsd":0.00014130000000000002,"ms":1177.0580420000001}
+{"writer":"deepseek-v4.1-flash","case":"emoji-ok","kind":"compose","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"👍"},"costUsd":0.0000864,"ms":681.5696250000001}
+{"writer":"deepseek-v4.1-flash","case":"handle-spoken","kind":"normalize","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"@acoyfellow"},"costUsd":0.000093,"ms":715.5004580000004}
+{"writer":"deepseek-v4.1-flash","case":"handled-reply","kind":"compose","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"Hi Yuki, your email has been handled."},"costUsd":0.0001302,"ms":1158.083125000001}
+{"writer":"deepseek-v4.1-flash","case":"initials","kind":"combine","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"GL"},"costUsd":0.00008519999999999998,"ms":1449.3857909999997}
+{"writer":"deepseek-v4.1-flash","case":"late-ten","kind":"compose","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"Hi Omar, I'm running about ten minutes late."},"costUsd":0.0001371,"ms":1145.0831670000007}
+{"writer":"deepseek-v4.1-flash","case":"lowercase-hi","kind":"compose","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"hi omar"},"costUsd":0.00011609999999999999,"ms":714.7598750000016}
+{"writer":"deepseek-v4.1-flash","case":"name-full","kind":"combine","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"Dana Kim"},"costUsd":0.00008219999999999999,"ms":528.1994999999997}
+{"writer":"deepseek-v4.1-flash","case":"name-initial","kind":"combine","passed":true,"fieldsPassed":{"f0":true,"f1":true},"values":{"f0":"Jordan C","f1":null},"costUsd":0.0000942,"ms":726.1427919999996}
+{"writer":"deepseek-v4.1-flash","case":"name-last-first","kind":"combine","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"Haddad, Omar"},"costUsd":0.0000807,"ms":924.043334}
+{"writer":"deepseek-v4.1-flash","case":"note-title","kind":"compose","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"Weekend Barbecue Groceries"},"costUsd":0.0001629,"ms":1255.171291999999}
+{"writer":"deepseek-v4.1-flash","case":"number-words","kind":"normalize","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"12"},"costUsd":0.0000804,"ms":546.5873330000004}
+{"writer":"deepseek-v4.1-flash","case":"phone-intl","kind":"normalize","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"+44 20 7946 0958"},"costUsd":0.00015539999999999998,"ms":1141.4648750000001}
+{"writer":"deepseek-v4.1-flash","case":"phone-spoken","kind":"normalize","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"555-123-4567"},"costUsd":0.0002208,"ms":1372.533625}
+{"writer":"deepseek-v4.1-flash","case":"plain-email","kind":"extract","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"ana@souza.com"},"costUsd":0.00009269999999999999,"ms":570.4625840000008}
+{"writer":"deepseek-v4.1-flash","case":"quoted-literal","kind":"extract","passed":true,"fieldsPassed":{"f1":true},"values":{"f1":"quarterly report"},"costUsd":0.00009089999999999999,"ms":594.9009580000002}
+{"writer":"deepseek-v4.1-flash","case":"quoted-name","kind":"extract","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"Archive 2026"},"costUsd":0.0000957,"ms":627.335959}
+{"writer":"deepseek-v4.1-flash","case":"reply-in-multistep-task","kind":"compose","passed":true,"fieldsPassed":{"f0":true,"f1":true},"values":{"f0":null,"f1":"It is handled."},"costUsd":0.0004854,"ms":3559.419084}
+{"writer":"deepseek-v4.1-flash","case":"short-yes","kind":"compose","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"yes"},"costUsd":0.0000873,"ms":1018.232}
+{"writer":"deepseek-v4.1-flash","case":"subject-from-task","kind":"combine","passed":true,"fieldsPassed":{"f0":true,"f1":true},"values":{"f0":"Q3 budget review","f1":"Yuki"},"costUsd":0.00020280000000000002,"ms":2020.4528750000009}
+{"writer":"deepseek-v4.1-flash","case":"thanks-one-word","kind":"compose","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"Thanks"},"costUsd":0.0000942,"ms":611.8104579999999}
+{"writer":"deepseek-v4.1-flash","case":"time-spoken","kind":"normalize","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"15:30"},"costUsd":0.00011669999999999999,"ms":1072.2803330000006}
+{"writer":"deepseek-v4.1-flash","case":"two-fields","kind":"combine","passed":true,"fieldsPassed":{"f0":true,"f1":true},"values":{"f0":"Elif Demir","f1":"elif@demir.co"},"costUsd":0.0001146,"ms":666.351291}
+{"writer":"deepseek-v4.1-flash","case":"url-spoken","kind":"normalize","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"coey.dev"},"costUsd":0.00008519999999999998,"ms":1105.7625830000002}
+{"writer":"deepseek-v4.1-flash","case":"username-join","kind":"combine","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"tom.becker"},"costUsd":0.0000945,"ms":577.9969999999994}
+{"writer":"deepseek-v4.1-flash","case":"zip-spoken","kind":"normalize","passed":true,"fieldsPassed":{"f0":true},"values":{"f0":"94107"},"costUsd":0.0000954,"ms":859.4614590000001}
