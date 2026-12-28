@@ -48,3 +48,7 @@ Desk-3's limits apply: 30 turns and 4 minutes per task, one scored attempt.
 ## Third addendum, 2026-12-28, before any episode
 
 - The code under test is now `main` at `2485f37`, the same `src/` as `release` `b8002ea`. The browser reply change in `8c48f11` was taken out.
+
+## Fourth addendum, 2026-12-28, before any episode
+
+- The code under test is now `main` at `ab83408`, the same `src/` as `release` `266ee54`. It asks about paying and about access as two questions, so notification prompts no longer count as payments.
