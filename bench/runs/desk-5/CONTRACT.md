@@ -35,3 +35,8 @@ Desk-3's limits apply: 30 turns and 4 minutes per task, one scored attempt.
 - The machine, hand's code and the planner all changed since desk-3, so a higher score cannot be credited to hand's code alone.
 - These tasks were used while fixing hand. This is a regression check, not a test on unseen tasks.
 - No comparison with rivals can be drawn from it.
+
+## Addendum, 2026-12-27, before any episode
+
+- The code under test is `main` at `bfd4396`, not `3bc68fd`. It adds the check that refuses an old id when it may now be another control of the same name.
+- That check has only been tested against a simulated Mac app. This run also counts how often hand refuses an id as stale, and in which tasks.
