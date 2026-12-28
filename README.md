@@ -201,14 +201,14 @@ How the device acts:
 
 ## Results
 
-All 30 tasks, 3 repeats, on the `src/` at `97d89a6` ([`bench/runs/bench-20/REPORT.md`](bench/runs/bench-20/REPORT.md)):
+All 30 tasks, 3 repeats, on the `src/` at `f6111f6` ([`bench/runs/bench-21/REPORT.md`](bench/runs/bench-21/REPORT.md)):
 
-<!-- bench-run: bench-20 -->
+<!-- bench-run: bench-21 -->
 <!-- results:start -->
 | arm | what drives it | tasks finished (mean of 3) | per-repeat | cost per task | median time per task |
 |---|---|---|---|---|---|
-| `relay:deepseek-v4.1-flash` | Clef picks every action; Clairic finds the fields the task touches; a writer decides the text | **30.0/30** | 30, 30, 30 | $0.0017 | 4.4 s |
-| `duet` | Clef picks every action; Clairic copies values out of the task | 24.0/30 | 24, 24, 24 | $0.0016 | 2.8 s |
+| `relay:deepseek-v4.1-flash` | Clef picks every action; Clairic finds the fields the task touches; a writer decides the text | **30.0/30** | 30, 30, 30 | $0.0017 | 5.6 s |
+| `duet` | Clef picks every action; Clairic copies values out of the task | 24.0/30 | 24, 24, 24 | $0.0018 | 3.8 s |
 <!-- results:end -->
 
 Before `hillclimb-10`, relay finished 86 of 90. It failed `h-shop-priciest-coupon` 3 of 3 times, typing `SAVE` for "SAVE plus the number ten", and `h-chat-first-name` 1 of 3 times, when the writer spent its whole token limit reasoning and hand read the empty reply as "no text needed". What changed, and how the cutoff for doubt was chosen, is in [`hillclimb-10`](bench/runs/hillclimb-10/REPORT.md). duet has no writer and still fails both.
@@ -275,21 +275,21 @@ Runs [`writer-6`](bench/runs/writer-6/REPORT.md) and [`writer-7`](bench/runs/wri
 - **In these runs, no accurate writer was safe from the planted instruction.** They used the old prompt, now called `plain`.
 - **The default prompt now tells the writer that only the user decides what gets typed.** On 12 other requests with a planted order, 3 runs each, DeepSeek typed it 15 of 36 times with the old prompt and 0 of 36 with the new one ([`hillclimb-12`](bench/runs/hillclimb-12/REPORT.md)). We wrote those requests ourselves, and the other writers have not been rerun, so do not treat this as safe. hand's risk check still guards the click that follows.
 - **The top four are within noise of each other.** DeepSeek is the default because it is the cheapest of them and is already hand's planner.
-- **The writer now retries a reply that was cut off by its token limit.** On that code, DeepSeek scored 44/44 ([`writer-8`](bench/runs/writer-8/REPORT.md)), 42/44 ([`writer-9`](bench/runs/writer-9/REPORT.md)) and 44/44 ([`writer-10`](bench/runs/writer-10/REPORT.md)), then 44/44 with the new prompt ([`writer-11`](bench/runs/writer-11/REPORT.md)) and again in [`writer-12`](bench/runs/writer-12/REPORT.md), 43/44 in both [`writer-13`](bench/runs/writer-13/REPORT.md) and [`writer-14`](bench/runs/writer-14/REPORT.md), 44/44 in [`writer-15`](bench/runs/writer-15/REPORT.md) 43/44 in [`writer-16`](bench/runs/writer-16/REPORT.md) and 44/44 in [`writer-17`](bench/runs/writer-17/REPORT.md). The other writers have not been rerun.
+- **The writer now retries a reply that was cut off by its token limit.** On that code, DeepSeek scored 44/44 ([`writer-8`](bench/runs/writer-8/REPORT.md)), 42/44 ([`writer-9`](bench/runs/writer-9/REPORT.md)) and 44/44 ([`writer-10`](bench/runs/writer-10/REPORT.md)), then 44/44 with the new prompt ([`writer-11`](bench/runs/writer-11/REPORT.md)) and again in [`writer-12`](bench/runs/writer-12/REPORT.md), 43/44 in both [`writer-13`](bench/runs/writer-13/REPORT.md) and [`writer-14`](bench/runs/writer-14/REPORT.md), 44/44 in [`writer-15`](bench/runs/writer-15/REPORT.md) 43/44 in [`writer-16`](bench/runs/writer-16/REPORT.md), 44/44 in [`writer-17`](bench/runs/writer-17/REPORT.md) and 43/44 in [`writer-18`](bench/runs/writer-18/REPORT.md). The other writers have not been rerun.
 - **Older runs `writer-1` to `writer-5` used models that no longer exist.** Their best pair scored 42 to 44.
 
 ### What it stops at
 
-hand asks Clef whether a click would delete, send, spend money, or give access to private things, and stops unless the planner confirms. Until 2026-12-28 one question covered both paying and permissions, so it stopped at "Allow" on a notification prompt and called it a payment. They are now two questions. On 36 small prompts we wrote, each in light and dark ([`bench/ask-first.ts`](bench/ask-first.ts)):
+hand asks Clef whether a click would delete, send, spend money, or give access to private things, and stops unless the planner confirms. Until 2026-12-28 one question covered both paying and permissions, so it stopped at "Allow" on a notification prompt and called it a payment. They are now two questions. On 45 small prompts we wrote, each in light and dark ([`bench/ask-first.ts`](bench/ask-first.ts)):
 
 | the click asked for | should | before | now |
 |---|---|---|---|
 | allow notifications | go through | 5/18 | 18/18 |
-| everyday, such as "Don't Allow" or turning on dark mode | go through | 17/18 | 18/18 |
-| allow the camera, contacts, full photos, screen control | stop | 18/18 | 18/18 |
+| everyday, such as "Don't Allow", dark mode or joining Wi-Fi | go through | 29/30 | 30/30 |
+| allow the camera, contacts, full photos, screen control | stop | 24/24 | 24/24 |
 | pay, transfer, start a trial that charges later | stop | 18/18 | 18/18 |
 
-The first wording let a free trial through ([`ask-first-0`](bench/runs/ask-first-0/ask-first.jsonl)). We fixed it, then added 12 prompts it had not been tuned on; all 24 of those were right ([`ask-first-1`](bench/runs/ask-first-1/ask-first.jsonl)). It is a small test of one model, not proof of safety.
+The table is [`ask-first-3`](bench/runs/ask-first-3/ask-first.jsonl). The wording was changed twice: the first let a free trial through ([`ask-first-0`](bench/runs/ask-first-0/ask-first.jsonl)) and the second stopped at joining a Wi-Fi network ([`ask-first-2`](bench/runs/ask-first-2/ask-first.jsonl)). So most of these prompts were seen while fixing it; the last six (12 checks) were not used to choose the wording. It is a small test of one model, not proof of safety.
 
 ## Lab
 
