@@ -1,8 +1,14 @@
+import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { handWith } from './entrants.ts';
 import { GRID_MODELS } from './models.ts';
 import { DESK_TASKS, defaultVm } from './suite.ts';
+
+// hand photographs the machine it runs on. Send that to the test Mac, never to this one.
+const REMOTE_BIN = join(import.meta.dir, 'remote-bin');
+process.env.PATH = `${REMOTE_BIN}:${process.env.PATH}`;
+if (execFileSync('which', ['screencapture']).toString().trim() !== join(REMOTE_BIN, 'screencapture')) throw new Error('screencapture is not the remote one');
 
 const flag = (name: string) => {
   const index = process.argv.indexOf(`--${name}`);

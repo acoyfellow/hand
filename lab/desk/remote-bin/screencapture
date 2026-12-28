@@ -1,0 +1,17 @@
+#!/usr/bin/env bun
+// Stands in for macOS screencapture while hand drives the test Mac over SSH.
+// hand runs screencapture on the machine it runs on; without this it would photograph
+// the owner's real screen. This only ever captures the test Mac, and fails if it cannot.
+import { writeFileSync } from 'node:fs';
+import { defaultVm } from '../suite.ts';
+
+const args = process.argv.slice(2);
+const file = args.pop();
+if (!file || args.some((arg) => !/^(-x|-t|jpg|-R|-?\d+(,-?\d+){3})$/.test(arg))) throw new Error('remote screencapture: unexpected arguments');
+const box = defaultVm();
+const shot = `/tmp/shot-${process.pid}.jpg`;
+const child = Bun.spawn(['ssh', ...box.sshOptions, `ax@${box.host}`, `/usr/sbin/screencapture ${args.join(' ')} ${shot} && cat ${shot} && rm ${shot}`], { stdout: 'pipe', stderr: 'inherit' });
+const bytes = new Uint8Array(await new Response(child.stdout).arrayBuffer());
+if ((await child.exited) !== 0 || bytes.length < 1000) throw new Error('remote screencapture: no picture from the test Mac');
+writeFileSync(file, bytes);
+process.exit(0);

@@ -52,3 +52,20 @@ Desk-3's limits apply: 30 turns and 4 minutes per task, one scored attempt.
 ## Fourth addendum, 2026-12-28, before any episode
 
 - The code under test is now `main` at `ab83408`, the same `src/` as `release` `266ee54`. It asks about paying and about access as two questions, so notification prompts no longer count as payments.
+
+## Fifth addendum, 2026-12-28, after setup and before any episode
+
+- hand runs headed (`HAND_HEADED=1`), as in the README quickstart. Desk-3 also pressed keys in every kind of task. Model answers are not cached (`HAND_SKIP_CACHE=1`).
+- hand takes pictures with `screencapture` on the machine it runs on. Here that is the owner's Mac, not the test Mac, so `lab/desk/remote-bin/screencapture` takes them on the test Mac instead and fails if it cannot. Whether desk-3 had the same mix-up was not checked.
+- The test Mac runs without a window, at a fixed 1280x800.
+- First-launch screens in Notes, Reminders and Chrome were closed, and Workbench was installed from Chrome, before the snapshot.
+- All 20 checks behaved in `validate.ts` before the snapshot.
+
+## Sixth addendum, 2026-12-28, after practice and before any scored episode
+
+- Practice found a bug in the code under test. On this macOS 26.6.2 machine the Dock owns an invisible full-screen window above every app. The off-target check added in `ca1801f` (2026-12-15) takes it for another app covering the target, so every mouse click aimed at an app is refused.
+- Passes 1 and 2 still run on `ab83408` unchanged, bug included. That is what `release` does here.
+- The bug is then fixed and passes 1 and 2 are repeated from the same snapshot as run `desk-5-fix`. It is reported beside the first result, never in place of it.
+- Pass 3, the stronger models, runs on the fixed code only, on the tasks its DeepSeek pass failed.
+- The $10 stop covers everything together. The runner counts one run folder at a time, so the total is checked by hand before each pass.
+- `smoke-overlap-void.jsonl` is void: two practice runs were driving the machine at once by mistake. It cost $0.098.

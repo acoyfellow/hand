@@ -18,6 +18,8 @@ const SSH_OPTIONS = [
   '-o',
   'BatchMode=yes',
   '-o',
+  `HostKeyAlias=${process.env.DESK_VM_IDENTITY ?? '192.168.64.14'}`,
+  '-o',
   'ConnectTimeout=8',
   '-o',
   'ControlMaster=auto',
