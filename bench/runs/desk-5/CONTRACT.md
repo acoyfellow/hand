@@ -44,3 +44,7 @@ Desk-3's limits apply: 30 turns and 4 minutes per task, one scored attempt.
 ## Second addendum, 2026-12-27, before any episode
 
 - The code under test is now `main` at `8c48f11`, not `bfd4396`. Most of what it adds is for browsers: replies name new controls with their ids.
+
+## Third addendum, 2026-12-28, before any episode
+
+- The code under test is now `main` at `2485f37`, the same `src/` as `release` `b8002ea`. The browser reply change in `8c48f11` was taken out.
