@@ -18,7 +18,7 @@ const rng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(se
 export const TIMING = JSON.parse(readFileSync(here + 'timing.json', 'utf8'));
 const W = 1004, H = 752, RX = Math.min(W, H) * .44, CX = W / 2, CY = H * .54;
 
-export function run(create, seed, { maxMs = 1200000, timing = TIMING, cap = Infinity, learn = true, brain } = {}) {
+export function run(create, seed, { maxMs = 1200000, timing = TIMING, cap = Infinity, learn = true, brain, chargeCpu = true } = {}) {
   const noise = rng(seed ^ 0x5bd1e995);
   const M = Object.create(Math, { random: { value: rng(seed) } });
   for (const k of Object.getOwnPropertyNames(Math)) if (k !== 'random') Object.defineProperty(M, k, { value: Math[k] });
@@ -55,7 +55,7 @@ export function run(create, seed, { maxMs = 1200000, timing = TIMING, cap = Infi
     const N = (p, alt) => ({ nx: (p.x - CX) / RX, ny: (p.y + alt * 18 - CY) / (RX * .72) });
     const view = { t: ms, ...h, storms: sees.map(q => ({ ...q })), pads: padsFor(h.map), ships: st.ships.map(({ x, y, ...p }) => ({ ...p, ...N({ x, y }, p.alt) })), hostiles: st.hostiles.map(p => ({ id: p.id, hull: p.hull, ...N(p, 1.5) })) };
     let a = null; const c0 = performance.now(); try { a = c.decide(view); } catch { if (++threw > 50) break; }
-    const spent = performance.now() - c0; cpu += spent; if (spent > 5) adv(spent);
+    const spent = performance.now() - c0; cpu += spent; if (chargeCpu && spent > 5) adv(spent);   // chargeCpu: false makes a game the same on any machine
     if (a?.type === 'press') {
       adv(jit(timing.locate));
       const row = strips.rows.find(r => r.id === a.id), known = ['up', 'down', 'marshal', 'waveoff', 'tag'].includes(a.act);
