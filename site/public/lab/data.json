@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "competitors": [
     {
       "id": "hand",
@@ -508,6 +508,13 @@
     }
   ],
   "benchmarks": [
+    {
+      "id": "inner-lists",
+      "name": "hand: controls hidden in scrolling menus",
+      "repo": "acoyfellow/hand",
+      "status": "measured",
+      "note": "hand listed only what was in view, so an item far down a menu that scrolls on its own could not be found. It now lists up to 100 such controls and scrolls to the one you pick. On eight test pages we wrote, in a real Chrome: 3 right before, 8 after. Lists get longer while a long menu is open."
+    },
     {
       "id": "read-while-leaving",
       "name": "hand: reading a page that is leaving",

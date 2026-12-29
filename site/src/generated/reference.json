@@ -950,6 +950,18 @@
           "doc": ""
         },
         {
+          "name": "hiddenInLists()",
+          "type": "Promise<{ readonly controls: Candidate[]; readonly more: number }>",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "reveal(c: Candidate)",
+          "type": "Promise<void>",
+          "optional": true,
+          "doc": ""
+        },
+        {
           "name": "show(target: { x: number; y: number; label: string; p?: number })",
           "type": "Promise<void>",
           "optional": true,
