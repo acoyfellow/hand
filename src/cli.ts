@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { CONFIG_FILE, KEYCHAIN_SERVICE, readConfig, readToken } from './credentials.ts';
 import { keychainGrantStore } from './grant.ts';
-import { buildHelper, findHelper, hasSwift, RELEASES_URL } from './helper.ts';
+import { BUILT_HELPER, buildHelper, findHelper, hasSwift, RELEASES_URL, refreshHelper } from './helper.ts';
 import { startServer } from './mcp.ts';
 
 interface Check {
@@ -68,6 +68,21 @@ const checkToken = (): Check => {
 
 const checkHelper = (): { check: Check; helper?: string } => {
   const found = findHelper();
+  if (found === BUILT_HELPER && !process.env.HAND_AX_HELPER) {
+    const { rebuilt, error } = refreshHelper();
+    if (rebuilt) return { check: { name: 'macOS helper', ok: true, detail: `rebuilt for this version: ${found}` }, helper: found };
+    if (error) {
+      return {
+        check: {
+          name: 'macOS helper',
+          ok: false,
+          detail: `${found} is from an older version of hand, and the new one could not be built: ${error}`,
+          fix: 'Run xcode-select --install, then hand doctor again.',
+        },
+        helper: found,
+      };
+    }
+  }
   if (found) return { check: { name: 'macOS helper', ok: true, detail: found }, helper: found };
   if (process.env.HAND_AX_HELPER) {
     return {

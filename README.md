@@ -174,7 +174,7 @@ Turn them on with `new Hand(transport, device, { ...opts, security: { sessionId,
 
 ## macOS
 
-`native/ax.swift` is a small helper that reads and operates any Mac app through the accessibility API. `hand doctor` builds it into `~/.config/hand/bin/ax`. From a clone of this repo:
+`native/ax.swift` is a small helper that reads and operates any Mac app through the accessibility API. `hand doctor` builds it into `~/.config/hand/bin/ax`, and hand rebuilds it when an update changes its source. From a clone of this repo:
 
 ```bash
 xcrun swiftc -O native/ax.swift -o native/ax
