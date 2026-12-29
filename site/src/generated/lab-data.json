@@ -509,6 +509,13 @@
   ],
   "benchmarks": [
     {
+      "id": "told-truth",
+      "name": "hand: replies that match the page",
+      "repo": "acoyfellow/hand",
+      "status": "measured",
+      "note": "hand often said \"No change\" after a click that ticked a box or raised a count, and said it had set dropdowns that had not moved. Its replies now name what changed, and set_value picks from dropdowns the page draws itself. On 22 test pages we wrote, in a real Chrome: 3 right before, 22 after. Not yet shown to help a model finish more tasks."
+    },
+    {
       "id": "inner-lists",
       "name": "hand: controls hidden in scrolling menus",
       "repo": "acoyfellow/hand",
@@ -675,6 +682,13 @@
       "repo": "MiG-NJU/MiniSkydive",
       "status": "not started",
       "note": "13 browser tasks that keep running while the agent thinks. Scored by the page. Not run by hand."
+    },
+    {
+      "id": "webvariants",
+      "name": "WebVariants",
+      "repo": "arXiv 2612.43324",
+      "status": "not started",
+      "note": "Nine websites, each built five different ways, with 228 tasks shared between the versions. The authors report that up to half of the head-to-head rankings between agents flip from one version to another. Not run by hand."
     },
     {
       "id": "quickgamebench",

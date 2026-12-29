@@ -290,6 +290,8 @@ What hand reads back from a control.
   - enabled?: boolean | null — Usable, or null if unknown.
   - focused?: boolean | null — Has keyboard focus.
   - selected?: boolean | null — Selected in a list or tab bar.
+  - pressed?: boolean | null — Pressed in, for a button that stays on or off.
+  - expanded?: boolean | null — Open, for a menu or section that opens and closes.
 
 ### TextEditResult (src/hand.ts)
 The result of an anchored edit or a text selection.

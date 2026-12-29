@@ -1132,6 +1132,18 @@
           "type": "boolean | null",
           "optional": true,
           "doc": ""
+        },
+        {
+          "name": "pressed",
+          "type": "boolean | null",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "expanded",
+          "type": "boolean | null",
+          "optional": true,
+          "doc": ""
         }
       ]
     },
