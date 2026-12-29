@@ -132,6 +132,8 @@ export interface ElementState {
   readonly enabled?: boolean | null;
   readonly focused?: boolean | null;
   readonly selected?: boolean | null;
+  readonly pressed?: boolean | null;
+  readonly expanded?: boolean | null;
 }
 
 export interface Expectation {
@@ -230,35 +232,59 @@ export interface Step {
 }
 
 const TEXT_ROLES = new Set(['textbox', 'searchbox', 'combobox', 'spinbutton']);
+const DROPDOWN_ROLES = new Set(['combobox', 'listbox']);
+const SETTABLE_ROLES = new Set([...DROPDOWN_ROLES, 'textbox', 'searchbox', 'spinbutton', 'slider']);
 const TOGGLE_ROLES = new Set(['checkbox', 'switch', 'radio', 'toggle']);
 const ALL_ROLES = { has: () => true } as unknown as Set<string>;
 const fmt = (p: number) => p.toFixed(2);
-const lineSet = (text: string) =>
-  new Set(
-    text
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean),
-  );
+const linesOf = (text: string) =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+const tally = (items: readonly string[]) => {
+  const counts = new Map<string, number>();
+  for (const item of items) counts.set(item, (counts.get(item) ?? 0) + 1);
+  return counts;
+};
+/** Items there are more of than before. A second "2" on screen is new, even when a "2" was already there. */
+const moreOf = (now: readonly string[], was: readonly string[]) => {
+  const counts = tally(was);
+  return [...tally(now)].filter(([item, n]) => n > (counts.get(item) ?? 0)).map(([item]) => item);
+};
 
 export function describeChange(before: Candidate[], after: Candidate[], textBefore: string, textAfter: string): string {
-  const was = new Set(before.map(describe));
-  const now = new Set(after.map(describe));
-  const appeared = [...now].filter((control) => !was.has(control));
-  const gone = [...was].filter((control) => !now.has(control));
-  const linesWas = lineSet(textBefore);
-  const newText = [...lineSet(textAfter)].filter((line) => !linesWas.has(line));
+  const was = before.map(describe);
+  const now = after.map(describe);
+  const appeared = moreOf(now, was);
+  const gone = moreOf(was, now);
+  const newText = moreOf(linesOf(textAfter), linesOf(textBefore));
+  const goneText = newText.length || appeared.length || gone.length ? [] : moreOf(linesOf(textBefore), linesOf(textAfter));
+  const quoted = (lines: readonly string[]) =>
+    lines
+      .slice(0, 6)
+      .map((line) => JSON.stringify(line.slice(0, 120)))
+      .join(', ');
   const parts = [
-    newText.length
-      ? `new text: ${newText
-          .slice(0, 6)
-          .map((line) => JSON.stringify(line.slice(0, 120)))
-          .join(', ')}`
-      : '',
+    newText.length ? `new text: ${quoted(newText)}` : '',
+    goneText.length ? `text gone: ${quoted(goneText)}` : '',
     appeared.length ? `new controls: ${appeared.slice(0, 6).join(', ')}${appeared.length > 6 ? ` (+${appeared.length - 6} more)` : ''}` : '',
     gone.length ? `gone: ${gone.slice(0, 6).join(', ')}${gone.length > 6 ? ` (+${gone.length - 6} more)` : ''}` : '',
   ].filter(Boolean);
   return parts.length ? `${parts.join('; ')}.` : '';
+}
+
+/** What a click did to the control itself, such as "it is now checked". */
+export function describeStateChange(before: ElementState | undefined, after: ElementState | undefined): string {
+  if (!before || !after) return '';
+  const words = { checked: 'checked', selected: 'selected', pressed: 'pressed', expanded: 'open' } as const;
+  const parts = Object.entries(words).flatMap(([key, word]) => {
+    const now = after[key as keyof typeof words];
+    return typeof now === 'boolean' && now !== before[key as keyof typeof words] ? [`it is now ${now ? '' : 'not '}${word}`] : [];
+  });
+  if (typeof before.value === 'string' && typeof after.value === 'string' && before.value !== after.value)
+    parts.push(`it now reads ${JSON.stringify(after.value.slice(0, 120))}`);
+  return parts.length ? `${parts.join(', ')}.` : '';
 }
 
 export class StaleRef extends Error {
@@ -349,6 +375,15 @@ export class Hand {
     }
     this.steps.push(s);
     return s.result;
+  }
+
+  /**
+   * The state of the control about to be clicked, or just clicked. Other devices than browsers take a process or a request per read,
+   * so there it is only read for controls that a second click would undo.
+   */
+  private async stateOf(c: Candidate | undefined): Promise<ElementState | undefined> {
+    if (!c || !this.d.state || !(this.d.stableIds || TOGGLE_ROLES.has(c.role))) return undefined;
+    return this.d.state(c).catch(() => undefined);
   }
 
   private async screenText(): Promise<string> {
@@ -844,6 +879,7 @@ export class Hand {
     const inFlightId = evidence?.beginInFlight('act', this.latestStateId());
     await this.d.show?.({ ...point, label: chosen ? describe(chosen) : intent, p: pick.p });
     const mouseFirst = Boolean(chosen && this.pressIgnored && this.d.pointerClick);
+    const stateBefore = this.opts.verify ? await this.stateOf(chosen) : undefined;
     try {
       if (chosen && mouseFirst && this.d.pointerClick) await this.d.pointerClick(chosen);
       else if (chosen && this.d.press) await this.d.press(chosen);
@@ -866,17 +902,19 @@ export class Hand {
     let achieved: number | undefined;
     let tail = '';
     if (this.opts.verify) {
-      const [candsAfter, textAfter] = await Promise.all([this.d.candidates(), this.screenText()]);
-      let change = describeChange(cands, candsAfter, textBefore, textAfter);
+      const look = async () => {
+        const [candsNow, textNow] = await Promise.all([this.d.candidates(), this.screenText()]);
+        const itself = stateBefore ? describeStateChange(stateBefore, await this.stateOf(chosen)) : '';
+        return [itself, describeChange(cands, candsNow, textBefore, textNow)].filter(Boolean).join(' Also ');
+      };
+      let change = await look();
       if (!change) {
         await this.d.settle();
-        const [candsLater, textLater] = await Promise.all([this.d.candidates(), this.screenText()]);
-        change = describeChange(cands, candsLater, textBefore, textLater);
+        change = await look();
       }
       if (!change && !mouseFirst && chosen && this.d.press && this.d.pointerClick && (await this.d.pointerClick(chosen))) {
         await this.d.settle();
-        const [candsRetry, textRetry] = await Promise.all([this.d.candidates(), this.screenText()]);
-        const retried = describeChange(cands, candsRetry, textBefore, textRetry);
+        const retried = await look();
         if (retried) {
           this.pressIgnored = true;
           change = `${retried} (the accessibility press did nothing, so hand clicked it with the mouse)`;
@@ -886,7 +924,12 @@ export class Hand {
         achieved = 1;
         tail = ` Changed: ${change}`;
       } else if (byRef) {
-        tail = ' No change in the controls or text. For a check box use the check tool; use expect to read a state.';
+        tail =
+          chosen?.role === 'combobox'
+            ? ' No change in the controls or text. To pick an option, use set_value.'
+            : stateBefore
+              ? ' No change in the controls or text.'
+              : ' No change in the controls or text. For a check box use the check tool; use expect to read a state.';
       } else {
         const v = await verify(this.t, this.opts.model, intent, await this.d.screenshot(), before);
         cost += v.costUsd;
@@ -1044,7 +1087,7 @@ export class Hand {
     return this.log({
       tool,
       args: { into },
-      result: `${describe(found.chosen)}: ${outcome.detail}.`,
+      result: `${outcome.ok ? '' : 'FAILED: '}${describe(found.chosen)}: ${outcome.detail}.`,
       clicked: describe(found.chosen),
       p: found.p,
       costUsd: found.costUsd,
@@ -1176,7 +1219,10 @@ export class Hand {
 
   async select(value: string, into: string): Promise<string> {
     const t0 = performance.now();
-    const boxes = (await this.candidatesFor(into)).filter((c) => c.role === 'combobox' || c.role === 'listbox');
+    const cands = await this.candidatesFor(into);
+    const dropdowns = cands.filter((c) => DROPDOWN_ROLES.has(c.role));
+    // Named by [id] it is this control. By plain words, a dropdown wins over a field.
+    const boxes = isRef(into) ? cands : dropdowns.length ? dropdowns : cands.filter((c) => SETTABLE_ROLES.has(c.role));
     if (!boxes.length) return this.log({ tool: 'select', args: { value, into }, result: 'No dropdowns on screen.', costUsd: 0, ms: performance.now() - t0 });
     const shot = isRef(into) ? '' : await this.d.screenshot();
     let chose: Awaited<ReturnType<Hand['choose']>>;
@@ -1196,12 +1242,37 @@ export class Hand {
         costUsd: pick.costUsd,
         ms: performance.now() - t0,
       });
-    const ok = await this.d.setValue(chosen, value);
+    const denied = DROPDOWN_ROLES.has(chosen.role) ? undefined : deniedText(value);
+    if (denied)
+      return this.log({
+        tool: 'select',
+        args: { value, into },
+        result: `DENIED: ${denied}. Hand never types this.`,
+        blocked: true,
+        costUsd: pick.costUsd,
+        ms: performance.now() - t0,
+      });
+    if (!SETTABLE_ROLES.has(chosen.role))
+      return this.log({
+        tool: 'select',
+        args: { value, into },
+        result: `Could not set ${describe(chosen)}: it is not a dropdown or a field. Click it, then pick from what opens.`,
+        p: pick.p,
+        costUsd: pick.costUsd,
+        ms: performance.now() - t0,
+      });
+    let ok = false;
+    let why = DROPDOWN_ROLES.has(chosen.role) ? 'no such option, or not a real dropdown: click it, then pick from what opens' : 'the field did not take it';
+    try {
+      ok = await this.d.setValue(chosen, value);
+    } catch (error) {
+      why = error instanceof Error ? error.message : String(error);
+    }
     await this.d.settle();
     return this.log({
       tool: 'select',
       args: { value, into },
-      result: ok ? `Set ${describe(chosen)} to "${value}".` : `Could not set ${describe(chosen)} to "${value}" (no such option?).`,
+      result: ok ? `Set ${describe(chosen)} to "${value}".` : `Could not set ${describe(chosen)} to "${value}" (${why}).`,
       clicked: describe(chosen),
       p: pick.p,
       costUsd: pick.costUsd,
@@ -1290,8 +1361,8 @@ export class Hand {
     // 1. Upfront safety check: never partially fill a form if a later step contains denied text.
     for (let i = 0; i < steps.length; i++) {
       const s = steps[i];
-      if (s?.kind === 'type') {
-        const denied = deniedText(s.text);
+      if (s?.kind === 'type' || s?.kind === 'select') {
+        const denied = deniedText(s.kind === 'type' ? s.text : s.value);
         if (denied) {
           const msg = `DENIED at step ${i}: ${denied}. Hand never types this.`;
           this.log({ tool: 'batch', args: { steps: steps.length }, result: msg, blocked: true, costUsd: 0, ms: performance.now() - t0 });
@@ -1429,9 +1500,13 @@ export class Hand {
             results.push(msg);
             return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
           }
-          const ok = await this.d.setValue(chosen, step.value);
+          let why = '';
+          const ok = await this.d.setValue(chosen, step.value).catch((error) => {
+            why = ` (${error instanceof Error ? error.message : String(error)})`;
+            return false;
+          });
           if (!ok) {
-            const msg = `Step ${i} failed: could not set ${describe(chosen)} to "${step.value}".`;
+            const msg = `Step ${i} failed: could not set ${describe(chosen)} to "${step.value}"${why}.`;
             results.push(msg);
             return { ok: false, completed: i, total: steps.length, results, failedAt: i, ms: performance.now() - t0 };
           }

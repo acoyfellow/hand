@@ -234,6 +234,8 @@ export const FIELD_NOTES: Record<string, Record<string, string>> = {
     enabled: 'Usable, or null if unknown.',
     focused: 'Has keyboard focus.',
     selected: 'Selected in a list or tab bar.',
+    pressed: 'Pressed in, for a button that stays on or off.',
+    expanded: 'Open, for a menu or section that opens and closes.',
   },
   TextEditResult: {
     ok: 'Whether the edit came out exactly as expected.',

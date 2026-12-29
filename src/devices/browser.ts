@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { Device, DragOptions } from '../hand.ts';
+import type { Device, DragOptions, ElementState } from '../hand.ts';
 import { type Box, type Candidate, center } from '../perceive.ts';
 import { candidateFingerprint, waitUntilSettled } from '../settle.ts';
 import { browserAim } from './aim.ts';
@@ -76,23 +76,77 @@ const INTERACTIVE = new Set([
   'listbox',
 ]);
 
+// What set_value can do with an element. Writing .value on anything else changes nothing the user can see.
+const SET_KIND = `function(){
+  if (this.tagName === 'SELECT') return 'value';
+  if (this.isContentEditable || this.tagName === 'TEXTAREA') return 'text';
+  if (this.tagName !== 'INPUT') return 'none';
+  if (['date', 'time', 'datetime-local', 'month', 'week', 'range', 'color', 'number'].includes(this.type)) return 'value';
+  return ['checkbox', 'radio', 'file', 'button', 'submit', 'reset', 'image'].includes(this.type) ? 'none' : 'text';
+}`;
+
 const SET_VALUE = `function(v){
   const want = String(v).trim().toLowerCase();
   if (this.tagName === 'SELECT') {
     const o = [...this.options].find((o) => o.text.trim().toLowerCase() === want || o.value.toLowerCase() === want);
     if (!o) return false;
     this.value = o.value;
-  } else { this.value = v; }
+  } else {
+    // The page may have put its own value property on the field. React does, and then ignores the change event.
+    const own = this instanceof HTMLTextAreaElement ? HTMLTextAreaElement : this instanceof HTMLInputElement ? HTMLInputElement : null;
+    if (own) Object.getOwnPropertyDescriptor(own.prototype, 'value').set.call(this, v);
+    else this.value = v;
+  }
   this.dispatchEvent(new Event('input', { bubbles: true }));
   this.dispatchEvent(new Event('change', { bubbles: true }));
-  return true;
+  return this.tagName === 'SELECT' || this.value === String(v).trim() || this.value === v;
 }`;
+
+const SHOWN_OPTIONS = `
+  const tidy = (s) => String(s ?? '').replace(/\\s+/g, ' ').trim();
+  // Some pages put each letter in its own box, which innerText reads as "C h i c a g o".
+  const nameOf = (o) => {
+    const text = tidy(o.innerText || o.getAttribute('aria-label'));
+    return /^\\S( \\S){3,}$/.test(text) ? tidy(o.textContent) : text;
+  };
+  const root = this.getRootNode();
+  const listId = this.getAttribute('aria-controls') || this.getAttribute('aria-owns');
+  const list = listId && root.getElementById(listId);
+  const shown = [...(list || root).querySelectorAll('[role=option]')].filter((o) => o.getClientRects().length);
+`;
+/** Names of the options a dropdown built by the page is showing. */
+const OPTION_NAMES = `function(){ ${SHOWN_OPTIONS} return shown.map(nameOf); }`;
+const OPTION_AT = `function(i){ ${SHOWN_OPTIONS} return shown[i]; }`;
+const SHOWS = `function(){ return String(this.innerText ?? '').replace(/\\s+/g, ' ').trim(); }`;
 
 const FOCUS_AND_SELECT = `function(){
   this.focus();
   if (typeof this.select === 'function') this.select();
   else if (this.isContentEditable) document.getSelection().selectAllChildren(this);
   return document.activeElement === this || this.contains(document.activeElement);
+}`;
+
+const TOGGLE = 'input[type=checkbox],input[type=radio],[aria-checked]';
+// Never the text of a password field.
+const READ_STATE = `function(){
+  if (!this.isConnected) return null;
+  const inner = this.matches('${TOGGLE}') ? [this] : this.querySelectorAll('${TOGGLE}');
+  const box = inner.length === 1 ? inner[0] : null;
+  const flag = (el, name) => ({ true: true, false: false })[el?.getAttribute(name)] ?? null;
+  const isBox = box?.tagName === 'INPUT';
+  const value = this.tagName === 'SELECT' ? this.selectedOptions[0]?.text.trim() ?? ''
+    : this.isContentEditable ? this.innerText
+    : this.matches('input,textarea') ? (isBox || this.type === 'password' ? null : this.value)
+    : this.getAttribute('aria-valuetext') ?? this.getAttribute('aria-valuenow');
+  return {
+    checked: isBox ? (box.indeterminate ? null : box.checked) : flag(box, 'aria-checked'),
+    selected: flag(this.closest('[aria-selected]'), 'aria-selected'),
+    pressed: flag(this, 'aria-pressed'),
+    expanded: flag(this, 'aria-expanded'),
+    enabled: !this.matches(':disabled') && !this.closest('[aria-disabled="true"]'),
+    focused: this.contains(this.getRootNode().activeElement),
+    value,
+  };
 }`;
 
 const READ_VALUE = `function(){ return this.isContentEditable ? this.innerText : String(this.value ?? ''); }`;
@@ -693,13 +747,84 @@ export async function browserType(cdp: Cdp, c: Candidate, text: string): Promise
   }
   await cdp.send('Input.insertText', { text });
   if (String(await callOn(cdp, c.backendNodeId, READ_VALUE)).includes(text)) return;
-  await browserSetValue(cdp, c, text);
+  await callOn(cdp, c.backendNodeId, SET_VALUE, [text]);
   const value = String(await callOn(cdp, c.backendNodeId, READ_VALUE));
   if (!value.includes(text)) throw new Error(`typed into ${c.role} "${c.name}" but the field reads "${value.slice(0, 80)}"`);
 }
 
+/** Dropdowns built by the page, not by the browser: open it, click the option, and read what the box says afterwards. */
+async function pickOption(cdp: Cdp, c: Candidate, value: string): Promise<boolean> {
+  const clickOn = async (target: Candidate) => {
+    const aim = await browserAim(cdp, target);
+    if (aim && 'coveredBy' in aim) throw new Error(`${target.role} "${target.name}" is covered by ${aim.coveredBy}`);
+    await browserClick(cdp, aim?.point ?? center(target));
+  };
+  const names = async () => ((await callOn(cdp, c.backendNodeId, OPTION_NAMES).catch(() => [])) ?? []) as string[];
+  const until = async <T>(read: () => Promise<T>, done: (now: T) => boolean): Promise<T> => {
+    for (let waited = 0; ; waited += 50) {
+      const now = await read();
+      if (done(now) || waited >= 1000) return now;
+      await wait(50);
+    }
+  };
+  const same = (a: string, b: string) => a.toLowerCase() === b.trim().replace(/\s+/g, ' ').toLowerCase();
+  if (!(await names()).length) await clickOn(c);
+  const options = await until(names, (now) => now.length > 0);
+  if (!options.length) return false;
+  const at = options.findIndex((name) => same(name, value));
+  if (at < 0 || options.filter((name) => same(name, value)).length > 1) {
+    await browserPressKey(cdp, 'escape');
+    const some = options.slice(0, 20).map((name) => JSON.stringify(name.slice(0, 60)));
+    throw new Error(
+      `${at < 0 ? 'no such option' : 'more than one option has that name'}. It has: ${some.join(', ')}${options.length > 20 ? ` (+${options.length - 20} more)` : ''}`,
+    );
+  }
+  const { object } = await cdp.send('DOM.resolveNode', { backendNodeId: c.backendNodeId });
+  const { result } = await cdp.send('Runtime.callFunctionOn', { objectId: object.objectId, functionDeclaration: OPTION_AT, arguments: [{ value: at }] });
+  const backendNodeId = result.objectId && (await backendIdOf(cdp, result.objectId));
+  if (!backendNodeId) return false;
+  const option: Candidate = { ...c, id: '', role: 'option', name: options[at] as string, backendNodeId };
+  // Aiming scrolls the menu, and a menu that is still opening moves: only click an option that has stayed put.
+  const clickWhenStill = async () => {
+    let still = 0;
+    let last = '';
+    const aim = await until(
+      () => browserAim(cdp, option),
+      (now) => {
+        const at = JSON.stringify(now);
+        still = now && 'point' in now && at === last ? still + 1 : 0;
+        last = at;
+        return still >= 3;
+      },
+    );
+    if (!aim || 'coveredBy' in aim) throw new Error(aim ? `the option is covered by ${aim.coveredBy}` : 'the option could not be reached');
+    await browserClick(cdp, aim.point);
+    return until(
+      async () => String(await callOn(cdp, c.backendNodeId, SHOWS)),
+      (now) => same(now, value),
+    );
+  };
+  let shows = await clickWhenStill();
+  // Still open and unchanged means that click missed.
+  if (!same(shows, value) && (await names())[at] === options[at]) shows = await clickWhenStill();
+  if (!same(shows, value)) throw new Error(`clicked the option, but the box reads "${shows.slice(0, 80)}"`);
+  return true;
+}
+
 export async function browserSetValue(cdp: Cdp, c: Candidate, value: string): Promise<boolean> {
+  const part = c.role === 'spinbutton' && (await callOn(cdp, c.backendNodeId, DATE_PART));
+  const kind = part ? 'text' : await callOn(cdp, c.backendNodeId, SET_KIND);
+  if (kind === 'none') return c.role === 'combobox' && pickOption(cdp, c, value);
+  if (kind === 'text') {
+    await browserType(cdp, c, value);
+    return true;
+  }
   return (await callOn(cdp, c.backendNodeId, SET_VALUE, [value])) === true;
+}
+
+async function browserState(cdp: Cdp, c: Candidate): Promise<ElementState> {
+  const state = (await callOn(cdp, c.backendNodeId, READ_STATE)) as Omit<ElementState, 'role' | 'name'> | null;
+  return { role: c.role, name: c.name, ...state };
 }
 
 export async function browserPressKey(cdp: Cdp, chord: string): Promise<void> {
@@ -804,11 +929,17 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
     if (searchedAt !== undefined && now - Math.max(searchedAt, requests.answeredAt) < SEARCH_PAUSE_MS) return true;
     return [...open.values()].some(({ since }) => now - since < LONG_REQUEST_MS);
   };
+  const clickOn = acting((point: { x: number; y: number }) => browserClick(cdp, point));
   const readCandidates = async () => {
     viewport = await viewportOf(cdp);
     const cands = await withIds(await browserCandidates(cdp, viewport));
     lastSeen = candidateFingerprint(cands);
     return cands;
+  };
+  const settle = async () => {
+    if (!adaptive) return wait(settleMs);
+    await waitUntilSettled(readCandidates, { initialMs: 25, pollMs: 35, timeoutMs: 800, before: lastSeen, busy });
+    acted = false;
   };
   return {
     stableIds: true,
@@ -840,7 +971,7 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
     },
     candidates: readCandidates,
     aim: (c) => browserAim(cdp, c),
-    click: acting((point) => browserClick(cdp, point)),
+    click: clickOn,
     drag: acting((from, to, dragOpts) => browserDrag(cdp, from, to, dragOpts)),
     holdDrag: acting((points, dragOpts) => browserHoldDrag(cdp, points, dragOpts)),
     typeInto: acting(async (c, text) => {
@@ -850,13 +981,18 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
     typeFocused: acting((text) => browserTypeFocused(cdp, text)),
     pressKey: acting((key) => browserPressKey(cdp, key)),
     setValue: acting((c, value) => browserSetValue(cdp, c, value)),
-    settle: async () => {
-      if (adaptive) {
-        await waitUntilSettled(readCandidates, { initialMs: 25, pollMs: 35, timeoutMs: 800, before: lastSeen, busy });
-        acted = false;
-        return;
-      }
-      await wait(settleMs);
+    settle,
+    state: (c) => browserState(cdp, c),
+    setChecked: async (c, wanted) => {
+      const word = (checked: unknown) => (checked === true ? 'checked' : checked === false ? 'unchecked' : 'in a state hand cannot read');
+      const { checked: before } = await browserState(cdp, c);
+      if (before === wanted) return { ok: true, detail: `already ${word(wanted)}` };
+      const aim = await browserAim(cdp, c);
+      if (aim && 'coveredBy' in aim) return { ok: false, detail: `covered by ${aim.coveredBy}` };
+      await clickOn(aim?.point ?? center(c));
+      await settle();
+      const { checked: after } = await browserState(cdp, c);
+      return { ok: after === wanted, detail: after === wanted ? `now ${word(wanted)}` : `clicked it, but it is ${word(after)}` };
     },
     show: opts.showCursor ? (target) => browserShow(cdp, target) : undefined,
     text: async () => String(await evaluate(cdp, SCREEN_TEXT)),
