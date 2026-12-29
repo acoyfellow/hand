@@ -4,6 +4,7 @@ import { type Box, type Candidate, center } from '../perceive.ts';
 import { candidateFingerprint, waitUntilSettled } from '../settle.ts';
 import { browserAim } from './aim.ts';
 import { parseKey, UnknownKeyError } from './keys.ts';
+import { HINT_NAME, hasNoName } from './nameless.ts';
 
 export interface Cdp {
   send(method: string, params?: Record<string, unknown>): Promise<any>;
@@ -583,6 +584,7 @@ async function readCandidates(cdp: Cdp, viewport: { width: number; height: numbe
       .slice(0, 80);
     if (!name && (role === 'textbox' || role === 'searchbox' || role === 'combobox' || role === 'spinbutton'))
       name = String(await callOn(cdp, backendNodeId, NEAR_LABEL).catch(() => '')).slice(0, 80);
+    else if (hasNoName(name)) name = String((await callOn(cdp, backendNodeId, HINT_NAME).catch(() => '')) || name).slice(0, 80);
     return { id: '', role, name, backendNodeId, ...box } as Candidate;
   });
   const extraRows = await pipelined(
