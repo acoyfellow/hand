@@ -314,6 +314,16 @@ func windowID(pid: pid_t, at point: CGPoint) -> CGWindowID? {
     return fallback
 }
 
+/// Whether a click at this point would reach this app, according to the accessibility server.
+/// When the server cannot say who is there, the app itself is asked. No clear answer counts as yes.
+func reaches(_ pid: pid_t, at point: CGPoint) -> Bool {
+    var element: AXUIElement?
+    var owner: pid_t = 0
+    if AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(point.x), Float(point.y), &element) == .success,
+       let element, AXUIElementGetPid(element, &owner) == .success { return owner == pid }
+    return AXUIElementCopyElementAtPosition(AXUIElementCreateApplication(pid), Float(point.x), Float(point.y), &element) != .noValue
+}
+
 func offTargetOutcome(appName: String?, at point: CGPoint) -> Outcome? {
     guard let appName, appName != "-", let target = application(named: appName) else { return nil }
     guard let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else { return nil }
@@ -327,7 +337,13 @@ func offTargetOutcome(appName: String?, at point: CGPoint) -> Outcome? {
         let rect = CGRect(x: bounds["X"] ?? 0, y: bounds["Y"] ?? 0, width: bounds["Width"] ?? 0, height: bounds["Height"] ?? 0)
         guard rect.contains(point) else { continue }
         if ownerPid == targetPid { return nil }
-        return refused("OFF_TARGET_WINDOW", "point \(Int(point.x)),\(Int(point.y)) is covered by another app's window instead of \(target.localizedName ?? appName)")
+        let layer = (row[kCGWindowLayer as String] as? NSNumber)?.int32Value ?? 0
+        // The drawn mouse pointer is a window too, always under the click.
+        if layer >= CGWindowLevelForKey(.cursorWindow) { continue }
+        // On macOS 26 the Dock keeps an invisible window over the whole screen. Clicks go
+        // through it except on the Dock itself, so ask what is really at the point.
+        if layer == CGWindowLevelForKey(.dockWindow), !reaches(ownerPid, at: point) { continue }
+        return refused("OFF_TARGET_WINDOW", "point \(Int(point.x)),\(Int(point.y)) is covered by \(row[kCGWindowOwnerName as String] as? String ?? "another app")'s window instead of \(target.localizedName ?? appName)")
     }
     return refused("OFF_TARGET_WINDOW", "point \(Int(point.x)),\(Int(point.y)) is not on a visible window of \(target.localizedName ?? appName)")
 }
@@ -1069,7 +1085,9 @@ case "type":
 case "key":
     let found = app(1, usage: "usage: ax key <app> <return|tab|escape|space|down|up> --headed")
     guard args.count >= 3 else { fail("usage: ax key <app> <name> --headed", code: 64) }
-    if let semantic = semanticKey(args[2], to: found) {
+    // Some fields accept the confirm action and do nothing with it (Go to Folder on macOS 26),
+    // so press the real key whenever real keys are allowed.
+    if !headed, let semantic = semanticKey(args[2], to: found) {
         let lease = acting()
         finish(semantic, lease: lease)
     }
