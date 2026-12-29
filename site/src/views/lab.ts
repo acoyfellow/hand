@@ -309,7 +309,7 @@ const benchmarks = (h: H): Html =>
           bodyRow(
             h,
             [
-              { content: [bold(h, h.a([h.Href(`https://github.com/${benchmark.repo}`)], [benchmark.name]))], header: true },
+              { content: [bold(h, h.a([h.Href(benchmark.repo.replace(/^(arXiv )?/, (paper) => (paper ? 'https://arxiv.org/abs/' : 'https://github.com/')))], [benchmark.name]))], header: true },
               { content: [tag(h, benchmark.status)] },
               { content: [benchmark.note] },
             ],
