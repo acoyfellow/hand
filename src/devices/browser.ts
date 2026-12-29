@@ -173,7 +173,7 @@ const MARKS = `(boxes) => {
     b.style.cssText = 'position:fixed;left:' + c.x + 'px;top:' + c.y + 'px;width:' + c.w + 'px;height:' + c.h + 'px;outline:2px solid #ff1f8f;';
     const l = document.createElement('div');
     l.textContent = c.label ?? String(i + 1);
-    l.style.cssText = 'position:fixed;left:' + Math.max(0, c.x - 2) + 'px;top:' + Math.max(0, c.y - 13) + 'px;background:#ff1f8f;color:#fff;font:700 11px/13px monospace;padding:0 3px;border-radius:3px;';
+    l.style.cssText = 'position:fixed;left:' + Math.max(0, c.x - 2) + 'px;top:' + (c.inside ? c.y + 1 : Math.max(0, c.y - 13)) + 'px;background:#ff1f8f;color:#fff;font:700 11px/13px monospace;padding:0 3px;border-radius:3px;';
     root.append(b, l);
   });
   document.body.append(root);
@@ -659,7 +659,7 @@ export async function browserScreenshot(cdp: Cdp, clip?: Box, quality = 80): Pro
   }
 }
 
-async function withOverlay(cdp: Cdp, boxes: (Box & { label?: string })[], clip?: Box): Promise<string> {
+async function withOverlay(cdp: Cdp, boxes: (Box & { label?: string; inside?: boolean })[], clip?: Box): Promise<string> {
   await evaluate(cdp, `(${MARKS})(${JSON.stringify(boxes)})`);
   try {
     return await browserScreenshot(cdp, clip);
@@ -966,7 +966,8 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
         for (let col = 0; col < n; col++) cells[`${String.fromCharCode(65 + r)}${col + 1}`] = { x: region.x + col * cw, y: region.y + r * ch, w: cw, h: ch };
       const img = await withOverlay(
         cdp,
-        Object.entries(cells).map(([label, box]) => ({ ...box, label })),
+        // Above the cell, a label sits in the row before it, and the model then answers one row too low.
+        Object.entries(cells).map(([label, box]) => ({ ...box, label, inside: true })),
         region,
       );
       return { img, cells };
