@@ -1,0 +1,12 @@
+{
+  "run": "writer-28",
+  "mock": false,
+  "commit": "338928e08fb2b4efdeb55ab8914cb9262226ae69",
+  "srcCommit": "338928e08fb2b4efdeb55ab8914cb9262226ae69",
+  "dirty": true,
+  "writers": [
+    "deepseek-v4.1-flash"
+  ],
+  "prompt": "careful",
+  "cases": 44
+}
