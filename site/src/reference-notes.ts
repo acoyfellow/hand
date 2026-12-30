@@ -189,6 +189,7 @@ export const FIELD_NOTES: Record<string, Record<string, string>> = {
   },
   'Device extends Screen': {
     drag: 'Smooth interpolated pointer drag between two screen points (3D orbit, canvas pan, sliders).',
+    drawings: 'The parts of the window that are drawn (canvas), largest first. act looks inside them when no listed control fits.',
     stableIds: 'True when an [id] stays with its control. Without it, Hand refuses an old [id] that may now be a lookalike.',
     hiddenInLists: 'Controls out of view in a menu, list or row that scrolls on its own. `more` counts those left out.',
     reveal: 'Scroll a control into view.',

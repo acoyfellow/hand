@@ -164,6 +164,13 @@ interface DatePart {
   readonly max: string | null;
 }
 
+/** Canvases in view, cut to the window. Small ones are icons and little charts: not worth a look inside. */
+const DRAWINGS = `[...document.querySelectorAll('canvas')].flatMap((el) => {
+  const r = el.getBoundingClientRect(), x = Math.max(0, r.left), y = Math.max(0, r.top);
+  const w = Math.min(innerWidth, r.right) - x, h = Math.min(innerHeight, r.bottom) - y;
+  return w >= 100 && h >= 60 && el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) ? [{ x, y, w, h }] : [];
+}).sort((a, b) => b.w * b.h - a.w * a.h)`;
+
 const MARKS = `(boxes, zoom = 1) => {
   const root = document.createElement('div');
   root.id = '__do_overlay';
@@ -964,6 +971,7 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
     viewport: () => viewport,
     screenshot: (clip) => browserScreenshot(cdp, clip, opts.jpegQuality),
     marked: (cands) => withOverlay(cdp, cands),
+    drawings: async () => (await evaluate(cdp, DRAWINGS)) as Box[],
     gridShot: async (region, n = 4) => {
       const cells: Record<string, Box> = {};
       const cw = region.w / n;

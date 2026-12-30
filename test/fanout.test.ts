@@ -255,4 +255,68 @@ describe('safeRefFastPath and sparse-AX gridFallback', () => {
     await s.act();
     expect(s.done).toEqual(['point']);
   });
+
+  const withDrawing = (sure: number, there: number, cell: string) => {
+    const done: string[] = [];
+    const looked: { x: number; y: number; w: number; h: number }[] = [];
+    const t: Transport = async (_id, body) => {
+      const asked = (body as { questions: Record<string, { type: string; criteria?: Record<string, string> }> }).questions;
+      const answers = Object.fromEntries(
+        Object.keys(asked).map((q) => {
+          if (q === 'target') return [q, { type: 'choice', choice: 'c1', probabilities: { c1: sure, c2: 1 - sure }, confidence: sure }];
+          if (q === 'cell') {
+            const pick = asked.cell?.criteria?.[cell] ? cell : 'A1';
+            return [q, { type: 'choice', choice: pick, probabilities: { [pick]: 1 }, confidence: 1 }];
+          }
+          return [q, { type: 'noul', noul: q === 'target_present' ? there : 0.01 }];
+        }),
+      );
+      return { status: 200, json: { result: { answers, usage: { input_tokens: 1 } } }, text: '' };
+    };
+    const drawing = { x: 200, y: 100, w: 400, h: 300 };
+    const device: Device = {
+      viewport: () => ({ width: 800, height: 600 }),
+      screenshot: async () => 'data:image/jpeg;base64,AA',
+      marked: async () => 'data:image/jpeg;base64,AA',
+      drawings: async () => [drawing],
+      gridShot: async (r) => {
+        looked.push(r);
+        return { img: 'data:image/jpeg;base64,AA', cells: { A1: { ...r, w: r.w / 2 }, A2: { ...r, x: r.x + r.w / 2, w: r.w / 2 } } };
+      },
+      candidates: async () =>
+        ['Save', 'Undo'].map((name, i) => ({ id: `c${i + 1}`, role: 'button', name, backendNodeId: i + 1, x: 10, y: 10 + 40 * i, w: 40, h: 30 })),
+      text: async () => '',
+      click: async () => void done.push('point'),
+      press: async (c) => void done.push(c.id),
+      typeInto: async () => undefined,
+      setValue: async () => true,
+      settle: async () => undefined,
+    };
+    const hand = new Hand(t, device, { model: 'clef-2', method: 'ax_text', tau: 0.5, riskTau: 0.5, injectionTau: 0.5, minMargin: 0.6, verify: false });
+    return { done, looked, drawing, act: () => hand.act('open the settings') };
+  };
+
+  test('not among the listed controls: looks inside the drawing, and never outside it', async () => {
+    const s = withDrawing(0.9, 0.05, 'A1');
+    expect(await s.act()).toContain('Clicked point');
+    expect(s.done).toEqual(['point']);
+    expect(s.looked).toHaveLength(3);
+    for (const r of s.looked) {
+      expect(r.x).toBeGreaterThanOrEqual(s.drawing.x);
+      expect(r.y).toBeGreaterThanOrEqual(s.drawing.y);
+      expect(r.x + r.w).toBeLessThanOrEqual(s.drawing.x + s.drawing.w);
+      expect(r.y + r.h).toBeLessThanOrEqual(s.drawing.y + s.drawing.h);
+    }
+  });
+  test('a clear answer among the listed controls: does not look inside the drawing', async () => {
+    const s = withDrawing(0.95, 0.95, 'A1');
+    await s.act();
+    expect(s.done).toEqual(['c1']);
+    expect(s.looked).toHaveLength(0);
+  });
+  test('two controls fit and the drawing does not: still asks', async () => {
+    const s = withDrawing(0.5, 0.95, 'none');
+    expect(await s.act()).toContain('UNSURE');
+    expect(s.done).toEqual([]);
+  });
 });

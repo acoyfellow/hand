@@ -136,9 +136,19 @@ function neighborCentroid(chosen: Box, cells: Record<string, Box>, probs: Record
   return mass > 0 ? { x: wx / mass, y: wy / mass, mass } : { ...origin, mass: 0 };
 }
 
-export async function pickGrid(t: Transport, model: ClefModel, page: Screen, intent: string, hops = 3, gridSize = 5, mayBeAbsent = false): Promise<Pick> {
+export async function pickGrid(
+  t: Transport,
+  model: ClefModel,
+  page: Screen,
+  intent: string,
+  hops = 3,
+  gridSize = 5,
+  mayBeAbsent = false,
+  within?: Box,
+): Promise<Pick> {
   const vp = page.viewport();
-  let region: Box = { x: 0, y: 0, w: vp.width, h: vp.height };
+  const all: Box = within ?? { x: 0, y: 0, w: vp.width, h: vp.height };
+  let region = all;
   let p = 1;
   let tokens = 0;
   let cost = 0;
@@ -148,9 +158,10 @@ export async function pickGrid(t: Transport, model: ClefModel, page: Screen, int
     const { img, cells } = await page.gridShot(region, gridSize);
     const criteria: Record<string, string> = Object.fromEntries(Object.keys(cells).map((k) => [k, `cell ${k}`]));
     // Only the whole screen can say that it is not there. A device without a grid has one cell and no such question.
-    if (mayBeAbsent && hop === 0 && Object.keys(cells).length > 1) criteria.none = 'no cell: the control is not on this screen';
+    if (mayBeAbsent && hop === 0 && Object.keys(cells).length > 1)
+      criteria.none = within ? 'no cell: the control is not in this picture' : 'no cell: the control is not on this screen';
     const instructions =
-      hop === 0
+      hop === 0 && !within
         ? 'The image is the current screen with a labelled grid. Which cell contains the center of the control to click to do `task`?'
         : 'The image is a zoomed-in part of the screen with a labelled grid. Which cell contains the center of the control to click to do `task`?';
     const r = await run(ask(t, { model, state: { task: intent }, images: [img], questions: { cell: { type: 'choice', instructions, criteria } } }));
@@ -167,11 +178,11 @@ export async function pickGrid(t: Transport, model: ClefModel, page: Screen, int
     point = { x: centroid.x, y: centroid.y };
     const halfW = cell.w * 1.1;
     const halfH = cell.h * 1.1;
-    const x = Math.max(0, Math.min(vp.width - halfW * 2, centroid.x - halfW));
-    const y = Math.max(0, Math.min(vp.height - halfH * 2, centroid.y - halfH));
+    const x = Math.max(all.x, Math.min(all.x + all.w - halfW * 2, centroid.x - halfW));
+    const y = Math.max(all.y, Math.min(all.y + all.h - halfH * 2, centroid.y - halfH));
     // A device that draws no grid gains nothing from a third look.
     if (hop === 1 && Object.keys(cells).length === 1) break;
-    region = { x, y, w: Math.min(vp.width - x, halfW * 2), h: Math.min(vp.height - y, halfH * 2) };
+    region = { x, y, w: Math.min(all.x + all.w - x, halfW * 2), h: Math.min(all.y + all.h - y, halfH * 2) };
   }
   return { method: 'grid', model, point, p, calls: hops, inputTokens: tokens, costUsd: cost, ms };
 }

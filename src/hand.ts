@@ -4,7 +4,7 @@
 import type { ClefModel, Transport } from './clef.ts';
 import type { Aim } from './devices/aim.ts';
 import { pressesFocused, splitChord, UnknownKeyError } from './devices/keys.ts';
-import { type Candidate, center, compactOutline, describe } from './perceive.ts';
+import { type Box, type Candidate, center, compactOutline, describe } from './perceive.ts';
 import { deniedText, keyVerdict, localRisk } from './policy.ts';
 import { matchCandidate } from './resolve.ts';
 import type { ApprovalLedger, AuditLog, CompletionRequirement, CompletionVerificationResult, EvidenceLedger, ProposedRequirementVerdict } from './security.ts';
@@ -51,6 +51,8 @@ export interface Device extends Screen {
   readonly stableIds?: boolean;
   /** Controls out of view in a menu, list or row that scrolls on its own. `more` counts those left out. */
   hiddenInLists?(): Promise<{ readonly controls: Candidate[]; readonly more: number }>;
+  /** The parts of the window that are drawn (canvas), largest first. What is inside them is not in candidates(). */
+  drawings?(): Promise<Box[]>;
   /** Scrolls a control into view. */
   reveal?(c: Candidate): Promise<void>;
   show?(target: { x: number; y: number; label: string; p?: number }): Promise<void>;
@@ -405,6 +407,19 @@ export class Hand {
     return { pick: { ...pick, costUsd: pick.costUsd + costUsd }, chosen: undefined };
   }
 
+  /** The listed controls gave no clear answer, or the answer was a drawing as a whole: look inside the drawings, and nowhere else. */
+  private async pickInDrawing(intent: string, unclear: boolean, chosen: Candidate | undefined) {
+    const drawings = ((await this.d.drawings?.()) ?? []).slice(0, 2);
+    const same = (b: Box) => chosen && Math.abs(center(b).x - center(chosen).x) < 3 && Math.abs(center(b).y - center(chosen).y) < 3;
+    let costUsd = 0;
+    for (const box of unclear ? drawings : drawings.filter(same)) {
+      const pick = await pickGrid(this.t, this.opts.model, this.d, intent, 3, 5, true, box);
+      costUsd += pick.costUsd;
+      if (pick.choice !== 'none' && !shouldAsk(pick, this.opts.tau, 0)) return { pick, costUsd };
+    }
+    return { pick: undefined, costUsd };
+  }
+
   private isSparseAx(cands: Candidate[]): boolean {
     if (cands.length === 0 || cands.every((c) => !c.name.trim())) return true;
     if (cands.length === 1) {
@@ -677,6 +692,14 @@ export class Hand {
       inj = { note: `${this.formatInjectionWarning(before, decision.injection)}${dialogNote}`, cost: 0 };
       rk = { p: decision.risk.combined, costUsd: 0, reason: decision.risk.reason };
       cost += decision.costUsd;
+      const unclear = decision.targetPresent < (this.opts.presentTau ?? 0.35) || shouldAsk(decision.pick, this.opts.tau, this.opts.minMargin ?? 0);
+      const drawn = gridFallbackMode === 'off' ? undefined : await this.pickInDrawing(intent, unclear, chosen);
+      cost += drawn?.costUsd ?? 0;
+      if (drawn?.pick) {
+        chose = { pick: drawn.pick, chosen: undefined, top: [] };
+        targetPresent = undefined;
+        rk = await this.safeRisk(before, intent);
+      }
     } else if (knownTarget && !injectionCached) {
       const batched = riskAndInjection(this.t, this.opts.model, before, describe(knownTarget)).catch((error) => {
         if (this.opts.riskFallback === false) throw error;
