@@ -314,9 +314,10 @@ describe('safeRefFastPath and sparse-AX gridFallback', () => {
     expect(s.done).toEqual(['c1']);
     expect(s.looked).toHaveLength(0);
   });
-  test('two controls fit and the drawing does not: still asks', async () => {
-    const s = withDrawing(0.5, 0.95, 'none');
+  test('two controls fit: asks, and does not let the drawing settle it', async () => {
+    const s = withDrawing(0.5, 0.95, 'A1');
     expect(await s.act()).toContain('UNSURE');
     expect(s.done).toEqual([]);
+    expect(s.looked).toHaveLength(0);
   });
 });

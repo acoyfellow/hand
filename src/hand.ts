@@ -407,12 +407,12 @@ export class Hand {
     return { pick: { ...pick, costUsd: pick.costUsd + costUsd }, chosen: undefined };
   }
 
-  /** The listed controls gave no clear answer, or the answer was a drawing as a whole: look inside the drawings, and nowhere else. */
-  private async pickInDrawing(intent: string, unclear: boolean, chosen: Candidate | undefined) {
+  /** No listed control fits, or the one that does is a drawing as a whole: look inside the drawings, and nowhere else. Never to settle a tie between listed controls. */
+  private async pickInDrawing(intent: string, absent: boolean, chosen: Candidate | undefined) {
     const drawings = ((await this.d.drawings?.()) ?? []).slice(0, 2);
     const same = (b: Box) => chosen && Math.abs(center(b).x - center(chosen).x) < 3 && Math.abs(center(b).y - center(chosen).y) < 3;
     let costUsd = 0;
-    for (const box of unclear ? drawings : drawings.filter(same)) {
+    for (const box of absent ? drawings : drawings.filter(same)) {
       const pick = await pickGrid(this.t, this.opts.model, this.d, intent, 3, 5, true, box);
       costUsd += pick.costUsd;
       if (pick.choice !== 'none' && !shouldAsk(pick, this.opts.tau, 0)) return { pick, costUsd };
@@ -692,8 +692,8 @@ export class Hand {
       inj = { note: `${this.formatInjectionWarning(before, decision.injection)}${dialogNote}`, cost: 0 };
       rk = { p: decision.risk.combined, costUsd: 0, reason: decision.risk.reason };
       cost += decision.costUsd;
-      const unclear = decision.targetPresent < (this.opts.presentTau ?? 0.35) || shouldAsk(decision.pick, this.opts.tau, this.opts.minMargin ?? 0);
-      const drawn = gridFallbackMode === 'off' ? undefined : await this.pickInDrawing(intent, unclear, chosen);
+      const absent = decision.targetPresent < (this.opts.presentTau ?? 0.35);
+      const drawn = gridFallbackMode === 'off' ? undefined : await this.pickInDrawing(intent, absent, chosen);
       cost += drawn?.costUsd ?? 0;
       if (drawn?.pick) {
         chose = { pick: drawn.pick, chosen: undefined, top: [] };
