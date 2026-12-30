@@ -963,8 +963,7 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
     },
     viewport: () => viewport,
     screenshot: (clip) => browserScreenshot(cdp, clip, opts.jpegQuality),
-    // Asked for by size: without one, Chrome can leave out the bottom of a window whose size was set by a tool.
-    marked: (cands) => withOverlay(cdp, cands, { x: 0, y: 0, w: viewport.width, h: viewport.height }),
+    marked: (cands) => withOverlay(cdp, cands),
     gridShot: async (region, n = 4) => {
       const cells: Record<string, Box> = {};
       const cw = region.w / n;
