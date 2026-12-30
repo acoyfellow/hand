@@ -91,6 +91,32 @@ export async function pickTarget(
   };
 }
 
+/** Controls are there but none has a name: number their boxes on the picture, and let the model say it is none of them. */
+export async function pickNameless(t: Transport, model: ClefModel, page: Screen, intent: string, cands: Candidate[]): Promise<Pick> {
+  const list = cands.slice(0, 254);
+  const criteria: Record<string, string> = Object.fromEntries(list.map((_, i) => [String(i + 1), `box ${i + 1}`]));
+  criteria.none = 'none of the boxes';
+  const instructions =
+    'The image is the current screen. Clickable controls have pink outlines with a number at the top left. They have no text, so go by their icons. Which numbered box should be clicked to do `task`?';
+  const r = await run(
+    ask(t, { model, state: { task: intent }, images: [await page.marked(list)], questions: { target: { type: 'choice', instructions, criteria } } }),
+  );
+  const a = choice(r.answers.target);
+  const chosen = list[Number(a.choice) - 1];
+  return {
+    method: 'marks',
+    model,
+    choice: chosen?.id ?? 'none',
+    point: center(chosen ?? { x: 0, y: 0, w: 0, h: 0 }),
+    p: a.probabilities[a.choice] ?? a.confidence,
+    probabilities: a.probabilities,
+    calls: 1,
+    inputTokens: r.inputTokens,
+    costUsd: r.costUsd,
+    ms: r.ms,
+  };
+}
+
 /** No structure: 4x4 grid, crop the winning cell (with margin), repeat. 3 hops reaches ~20x12 px cells. */
 function neighborCentroid(chosen: Box, cells: Record<string, Box>, probs: Record<string, number>): { x: number; y: number; mass: number } {
   const origin = center(chosen);
@@ -110,7 +136,7 @@ function neighborCentroid(chosen: Box, cells: Record<string, Box>, probs: Record
   return mass > 0 ? { x: wx / mass, y: wy / mass, mass } : { ...origin, mass: 0 };
 }
 
-export async function pickGrid(t: Transport, model: ClefModel, page: Screen, intent: string, hops = 2, gridSize = 5): Promise<Pick> {
+export async function pickGrid(t: Transport, model: ClefModel, page: Screen, intent: string, hops = 3, gridSize = 5, mayBeAbsent = false): Promise<Pick> {
   const vp = page.viewport();
   let region: Box = { x: 0, y: 0, w: vp.width, h: vp.height };
   let p = 1;
@@ -120,7 +146,9 @@ export async function pickGrid(t: Transport, model: ClefModel, page: Screen, int
   let point = center(region);
   for (let hop = 0; hop < hops; hop++) {
     const { img, cells } = await page.gridShot(region, gridSize);
-    const criteria = Object.fromEntries(Object.keys(cells).map((k) => [k, `cell ${k}`]));
+    const criteria: Record<string, string> = Object.fromEntries(Object.keys(cells).map((k) => [k, `cell ${k}`]));
+    // Only the whole screen can say that it is not there. A device without a grid has one cell and no such question.
+    if (mayBeAbsent && hop === 0 && Object.keys(cells).length > 1) criteria.none = 'no cell: the control is not on this screen';
     const instructions =
       hop === 0
         ? 'The image is the current screen with a labelled grid. Which cell contains the center of the control to click to do `task`?'
@@ -130,6 +158,8 @@ export async function pickGrid(t: Transport, model: ClefModel, page: Screen, int
     tokens += r.inputTokens;
     cost += r.costUsd;
     ms += r.ms;
+    if (a.choice === 'none')
+      return { method: 'grid', model, choice: 'none', point, p: a.probabilities.none ?? a.confidence, calls: hop + 1, inputTokens: tokens, costUsd: cost, ms };
     const cell = cells[a.choice] as Box;
     const centroid = neighborCentroid(cell, cells, a.probabilities);
     const hopP = Math.max(a.probabilities[a.choice] ?? a.confidence, Math.min(1, centroid.mass));
@@ -139,6 +169,8 @@ export async function pickGrid(t: Transport, model: ClefModel, page: Screen, int
     const halfH = cell.h * 1.1;
     const x = Math.max(0, Math.min(vp.width - halfW * 2, centroid.x - halfW));
     const y = Math.max(0, Math.min(vp.height - halfH * 2, centroid.y - halfH));
+    // A device that draws no grid gains nothing from a third look.
+    if (hop === 1 && Object.keys(cells).length === 1) break;
     region = { x, y, w: Math.min(vp.width - x, halfW * 2), h: Math.min(vp.height - y, halfH * 2) };
   }
   return { method: 'grid', model, point, p, calls: hops, inputTokens: tokens, costUsd: cost, ms };

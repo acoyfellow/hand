@@ -203,8 +203,56 @@ describe('safeRefFastPath and sparse-AX gridFallback', () => {
 
     const hand = new Hand(t, device, { model: 'clef-2', method: 'ax_text', tau: 0.5, riskTau: 0.5, injectionTau: 0.5, verify: false });
     const res = await hand.act('click the red star on the canvas');
-    expect(gridCalls).toBe(2);
+    expect(gridCalls).toBe(3);
     expect(clickedPoint).toBeDefined();
     expect(res).toContain('Clicked point');
+  });
+
+  const bySight = (answers: Record<string, string>, stableIds: boolean, boxes: { w: number; h: number }) => {
+    const done: string[] = [];
+    const t: Transport = async (_id, body) => {
+      const q = Object.keys((body as { questions: Record<string, unknown> }).questions)[0] as string;
+      const pick = answers[q];
+      const answer = pick ? { type: 'choice', choice: pick, probabilities: { [pick]: 1 }, confidence: 1 } : { type: 'noul', noul: 0.01 };
+      return { status: 200, json: { result: { answers: { [q]: answer }, usage: { input_tokens: 1 } } }, text: '' };
+    };
+    const device: Device = {
+      stableIds,
+      viewport: () => ({ width: 800, height: 600 }),
+      screenshot: async () => 'data:image/jpeg;base64,AA',
+      marked: async () => 'data:image/jpeg;base64,AA',
+      gridShot: async (r) => ({ img: 'data:image/jpeg;base64,AA', cells: { A1: { ...r, w: r.w / 2 }, A2: { ...r, x: r.x + r.w / 2, w: r.w / 2 } } }),
+      candidates: async () => ['c1', 'c2'].map((id, i) => ({ id, role: 'button', name: '', backendNodeId: i + 1, x: 10 + 50 * i, y: 10, ...boxes })),
+      text: async () => '',
+      click: async () => void done.push('point'),
+      press: async (c) => void done.push(c.id),
+      typeInto: async () => undefined,
+      setValue: async () => true,
+      settle: async () => undefined,
+    };
+    const hand = new Hand(t, device, { model: 'clef-2', method: 'ax_text', tau: 0.5, riskTau: 0.5, injectionTau: 0.5, verify: false });
+    return { done, act: () => hand.act('open the settings') };
+  };
+  const small = { w: 40, h: 40 };
+
+  test('unlabelled controls: presses the numbered box the model picks', async () => {
+    const s = bySight({ target: '2', cell: 'A1' }, true, small);
+    await s.act();
+    expect(s.done).toEqual(['c2']);
+  });
+  test('none of the boxes: looks at the whole screen', async () => {
+    const s = bySight({ target: 'none', cell: 'A1' }, true, small);
+    await s.act();
+    expect(s.done).toEqual(['point']);
+  });
+  test('not in a box and not on the screen: presses nothing', async () => {
+    const s = bySight({ target: 'none', cell: 'none' }, true, small);
+    expect(await s.act()).toContain('NOT_PRESENT');
+    expect(s.done).toEqual([]);
+  });
+  test('a control that fills the window is a drawing: goes to the point', async () => {
+    const s = bySight({ target: '1', cell: 'A1' }, true, { w: 800, h: 600 });
+    await s.act();
+    expect(s.done).toEqual(['point']);
   });
 });

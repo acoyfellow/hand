@@ -164,16 +164,18 @@ interface DatePart {
   readonly max: string | null;
 }
 
-const MARKS = `(boxes) => {
+const MARKS = `(boxes, zoom = 1) => {
   const root = document.createElement('div');
   root.id = '__do_overlay';
   root.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483647';
   boxes.forEach((c, i) => {
     const b = document.createElement('div');
-    b.style.cssText = 'position:fixed;left:' + c.x + 'px;top:' + c.y + 'px;width:' + c.w + 'px;height:' + c.h + 'px;outline:2px solid #ff1f8f;';
+    b.style.cssText = 'position:fixed;left:' + c.x + 'px;top:' + c.y + 'px;width:' + c.w + 'px;height:' + c.h + 'px;outline:' + 2 / zoom + 'px solid #ff1f8f;';
     const l = document.createElement('div');
     l.textContent = c.label ?? String(i + 1);
-    l.style.cssText = 'position:fixed;left:' + Math.max(0, c.x - 2) + 'px;top:' + Math.max(0, c.y - 13) + 'px;background:#ff1f8f;color:#fff;font:700 11px/13px monospace;padding:0 3px;border-radius:3px;';
+    // Above its cell, a grid label would sit in the row before it, and the model then answers one row too low.
+    const top = c.inside ? c.y + 1 / zoom : Math.max(0, c.y - 13);
+    l.style.cssText = 'position:fixed;left:' + Math.max(0, c.x - 2 / zoom) + 'px;top:' + top + 'px;background:#ff1f8f;color:#fff;font:700 ' + 11 / zoom + 'px/' + 13 / zoom + 'px monospace;padding:0 ' + 3 / zoom + 'px;border-radius:' + 3 / zoom + 'px;';
     root.append(b, l);
   });
   document.body.append(root);
@@ -647,9 +649,9 @@ async function hiddenInLists(cdp: Cdp): Promise<{ controls: Candidate[]; more: n
   }
 }
 
-export async function browserScreenshot(cdp: Cdp, clip?: Box, quality = 80): Promise<string> {
+export async function browserScreenshot(cdp: Cdp, clip?: Box, quality = 80, zoom = 1): Promise<string> {
   const params: Record<string, unknown> = { format: 'jpeg', quality };
-  if (clip) params.clip = { x: clip.x, y: clip.y, width: clip.w, height: clip.h, scale: 1 };
+  if (clip) params.clip = { x: clip.x, y: clip.y, width: clip.w, height: clip.h, scale: zoom };
   await evaluate(cdp, HIDE_CURSOR);
   try {
     const { data } = await cdp.send('Page.captureScreenshot', params);
@@ -659,10 +661,10 @@ export async function browserScreenshot(cdp: Cdp, clip?: Box, quality = 80): Pro
   }
 }
 
-async function withOverlay(cdp: Cdp, boxes: (Box & { label?: string })[], clip?: Box): Promise<string> {
-  await evaluate(cdp, `(${MARKS})(${JSON.stringify(boxes)})`);
+async function withOverlay(cdp: Cdp, boxes: (Box & { label?: string; inside?: boolean })[], clip?: Box, zoom = 1): Promise<string> {
+  await evaluate(cdp, `(${MARKS})(${JSON.stringify(boxes)}, ${zoom})`);
   try {
-    return await browserScreenshot(cdp, clip);
+    return await browserScreenshot(cdp, clip, 80, zoom);
   } finally {
     await evaluate(cdp, 'document.getElementById("__do_overlay")?.remove()');
   }
@@ -966,8 +968,9 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
         for (let col = 0; col < n; col++) cells[`${String.fromCharCode(65 + r)}${col + 1}`] = { x: region.x + col * cw, y: region.y + r * ch, w: cw, h: ch };
       const img = await withOverlay(
         cdp,
-        Object.entries(cells).map(([label, box]) => ({ ...box, label })),
+        Object.entries(cells).map(([label, box]) => ({ ...box, label, inside: true })),
         region,
+        Math.min(4, Math.max(1, 1000 / region.w)),
       );
       return { img, cells };
     },

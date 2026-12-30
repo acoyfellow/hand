@@ -13,6 +13,7 @@ import {
   injectionText,
   type Method,
   pickGrid,
+  pickNameless,
   pickTarget,
   type RiskWeights,
   riskAndInjection,
@@ -390,6 +391,20 @@ export class Hand {
     return this.d.text ? (await this.d.text()).trim() : '';
   }
 
+  /** Boxes that are known are better than a guessed point, unless one of them is most of the window: then it is a drawing. */
+  private async pickBySight(intent: string, cands: Candidate[]): Promise<{ pick: Awaited<ReturnType<typeof pickGrid>>; chosen: Candidate | undefined }> {
+    const vp = this.d.viewport();
+    let costUsd = 0;
+    if (this.d.stableIds && cands.length && !cands.some((c) => c.w * c.h >= vp.width * vp.height * 0.4)) {
+      const pick = await pickNameless(this.t, this.opts.model, this.d, intent, cands);
+      const chosen = cands.find((c) => c.id === pick.choice);
+      if (chosen) return { pick, chosen };
+      costUsd = pick.costUsd;
+    }
+    const pick = await pickGrid(this.t, this.opts.model, this.d, intent, 3, 5, true);
+    return { pick: { ...pick, costUsd: pick.costUsd + costUsd }, chosen: undefined };
+  }
+
   private isSparseAx(cands: Candidate[]): boolean {
     if (cands.length === 0 || cands.every((c) => !c.name.trim())) return true;
     if (cands.length === 1) {
@@ -632,9 +647,10 @@ export class Hand {
       }
       rk = { p: localRisk(describe(knownTarget)), costUsd: 0 };
     } else if (useGridFallback) {
-      const [gridPick, injRes] = await Promise.all([pickGrid(this.t, this.opts.model, this.d, intent), this.injectionNote(before, textBefore)]);
+      const [{ pick: gridPick, chosen }, injRes] = await Promise.all([this.pickBySight(intent, cands), this.injectionNote(before, textBefore)]);
       const rkRes = await this.safeRisk(before, intent);
-      chose = { pick: gridPick, chosen: undefined, top: [] };
+      chose = { pick: gridPick, chosen, top: [] };
+      if (gridPick.choice === 'none') targetPresent = 0;
       inj = injRes;
       rk = rkRes;
       cost += gridPick.costUsd + injRes.cost;
@@ -728,7 +744,7 @@ export class Hand {
     const decideMs = performance.now() - decideStart;
     const presentTau = this.opts.presentTau ?? 0.35;
     if (targetPresent !== undefined && targetPresent < presentTau) {
-      if (gridFallbackMode === 'always' && this.opts.method !== 'grid') {
+      if (gridFallbackMode === 'always' && !useGridFallback && this.opts.method !== 'grid') {
         const gridPick = await pickGrid(this.t, this.opts.model, this.d, intent);
         cost += gridPick.costUsd;
         const rkGrid = await this.safeRisk(before, intent);
