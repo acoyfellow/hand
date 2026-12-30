@@ -956,6 +956,12 @@
           "doc": ""
         },
         {
+          "name": "drawings()",
+          "type": "Promise<Box[]>",
+          "optional": true,
+          "doc": ""
+        },
+        {
           "name": "reveal(c: Candidate)",
           "type": "Promise<void>",
           "optional": true,

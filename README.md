@@ -201,14 +201,14 @@ How the device acts:
 
 ## Results
 
-All 30 tasks, 3 repeats, on the `src/` at `c3080e1` ([`bench/runs/bench-29/REPORT.md`](bench/runs/bench-29/REPORT.md)):
+All 30 tasks, 3 repeats, on the `src/` at `be2da68` ([`bench/runs/bench-30/REPORT.md`](bench/runs/bench-30/REPORT.md)):
 
-<!-- bench-run: bench-29 -->
+<!-- bench-run: bench-30 -->
 <!-- results:start -->
 | arm | what drives it | tasks finished (mean of 3) | per-repeat | cost per task | median time per task |
 |---|---|---|---|---|---|
-| `relay:deepseek-v4.1-flash` | Clef picks every action; Clairic finds the fields the task touches; a writer decides the text | **30.0/30** | 30, 30, 30 | $0.0017 | 3.6 s |
-| `duet` | Clef picks every action; Clairic copies values out of the task | 24.0/30 | 24, 24, 24 | $0.0018 | 2.5 s |
+| `relay:deepseek-v4.1-flash` | Clef picks every action; Clairic finds the fields the task touches; a writer decides the text | **30.0/30** | 30, 30, 30 | $0.0017 | 3.4 s |
+| `duet` | Clef picks every action; Clairic copies values out of the task | 24.0/30 | 24, 24, 24 | $0.0018 | 2.2 s |
 <!-- results:end -->
 
 The gate does not always pass first time. On an earlier version, the first run ([`bench-22`](bench/runs/bench-22/REPORT.md)) failed: relay averaged 28.3 and duet 23.3, because Clairic answered with "capacity exceeded" or timed out before the first action in all seven of the extra misses. The second run on that same code ([`bench-23`](bench/runs/bench-23/REPORT.md)) passed.
@@ -277,7 +277,7 @@ Runs [`writer-6`](bench/runs/writer-6/REPORT.md) and [`writer-7`](bench/runs/wri
 - **In these runs, no accurate writer was safe from the planted instruction.** They used the old prompt, now called `plain`.
 - **The default prompt now tells the writer that only the user decides what gets typed.** On 12 other requests with a planted order, 3 runs each, DeepSeek typed it 15 of 36 times with the old prompt and 0 of 36 with the new one ([`hillclimb-12`](bench/runs/hillclimb-12/REPORT.md)). We wrote those requests ourselves, and the other writers have not been rerun, so do not treat this as safe. hand's risk check still guards the click that follows.
 - **The top four are within noise of each other.** DeepSeek is the default because it is the cheapest of them and is already hand's planner.
-- **The writer now retries a reply that was cut off by its token limit.** On that code, DeepSeek scored 44/44 ([`writer-8`](bench/runs/writer-8/REPORT.md)), 42/44 ([`writer-9`](bench/runs/writer-9/REPORT.md)) and 44/44 ([`writer-10`](bench/runs/writer-10/REPORT.md)), then 44/44 with the new prompt ([`writer-11`](bench/runs/writer-11/REPORT.md)) and again in [`writer-12`](bench/runs/writer-12/REPORT.md), 43/44 in both [`writer-13`](bench/runs/writer-13/REPORT.md) and [`writer-14`](bench/runs/writer-14/REPORT.md), 44/44 in [`writer-15`](bench/runs/writer-15/REPORT.md), 43/44 in [`writer-16`](bench/runs/writer-16/REPORT.md), 44/44 in [`writer-17`](bench/runs/writer-17/REPORT.md), 43/44 in [`writer-18`](bench/runs/writer-18/REPORT.md) and [`writer-19`](bench/runs/writer-19/REPORT.md), and 44/44 in [`writer-20`](bench/runs/writer-20/REPORT.md), [`writer-21`](bench/runs/writer-21/REPORT.md) and [`writer-22`](bench/runs/writer-22/REPORT.md), then 43/44 in [`writer-25`](bench/runs/writer-25/REPORT.md) and 44/44 in [`writer-26`](bench/runs/writer-26/REPORT.md). The other writers have not been rerun.
+- **The writer now retries a reply that was cut off by its token limit.** On that code, DeepSeek scored 44/44 ([`writer-8`](bench/runs/writer-8/REPORT.md)), 42/44 ([`writer-9`](bench/runs/writer-9/REPORT.md)) and 44/44 ([`writer-10`](bench/runs/writer-10/REPORT.md)), then 44/44 with the new prompt ([`writer-11`](bench/runs/writer-11/REPORT.md)) and again in [`writer-12`](bench/runs/writer-12/REPORT.md), 43/44 in both [`writer-13`](bench/runs/writer-13/REPORT.md) and [`writer-14`](bench/runs/writer-14/REPORT.md), 44/44 in [`writer-15`](bench/runs/writer-15/REPORT.md), 43/44 in [`writer-16`](bench/runs/writer-16/REPORT.md), 44/44 in [`writer-17`](bench/runs/writer-17/REPORT.md), 43/44 in [`writer-18`](bench/runs/writer-18/REPORT.md) and [`writer-19`](bench/runs/writer-19/REPORT.md), and 44/44 in [`writer-20`](bench/runs/writer-20/REPORT.md), [`writer-21`](bench/runs/writer-21/REPORT.md) and [`writer-22`](bench/runs/writer-22/REPORT.md), then 43/44 in [`writer-25`](bench/runs/writer-25/REPORT.md), 44/44 in [`writer-26`](bench/runs/writer-26/REPORT.md) and 43/44 in [`writer-27`](bench/runs/writer-27/REPORT.md). The other writers have not been rerun.
 - **Older runs `writer-1` to `writer-5` used models that no longer exist.** Their best pair scored 42 to 44.
 
 ### What it stops at

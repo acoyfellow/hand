@@ -257,6 +257,7 @@ What a device must do for Hand to drive it. Implement this to add a new platform
   - settle(): Promise<void> — Wait for the screen to stop changing.
   - stableIds?: boolean — True when an [id] stays with its control. Without it, Hand refuses an old [id] that may now be a lookalike.
   - hiddenInLists()?: Promise<{ readonly controls: Candidate[]; readonly more: number }> — Controls out of view in a menu, list or row that scrolls on its own. `more` counts those left out.
+  - drawings()?: Promise<Box[]> — The parts of the window that are drawn (canvas), largest first. act looks inside them when no listed control fits.
   - reveal(c: Candidate)?: Promise<void> — Scroll a control into view.
   - show(target: { x: number; y: number; label: string; p?: number })?: Promise<void> — Move the visible cursor to a point with a label.
   - text()?: Promise<string> — The text on screen.
