@@ -3,6 +3,7 @@ import type { Device, DragOptions, ElementState } from '../hand.ts';
 import { type Box, type Candidate, center } from '../perceive.ts';
 import { candidateFingerprint, waitUntilSettled } from '../settle.ts';
 import { browserAim } from './aim.ts';
+import { FRAMES_IN_VIEW, type Frame, framesOf } from './frames.ts';
 import { parseKey, UnknownKeyError } from './keys.ts';
 import { HINT_NAME, hasNoName } from './nameless.ts';
 
@@ -48,6 +49,22 @@ const SCREEN_TEXT = `(() => {
   for (const entry of lines) if (entry !== unique[unique.length - 1]) unique.push(entry);
   return unique.join('\\n').slice(0, 6000);
 })()`;
+
+const TEXT_AND_FRAMES = `({ text: ${SCREEN_TEXT}, frames: ${FRAMES_IN_VIEW}.length })`;
+const MAX_FRAME_TEXT = 3000;
+
+/** What the window shows as text, then what the frames in it show. A frame hand cannot read is named, so nobody takes the page for empty. */
+async function screenText(cdp: Cdp): Promise<string> {
+  const { text, frames } = (await evaluate(cdp, TEXT_AND_FRAMES)) as { text: string; frames: number };
+  if (!frames) return text;
+  const inner = await Promise.all(
+    (await framesOf(cdp)).map(async (frame) =>
+      frame.cdp ? screenText(frame.cdp).catch(() => '') : `(A part of the window comes from ${frame.from} and cannot be read.)`,
+    ),
+  );
+  const added = [...new Set(inner)].filter(Boolean).join('\n').slice(0, MAX_FRAME_TEXT);
+  return added ? `${text}\n${added}` : text;
+}
 
 const CURSOR_SCRIPT = readFileSync(new URL('../cursor.js', import.meta.url), 'utf8');
 const HIDE_CURSOR = `document.querySelectorAll('.hand-cursor,.hand-ring').forEach((el) => { el.dataset.handVisibility = el.style.visibility; el.style.visibility = 'hidden'; })`;
@@ -254,6 +271,7 @@ const PAGE_SCAN = `(() => {
   found.unchecked = [];
   found.builtIn = [];
   found.size = 0;
+  found.frames = ${FRAMES_IN_VIEW}.length;
   found.modal = [...document.querySelectorAll('[role=dialog]')].some((el) => { const st = getComputedStyle(el); const r = el.getBoundingClientRect(); return st.display !== 'none' && st.visibility !== 'hidden' && r.width > 0 && r.height > 0; });
   const looksClickable = (el, r, style) => {
     if (r.width < 4 || r.height < 4 || style.visibility === 'hidden' || style.display === 'none') return false;
@@ -352,7 +370,8 @@ const SHAPE_NAME = `function(){
 
 const MEASURE = `function(...extras){
   // Strokes and content split over lines or columns have a box only Chrome can give.
-  const box = (el) => { if (el instanceof SVGElement || el.getClientRects().length > 1) return null; const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+  // Inside a frame, the page's own numbers start at the frame's corner.
+  const box = (el) => { if (window !== top || el instanceof SVGElement || el.getClientRects().length > 1) return null; const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
   return {
     attached: [...this, ...extras].every((el) => el.isConnected),
     controls: [...this].map(box),
@@ -412,6 +431,7 @@ interface PageScan {
   readonly builtIn: string[];
   readonly inner: number[];
   readonly modal: boolean;
+  readonly frames: boolean;
 }
 
 interface DomNode {
@@ -439,7 +459,7 @@ async function scanPage(cdp: Cdp): Promise<PageScan> {
   const searched = nodeCount(cdp).catch(() => -1);
   const listed = await cdp.send('Runtime.evaluate', { expression: PAGE_SCAN, returnByValue: false, includeCommandLineAPI: true });
   const arrayId = listed.result?.objectId as string | undefined;
-  if (!arrayId) return { extras: [], builtIn: [], inner: [], modal: false };
+  if (!arrayId) return { extras: [], builtIn: [], inner: [], modal: false, frames: false };
   const properties = await propertiesOf(cdp, arrayId);
   const named = (name: string) => properties.find((property) => property.name === name)?.value;
   const list = async (name: string) => {
@@ -462,6 +482,7 @@ async function scanPage(cdp: Cdp): Promise<PageScan> {
     builtIn,
     inner: await innerOf(cdp, builtIn),
     modal: named('modal')?.value === true,
+    frames: Number(named('frames')?.value) > 0,
   };
 }
 
@@ -628,8 +649,28 @@ async function readCandidates(cdp: Cdp, viewport: { width: number; height: numbe
   const visible = scan.modal
     ? (await Promise.all(kept.map(async (c) => ((await insideDialog(cdp, c.backendNodeId)) ? c : null)))).filter((c) => c !== null)
     : kept;
+  if (scan.frames) {
+    const inside = await readFrames(cdp, viewport, wholeTree, scan.modal);
+    if (inside.lost && !wholeTree) return { candidates: [], unplaced, lost: true };
+    unplaced.push(...inside.unplaced);
+    visible.push(...inside.candidates);
+  }
   visible.sort((a, b) => a.y - b.y || a.x - b.x);
   return { candidates: visible.map((c, i) => ({ ...c, id: `e${i + 1}` })), unplaced, lost: false };
+}
+
+/** The controls inside the frames in view, where they stand in the window. What a frame has scrolled away is left out, as it is for the page. */
+async function readFrames(cdp: Cdp, viewport: { width: number; height: number }, wholeTree: boolean, modal: boolean): Promise<PageRead> {
+  const read = async (frame: Frame): Promise<PageRead> => {
+    const nothing = { candidates: [], unplaced: [], lost: false };
+    if (!frame.cdp || (modal && !(await insideDialog(cdp, frame.owner)))) return nothing;
+    const [box, inner] = await Promise.all([boxOf(cdp, frame.owner), readCandidates(frame.cdp, viewport, wholeTree).catch(() => ({ ...nothing, lost: true }))]);
+    if (!box) return { ...nothing, lost: true };
+    const shown = (c: Candidate) => c.x + c.w > box.x + 2 && c.y + c.h > box.y + 2 && c.x < box.x + box.w - 2 && c.y < box.y + box.h - 2;
+    return { ...inner, candidates: inner.candidates.filter(shown) };
+  };
+  const all = await Promise.all((await framesOf(cdp)).map(read));
+  return { candidates: all.flatMap((one) => one.candidates), unplaced: all.flatMap((one) => one.unplaced), lost: all.some((one) => one.lost) };
 }
 
 /** Empty when the page cannot say, so outline still lists what is in view. */
@@ -856,13 +897,14 @@ export async function browserTypeFocused(cdp: Cdp, text: string): Promise<void> 
   await evaluate(
     cdp,
     `(() => {
-      const el = document.activeElement;
+      let el = document.activeElement;
+      while (el?.contentDocument?.activeElement) el = el.contentDocument.activeElement;
       if (!el) return false;
       if ('select' in el && typeof el.select === 'function') { el.select(); return true; }
       if (el.isContentEditable) {
-        const range = document.createRange();
+        const range = el.ownerDocument.createRange();
         range.selectNodeContents(el);
-        const sel = window.getSelection();
+        const sel = el.ownerDocument.getSelection();
         sel?.removeAllRanges();
         sel?.addRange(range);
         return true;
@@ -1012,6 +1054,6 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
       return { ok: after === wanted, detail: after === wanted ? `now ${word(wanted)}` : `clicked it, but it is ${word(after)}` };
     },
     show: opts.showCursor ? (target) => browserShow(cdp, target) : undefined,
-    text: async () => String(await evaluate(cdp, SCREEN_TEXT)),
+    text: () => screenText(cdp),
   };
 }

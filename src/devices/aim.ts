@@ -13,7 +13,28 @@ interface Found {
 
 // Runs on the control. Returns {} when it cannot tell.
 const FIND_POINT = `function(scroll){
-  if (!this.isConnected || window !== top) return {};
+  if (!this.isConnected) return {};
+  // The frames around the control, innermost first. A frame of another origin does not say where it stands.
+  const frames = [];
+  for (let w = window; w !== top; w = w.parent) {
+    let frame = null;
+    try { frame = w.frameElement; } catch {}
+    if (!frame) return {};
+    frames.push(frame);
+  }
+  // A point in this document, as a point in the window. Undefined when out of view; over is what lies on top of a frame there.
+  const outward = (at) => {
+    let { x, y } = at;
+    for (const frame of frames) {
+      const r = frame.getBoundingClientRect(), style = getComputedStyle(frame);
+      x = r.left + (frame.clientLeft + parseFloat(style.paddingLeft) + x) * (r.width / frame.offsetWidth);
+      y = r.top + (frame.clientTop + parseFloat(style.paddingTop) + y) * (r.height / frame.offsetHeight);
+      const hit = deepest(frame.ownerDocument, x, y);
+      if (!hit) return undefined;
+      if (hit !== frame) return { x, y, over: hit };
+    }
+    return { x, y };
+  };
   if (scroll) this.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
   const control = 'a[href],button,input,select,textarea,summary,iframe,[role=button],[role=link],[role=checkbox],[role=menuitem],[role=tab]';
   const up = (node) => node.assignedSlot || node.parentNode || node.host;
@@ -55,16 +76,19 @@ const FIND_POINT = `function(scroll){
     if (!hit) continue;
     const reached = reaches(hit);
     if (!reached) { if (holds(hit)) parent = parent || (fx === 0.5 && fy === 0.5); else cover = cover || hit; continue; }
-    const at = { x, y };
+    const at = outward({ x, y });
+    if (!at) { parent = true; continue; }
+    if (at.over) { cover = cover || at.over; continue; }
     if (reached === 2) return { point: at };
     second = second || at;
   }
   if (second) return { point: second };
   const own = this.getBoundingClientRect();
   const seen = boxes[0] || own;
-  const middle = { x: (seen.left + seen.right) / 2, y: (seen.top + seen.bottom) / 2 };
+  const middle = outward({ x: (seen.left + seen.right) / 2, y: (seen.top + seen.bottom) / 2 });
+  if (middle) delete middle.over;
   // Out of view, cut off by a box it scrolls in, or it ignores the mouse.
-  if (!cover || parent) return { middle, coveredBy: '' };
+  if (!cover || (parent && cover.ownerDocument === this.ownerDocument)) return { middle, coveredBy: '' };
   // A box, icon or placeholder drawn over a control in the same small wrapper is part of that control.
   let shared = cover;
   while (shared && !holds(shared)) shared = up(shared);
