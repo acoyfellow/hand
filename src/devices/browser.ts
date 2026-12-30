@@ -651,7 +651,11 @@ async function hiddenInLists(cdp: Cdp): Promise<{ controls: Candidate[]; more: n
 
 export async function browserScreenshot(cdp: Cdp, clip?: Box, quality = 80, zoom = 1): Promise<string> {
   const params: Record<string, unknown> = { format: 'jpeg', quality };
-  if (clip) params.clip = { x: clip.x, y: clip.y, width: clip.w, height: clip.h, scale: zoom };
+  if (clip) {
+    // Boxes are measured from the window's corner, but Chrome cuts from the top of the page, which may be scrolled away.
+    const at = (await evaluate(cdp, '({ x: scrollX, y: scrollY })')) as { x: number; y: number };
+    params.clip = { x: clip.x + at.x, y: clip.y + at.y, width: clip.w, height: clip.h, scale: zoom };
+  }
   await evaluate(cdp, HIDE_CURSOR);
   try {
     const { data } = await cdp.send('Page.captureScreenshot', params);
@@ -959,7 +963,8 @@ export async function browserDevice(cdp: Cdp, opts: BrowserDeviceOptions = {}): 
     },
     viewport: () => viewport,
     screenshot: (clip) => browserScreenshot(cdp, clip, opts.jpegQuality),
-    marked: (cands) => withOverlay(cdp, cands),
+    // Asked for by size: without one, Chrome can leave out the bottom of a window whose size was set by a tool.
+    marked: (cands) => withOverlay(cdp, cands, { x: 0, y: 0, w: viewport.width, h: viewport.height }),
     gridShot: async (region, n = 4) => {
       const cells: Record<string, Box> = {};
       const cw = region.w / n;

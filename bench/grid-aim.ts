@@ -26,6 +26,8 @@ interface Layout {
   readonly at: (i: number) => { readonly x: number; readonly y: number };
   /** Buttons drawn on a canvas: all of them, or only the right one. */
   readonly canvas?: 'all' | 'right';
+  /** The page is long and scrolled down; the buttons stay put in the window. */
+  readonly scrolled?: true;
 }
 const LAYOUTS: Layout[] = [
   { name: 'bar at the top left', set: 'seen', size: 40, view: { width: 1000, height: 700 }, at: (i) => ({ x: 40 + 64 * i, y: 98 }) },
@@ -40,6 +42,15 @@ const LAYOUTS: Layout[] = [
     at: (i) => ({ x: [210, 930, 380, 1105][i] as number, y: [210, 145, 560, 480][i] as number }),
   },
   { name: 'canvas', set: 'seen', size: 56, view: { width: 1000, height: 700 }, at: (i) => ({ x: 300 + 130 * i, y: 330 }), canvas: 'all' },
+  {
+    name: 'canvas on a scrolled page',
+    set: 'seen',
+    size: 56,
+    view: { width: 1000, height: 700 },
+    at: (i) => ({ x: 300 + 130 * i, y: 330 }),
+    canvas: 'all',
+    scrolled: true,
+  },
   { name: 'row in the middle', set: 'new', size: 32, view: { width: 1440, height: 900 }, at: (i) => ({ x: 600 + 44 * i, y: 450 }) },
   { name: 'column on the right', set: 'new', size: 44, view: { width: 1024, height: 768 }, at: (i) => ({ x: 985, y: 240 + 70 * i }) },
   { name: 'two by two', set: 'new', size: 60, view: { width: 800, height: 600 }, at: (i) => ({ x: 330 + 90 * (i % 2), y: 260 + 90 * (i >> 1) }) },
@@ -86,7 +97,7 @@ const html = (l: Layout, list: readonly Icon[], right: number) => {
   );
   if (!l.canvas) return `<body style="margin:0"><p id=said style="margin:8px">Ready</p>${buttons.join('')}<script>${press}</script>`;
   const images = list.map((n, i) => (drawn[i] ? `data:image/svg+xml,${encodeURIComponent(draw(n, l.size * 0.6))}` : ''));
-  return `<body style="margin:0"><canvas id=c width=${l.view.width} height=${l.view.height - 60}></canvas><p id=said>Ready</p>${buttons.join('')}<script>${press}
+  return `<body style="margin:0"><canvas id=c style="${l.scrolled ? 'position:fixed;left:0;top:0' : ''}" width=${l.view.width} height=${l.view.height - 60}></canvas><p id=said>Ready</p>${buttons.join('')}<script>${press}
     const g = c.getContext('2d'), spots = ${spots}, half = ${l.size / 2}, images = ${JSON.stringify(images)};
     images.forEach((src, i) => { if (!src) return; const im = new Image(); im.onload = () => { g.strokeRect(spots[i].x - half, spots[i].y - half, half * 2, half * 2); g.drawImage(im, spots[i].x - half * 0.6, spots[i].y - half * 0.6); }; im.src = src; });
     c.onclick = (e) => { const i = spots.findIndex((s, k) => images[k] && Math.abs(s.x - e.offsetX) <= half && Math.abs(s.y - e.offsetY) <= half); if (i >= 0) press(i); };</script>`;
@@ -105,6 +116,7 @@ const rows = await pool(jobs, 6, async ({ at, side }) => {
   const { DEFAULT_HAND } = await import(`${SIDES[side]}/src/mcp.ts`);
   const page = await browser.newPage({ viewport: layout.view });
   await page.setContent(html(layout, task.icons, task.right));
+  if (layout.scrolled) await page.evaluate('document.body.style.height = "4000px"; scrollTo(0, 1500)');
   await page.waitForTimeout(100);
   if (process.env.HAND_SHOT) await page.screenshot({ path: `${process.env.HAND_SHOT}/g${at}.png` });
   const hand = new Hand(send, await browserDevice(await cdp(page)), DEFAULT_HAND);
